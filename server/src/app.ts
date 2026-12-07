@@ -1,0 +1,33 @@
+import express from "express";
+import cors from "cors";
+import mongoose from "mongoose";
+import { errorHandler } from "./middleware/errorHandler";
+
+const app = express();
+
+app.use(cors({
+    origin: process.env.CLIENT_URL || "http://localhost:5173"
+}));
+
+app.use(express.json());
+
+app.get("/api/health", (req, res) => {
+    const connected = mongoose.connection.readyState === 1;
+
+    res.status(connected ? 200 : 503).json({
+        success: connected,
+        message: "Restaurant Ordering API is running",
+        database: connected ? "connected" : "disconnected"
+    });
+});
+
+app.use((req, res) => {
+    res.status(404).json({
+        success: false,
+        message: "Route not found"
+    });
+});
+
+app.use(errorHandler);
+
+export default app;

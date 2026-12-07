@@ -1,39 +1,24 @@
-import express from "express";
-import cors from "cors";
-import dotenv from "dotenv";
-import mongoose from "mongoose";
+import "dotenv/config";
+import app from "./app";
 import { connectDatabase } from "./config/database";
+import { createServer } from "node:http";
+import { initializeSocket } from "./sockets/socket";
 
-dotenv.config();
-
-const app = express();
 const PORT = Number(process.env.PORT || 5000);
 
-app.use(cors({
-    origin: process.env.CLIENT_URL || "http://localhost:5173"
-}));
+const httpServer = createServer(app);
 
-app.use(express.json());
-
-app.get("/api/health", (req, res) => {
-    const connected = mongoose.connection.readyState === 1;
-
-    res.status(connected ? 200 : 503).json({
-        success: connected,
-        message: "Restaurant Ordering API is running",
-        database: connected ? "connected" : "disconnected"
-    });
-});
+initializeSocket(httpServer);
 
 async function startServer() {
     try {
         await connectDatabase();
 
-        app.listen(PORT, () => {
+       httpServer.listen(PORT, () => {
             console.log(`Server running on http://localhost:${PORT}`);
         });
     } catch {
-        console.error("Failed to connect to the database");
+        console.error("Failed to start the server");
         process.exit(1);
     }
 }
