@@ -1,7 +1,11 @@
+
 import express from "express";
 import cors from "cors";
 import mongoose from "mongoose";
+
 import { errorHandler } from "./middleware/errorHandler";
+import reservationRoutes from "./modules/reservations/reservation.routes";
+import tableRoutes from "./modules/tables/table.routes";
 
 const app = express();
 
@@ -20,6 +24,9 @@ app.get("/api/health", (req, res) => {
         database: connected ? "connected" : "disconnected"
     });
 });
+
+app.use("/api/reservations", reservationRoutes);
+app.use("/api/tables", tableRoutes);
 
 app.use((req, res) => {
     res.status(404).json({

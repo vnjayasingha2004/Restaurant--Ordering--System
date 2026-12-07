@@ -1,7 +1,9 @@
+
 const request = require("supertest");
 const app = require("../dist/app").default;
 
 describe("Restaurant Ordering API", () => {
+
     test("Returns 404 for an unknown route", async () => {
         const response = await request(app).get("/api/unknown");
 
@@ -9,4 +11,33 @@ describe("Restaurant Ordering API", () => {
         expect(response.body.success).toBe(false);
         expect(response.body.message).toBe("Route not found");
     });
+
+    test("Rejects invalid availability searches", async () => {
+        const response = await request(app)
+            .get("/api/reservations/availability");
+
+        expect(response.status).toBe(400);
+    });
+
+    test.each([
+        ["POST", "/api/reservations"],
+        ["GET", "/api/reservations/my"],
+        ["GET", "/api/reservations"],
+        ["GET", "/api/reservations/65f123456789012345678901"],
+        ["PATCH", "/api/reservations/65f123456789012345678901/cancel"],
+        ["PATCH", "/api/reservations/65f123456789012345678901/check-in"],
+        ["PATCH", "/api/reservations/65f123456789012345678901/complete"],
+        ["PATCH", "/api/tables/65f123456789012345678901/finish-cleaning"]
+    ])(
+        "%s %s rejects unauthenticated requests",
+        async (method, endpoint) => {
+            const response = await request(app)[
+                method.toLowerCase()
+            ](endpoint);
+
+            expect(response.status).toBe(401);
+            expect(response.body.success).toBe(false);
+        }
+    );
+
 });
