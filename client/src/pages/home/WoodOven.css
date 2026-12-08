@@ -1,0 +1,167 @@
+/* Ownership: Member 1 (project owner) — UI/UX.
+ *
+ * Wood-fired pizza: dark timber, the only warm light on the page coming from
+ * the fire in the photograph and its glow (wicker gold, never red: red is kept
+ * for the chilli marks).
+ */
+.oven {
+  padding-block: var(--space-2xl);
+  background: var(--timber);
+  color: var(--color-dark-text);
+  overflow: hidden;
+}
+
+.oven__inner {
+  display: grid;
+  gap: var(--space-xl);
+  align-items: center;
+}
+
+@media (min-width: 64rem) {
+  .oven__inner {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    gap: clamp(3rem, 6vw, 8rem);
+  }
+}
+
+/* ------------------------------------------------------------ Photograph */
+.oven__figure {
+  position: relative;
+  justify-self: center;
+  width: min(100%, 30rem);
+  margin: 0;
+}
+
+/* The oven door: the site's arch, opened by the scroll (WoodOven.tsx). */
+.oven__frame {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border-radius: 999px 999px 0 0;
+  background: var(--garden-night);
+}
+
+.oven__frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform-origin: 50% 70%;
+}
+
+/* Firelight spilling past the frame. */
+.oven__glow {
+  position: absolute;
+  inset: 20% -18% -10%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--wicker) 42%, transparent), transparent);
+  filter: blur(28px);
+  pointer-events: none;
+  animation: oven-breathe 3.6s ease-in-out infinite alternate;
+}
+
+@keyframes oven-breathe {
+  from {
+    transform: scale(0.96);
+  }
+  to {
+    transform: scale(1.04);
+  }
+}
+
+/* ------------------------------------------------------------ Copy */
+.oven__copy {
+  display: grid;
+  gap: var(--space-m);
+}
+
+.oven__title {
+  max-width: 14ch;
+  font-size: var(--display-m);
+}
+
+.oven__text {
+  max-width: 48ch;
+  color: var(--color-dark-muted);
+}
+
+.oven__facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-s);
+  padding-block: var(--space-s);
+  border-block: 1px solid var(--color-dark-line);
+}
+
+.oven__fact-value {
+  font-family: var(--font-display);
+  font-size: var(--display-s);
+  line-height: 1;
+  color: var(--wicker-soft);
+}
+
+.oven__fact-label {
+  margin-top: var(--space-2xs);
+  font-size: var(--text-xs);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--color-dark-muted);
+}
+
+.oven__menu {
+  display: grid;
+  gap: var(--space-m);
+  justify-items: start;
+}
+
+.oven__pizzas {
+  display: grid;
+  width: 100%;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.oven__pizza {
+  display: grid;
+  gap: 0.2rem;
+  padding-block: var(--space-s);
+  border-bottom: 1px solid var(--color-dark-line);
+}
+
+.oven__line {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-xs);
+}
+
+.oven__name {
+  font-family: var(--font-display);
+  font-size: clamp(1.3rem, 1.15rem + 0.5vw, 1.6rem);
+  line-height: 1.1;
+}
+
+.oven__leader {
+  flex: 1;
+  min-width: var(--space-m);
+  border-bottom: 1px dotted color-mix(in srgb, var(--wicker) 50%, transparent);
+  transform: translateY(-0.25em);
+}
+
+.oven__price {
+  font-weight: 600;
+}
+
+.oven__note {
+  font-size: var(--text-s);
+  color: var(--color-dark-muted);
+}
+
+.oven__more {
+  font-size: var(--text-s);
+  color: var(--wicker-soft);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .oven__glow {
+    animation: none;
+  }
+}

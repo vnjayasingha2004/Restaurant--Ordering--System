@@ -1,7 +1,7 @@
 // Ownership: Member 1 (project owner) — UI/UX.
 //
-// The arched doorway the hero opens through. The opening scene's lamp stands
-// in the same spot, so the hero appears to open where the lamp was lit.
+// The arched doorway the hero opens through, in the middle of the screen,
+// where the opening scene wrote the restaurant's name.
 export type ArchRect = { left: number; top: number; width: number; height: number };
 
 export function getArchRect(viewportWidth: number, viewportHeight: number): ArchRect {

@@ -16,9 +16,17 @@
   cursor: auto !important;
 }
 
+/* Also a manual popover (top layer): undo the popover defaults. */
 .cursor {
   position: fixed;
   inset: 0;
+  width: auto;
+  height: auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  overflow: visible;
   z-index: var(--z-cursor);
   pointer-events: none;
   opacity: 0;

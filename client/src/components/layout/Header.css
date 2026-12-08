@@ -14,20 +14,31 @@
     box-shadow var(--duration-ui) ease;
 }
 
-/* Once scrolled, a bar in the colour of the section underneath (set in JS),
- * so it reads as part of that section rather than a separate strip.
+/* Once scrolled, a bar of liquid glass (styles/glass.css) tinted with the
+ * colour of the section underneath (set in JS), so the page glides by under
+ * it, softened, and it still reads as part of that section.
  * Sections marked data-header="clear" (the pinned chapters) keep it clear. */
 .site-header[data-solid="true"] {
-  --header-bg: color-mix(in srgb, var(--header-fill, var(--lime)) 95%, transparent);
+  --header-bg:
+    linear-gradient(to bottom, rgb(255 255 255 / 0.22), rgb(255 255 255 / 0) 70%),
+    color-mix(in srgb, var(--header-fill, var(--lime)) 64%, transparent);
+  -webkit-backdrop-filter: var(--glass-filter);
+  backdrop-filter: var(--glass-filter);
 }
 
 .site-header[data-solid="true"][data-surface="light"] {
-  box-shadow: 0 1px 0 var(--color-line);
+  box-shadow:
+    inset 0 -1px 0 rgb(255 255 255 / 0.55),
+    0 1px 0 var(--color-line);
 }
 
 .site-header[data-solid="true"][data-surface="dark"] {
-  --header-bg: color-mix(in srgb, var(--header-fill, var(--timber)) 95%, transparent);
-  box-shadow: 0 1px 0 var(--color-dark-line);
+  --header-bg:
+    linear-gradient(to bottom, rgb(255 255 255 / 0.08), rgb(255 255 255 / 0) 70%),
+    color-mix(in srgb, var(--header-fill, var(--timber)) 62%, transparent);
+  box-shadow:
+    inset 0 -1px 0 rgb(255 255 255 / 0.12),
+    0 1px 0 var(--color-dark-line);
 }
 
 .site-header[data-surface="dark"] {
@@ -101,11 +112,23 @@
   text-underline-offset: 0.5em;
 }
 
+/* Glass pills: a faint tint of the text colour, the backdrop blurred, a lit
+ * top edge. */
+.site-header__order,
+.site-header__toggle {
+  border: 1px solid color-mix(in srgb, currentColor 32%, transparent);
+  background: color-mix(in srgb, currentColor 7%, transparent);
+  box-shadow:
+    inset 0 1px 0.5px rgb(255 255 255 / 0.4),
+    inset 0 -1px 1px rgb(255 255 255 / 0.06);
+  -webkit-backdrop-filter: var(--glass-filter);
+  backdrop-filter: var(--glass-filter);
+}
+
 .site-header__order {
   display: inline-block;
-  padding: 0.55rem 0.9rem;
-  border: 1px solid currentColor;
-  border-radius: var(--radius-s);
+  padding: 0.55rem 1rem;
+  border-radius: 999px;
   text-decoration: none;
   transition:
     transform var(--duration-press) var(--ease-out),
@@ -128,13 +151,17 @@
   }
 }
 
+/* Phones: "Sign in" stays beside the menu button, outside the drawer. */
+.site-header__account--compact {
+  display: none;
+  text-decoration: none;
+}
+
 .site-header__toggle {
   display: none;
   justify-self: end;
-  padding: 0.55rem 0.9rem;
-  border: 1px solid currentColor;
-  border-radius: var(--radius-s);
-  background: transparent;
+  padding: 0.55rem 1rem;
+  border-radius: 999px;
 }
 
 @media (max-width: 63.99rem) {
@@ -147,9 +174,25 @@
     justify-self: start;
   }
 
-  .site-header__toggle {
+  .site-header__inner {
+    grid-template-columns: 1fr auto auto;
+    column-gap: var(--space-m);
+  }
+
+  .site-header__account--compact {
     display: inline-flex;
     grid-column: 2;
+    grid-row: 1;
+  }
+
+  .site-header__account-item {
+    display: none;
+  }
+
+  .site-header__toggle {
+    display: inline-flex;
+    grid-column: 3;
+    grid-row: 1;
   }
 
   .site-header__nav {

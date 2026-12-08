@@ -79,3 +79,66 @@
     grid-template-columns: repeat(6, minmax(0, 1fr));
   }
 }
+
+/* Menu page: a one-line legend between the service banner and the dishes. */
+.spice--compact {
+  grid-template-columns: none;
+  gap: var(--space-s);
+  padding-block: var(--space-m);
+  border-block: 1px solid var(--color-line);
+}
+
+.spice--compact .spice__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2xs) var(--space-s);
+}
+
+.spice--compact .spice__title {
+  max-width: none;
+  font-size: var(--text-l);
+}
+
+.spice--compact .spice__lead {
+  max-width: none;
+}
+
+.spice--compact .spice__levels {
+  grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr));
+  gap: var(--space-s);
+}
+
+.spice--compact .spice__level dt {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.spice--compact .spice__icons {
+  height: 1.25rem;
+}
+
+.spice--compact .spice__icons svg {
+  width: 1.25rem;
+  height: 1.25rem;
+  margin-right: -0.35rem;
+}
+
+.spice--compact .spice__none {
+  margin-top: 0;
+}
+
+@media (min-width: 64rem) {
+  .spice--compact {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: var(--space-l);
+  }
+
+  .spice--compact .spice__levels {
+    grid-template-columns: repeat(6, auto);
+    justify-content: end;
+    gap: var(--space-l);
+  }
+}

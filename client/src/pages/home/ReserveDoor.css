@@ -34,33 +34,6 @@
   color: var(--color-dark-muted);
 }
 
-.reserve__private {
-  display: grid;
-  gap: var(--space-xs);
-  max-width: 38ch;
-  margin-top: var(--space-m);
-  padding-top: var(--space-m);
-  border-top: 1px solid var(--color-dark-line);
-}
-
-.reserve__private-title {
-  font-size: var(--text-l);
-  color: var(--wicker-soft);
-}
-
-.reserve__private-text {
-  font-size: var(--text-s);
-  color: var(--color-dark-muted);
-}
-
-.reserve__private-link {
-  justify-self: start;
-  font-size: var(--text-xs);
-  font-weight: 600;
-  letter-spacing: var(--tracking-label);
-  text-transform: uppercase;
-}
-
 /* The doorway: an arch with a brass reveal. */
 .door {
   position: relative;

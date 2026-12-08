@@ -1,6 +1,6 @@
 // Ownership: Member 1 (project owner) — UI/UX.
 //
-// Six signature dishes from six parts of the island, as an editorial list
+// Six signature dishes, as an editorial list
 // (diners read menus top to bottom). With a mouse, the dish's photograph follows the
 // pointer and leans with its speed; on touch, a row opens to show the photo.
 // Prices are plain numerals on this browsing surface (see DESIGN.md).
@@ -9,7 +9,7 @@ import { Link } from "react-router-dom";
 
 import { Photo } from "../../components/ui/Photo";
 import { ChilliIcon, LeafIcon } from "../../components/ui/icons";
-import { SIGNATURES, SPICE_LEVELS, type Signature } from "../../data/home";
+import { signatureHref, SIGNATURES, SPICE_LEVELS, type Signature } from "../../data/home";
 import { EASE, gsap, MOTION_CONDITIONS, useGSAP } from "../../lib/gsap";
 import { MEDIA, useHasFinePointer } from "../../lib/media";
 import "./Signatures.css";
@@ -35,10 +35,7 @@ function RowBody({ dish }: { dish: Signature }) {
     <>
       <span className="sig__names">
         <span className="sig__name">{dish.name}</span>
-        <span className="sig__sinhala sinhala" lang="si">
-          {dish.sinhala}
-        </span>
-        <span className="sig__region label">{dish.region}</span>
+        <span className="sig__meal label">{MEAL_LABEL[dish.meal ?? "all_day"]}</span>
       </span>
       <span className="sig__description">{dish.description}</span>
       <Marks dish={dish} />
@@ -46,6 +43,8 @@ function RowBody({ dish }: { dish: Signature }) {
     </>
   );
 }
+
+const MEAL_LABEL = { breakfast: "Breakfast", lunch: "Lunch", dinner: "Dinner", all_day: "All day" } as const;
 
 /** Mouse: rows link to the menu; one floating photo follows the pointer. */
 function PointerList() {
@@ -126,7 +125,7 @@ function PointerList() {
         {SIGNATURES.map((dish) => (
           <li key={dish.id}>
             <Link
-              to={`/menu#${dish.id}`}
+              to={signatureHref(dish)}
               className="sig__row"
               data-dish={dish.id}
               data-cursor="view"
@@ -176,7 +175,7 @@ function TouchList() {
             <div id={panelId} className="sig__panel" role="region" aria-label={dish.name}>
               <div className="sig__panel-inner">
                 <Photo photo={dish.photo} sizes="90vw" />
-                <Link to={`/menu#${dish.id}`} className="sig__panel-link link-draw" tabIndex={isOpen ? 0 : -1}>
+                <Link to={signatureHref(dish)} className="sig__panel-link link-draw" tabIndex={isOpen ? 0 : -1}>
                   See it on the menu
                 </Link>
               </div>
@@ -195,9 +194,9 @@ export function Signatures() {
       <div className="container">
         <div className="sig__head">
           <h2 id="sig-title" className="sig__title">
-            Six dishes, six corners of the island
+            Six dishes we are known for
           </h2>
-          <p className="sig__note">Prices in Sri Lankan rupees, service included.</p>
+          <p className="sig__note">Prices in rupees, service included.</p>
         </div>
         {finePointer ? <PointerList /> : <TouchList />}
       </div>

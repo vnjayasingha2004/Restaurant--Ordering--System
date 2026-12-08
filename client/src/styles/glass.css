@@ -1,0 +1,64 @@
+/* Ownership: Member 1 (project owner) — UI/UX.
+ *
+ * Liquid glass: the material for controls that float over content (the
+ * header bar, the menu's category bar, the basket pill, the panels over the
+ * 3D room). Content itself (dish cards, text) stays solid, so the glass
+ * always reads as "a control above the page".
+ *
+ * One recipe, in four parts:
+ *   1. the backdrop is blurred and its colours deepened (saturate), so what
+ *      passes underneath turns to soft colour, never to legible clutter;
+ *   2. a thin tint in the site's own colours keeps text readable;
+ *   3. a specular sheen, brightest at the top-left, as if lit from above;
+ *   4. a bright rim on the top edge and a faint one below: the thickness of
+ *      the glass.
+ * Plain CSS; components use these tokens in their own rules.
+ *
+ * Accessibility: with "reduce transparency" (or no backdrop-filter support)
+ * the tint turns nearly opaque, so contrast never depends on what is behind.
+ */
+:root {
+  --glass-filter: blur(18px) saturate(180%);
+  --glass-radius: 1.25rem;
+
+  /* Dark glass: night green, for use over photographs and the 3D room. */
+  --glass-dark-tint: color-mix(in srgb, var(--garden-night) 52%, transparent);
+  --glass-dark: linear-gradient(
+      155deg,
+      rgb(255 255 255 / 0.16) 0%,
+      rgb(255 255 255 / 0.04) 36%,
+      transparent 60%
+    ),
+    var(--glass-dark-tint);
+  --glass-dark-edge:
+    inset 0 1px 0.5px rgb(255 255 255 / 0.34), inset 0 -1px 1px rgb(255 255 255 / 0.08),
+    inset 0 0 0 1px rgb(255 255 255 / 0.1), 0 18px 40px -18px rgb(0 0 0 / 0.55);
+
+  /* Light glass: lime-wash, for use over the light pages. */
+  --glass-light-tint: color-mix(in srgb, var(--lime) 58%, transparent);
+  --glass-light: linear-gradient(
+      155deg,
+      rgb(255 255 255 / 0.6) 0%,
+      rgb(255 255 255 / 0.16) 40%,
+      transparent 65%
+    ),
+    var(--glass-light-tint);
+  --glass-light-edge:
+    inset 0 1px 0.5px rgb(255 255 255 / 0.9), inset 0 -1px 1px rgb(29 22 17 / 0.06),
+    inset 0 0 0 1px rgb(255 255 255 / 0.38), 0 12px 32px -16px rgb(29 22 17 / 0.28);
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root {
+    --glass-dark-tint: color-mix(in srgb, var(--garden-night) 94%, transparent);
+    --glass-light-tint: color-mix(in srgb, var(--lime) 96%, transparent);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --glass-filter: none;
+    --glass-dark-tint: var(--garden-night);
+    --glass-light-tint: var(--lime);
+  }
+}

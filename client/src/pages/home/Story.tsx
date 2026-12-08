@@ -1,7 +1,7 @@
 // Ownership: Member 1 (project owner) — UI/UX.
 //
-// The restaurant: where it is, what the kitchen cooks, and four rules the
-// kitchen keeps. The story's words light up as you read down, like a lamp
+// The restaurant: the room by the lake, the kitchen and the tasting menu,
+// and four promises the house keeps. The story's words light up as you read down, like a lamp
 // carried along the line (scrubbed to scroll, so it never runs ahead of you).
 import { useRef } from "react";
 
@@ -73,10 +73,10 @@ export function Story() {
         </div>
 
         <figure className="story__photo">
-          <Photo photo={PHOTOS.kitchenCook} sizes="(min-width: 64rem) 28vw, 80vw" focus="50% 40%" />
+          <Photo photo={PHOTOS.tastingCourse} sizes="(min-width: 64rem) 28vw, 80vw" focus="50% 62%" />
         </figure>
 
-        <ol className="story__rules" aria-label="How we cook">
+        <ol className="story__rules" aria-label="What we promise">
           {PRINCIPLES.map((rule, index) => (
             <li key={rule.title} className="story__rule">
               <span className="story__number numerals" aria-hidden="true">

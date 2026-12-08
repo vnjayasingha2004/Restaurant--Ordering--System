@@ -7,6 +7,10 @@
 // Only mounts with a fine pointer and no reduced-motion preference. The native
 // cursor is hidden only while the mouse is in use: any key press brings it back
 // and hides the custom one, so keyboard users never lose the real cursor.
+//
+// Modal <dialog>s (dish detail, basket) are drawn in the browser's top layer,
+// above any z-index. So the cursor lives in the top layer too, as a manual
+// popover, and is lifted back above each dialog as it opens.
 import { useRef, useState } from "react";
 
 import { gsap, useGSAP } from "../../lib/gsap";
@@ -76,12 +80,26 @@ function CursorImpl() {
         if (!event.relatedTarget) setVisible(false);
       };
 
+      // Into the top layer, and back on top whenever a dialog opens after it.
+      const raise = () => {
+        if (!root.isConnected) return;
+        if (root.matches(":popover-open")) root.hidePopover();
+        root.showPopover();
+      };
+      raise();
+      const dialogs = new MutationObserver((records) => {
+        if (records.some((record) => record.target instanceof HTMLDialogElement && record.target.open)) raise();
+      });
+      dialogs.observe(document.body, { subtree: true, attributes: true, attributeFilter: ["open"] });
+
       window.addEventListener("pointermove", onMove, { passive: true });
       document.addEventListener("pointerover", onOver, { passive: true });
       document.addEventListener("pointerout", onLeaveWindow, { passive: true });
       window.addEventListener("keydown", onKeyDown);
       window.addEventListener("blur", hide);
       return () => {
+        dialogs.disconnect();
+        if (root.matches(":popover-open")) root.hidePopover();
         window.removeEventListener("pointermove", onMove);
         document.removeEventListener("pointerover", onOver);
         document.removeEventListener("pointerout", onLeaveWindow);
@@ -97,6 +115,7 @@ function CursorImpl() {
     <div
       ref={rootRef}
       className="cursor"
+      popover="manual"
       data-state={state}
       data-surface={surface}
       data-visible={visible && state !== "text"}

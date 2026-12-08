@@ -71,13 +71,8 @@
   transition: transform var(--duration-ui) var(--ease-out);
 }
 
-.sig__sinhala {
-  font-size: var(--text-m);
-  color: var(--garden);
-}
-
-/* Region sits on its own line under the names: where the dish is from. */
-.sig__region {
+/* The meal sits on its own line under the name: when you can order it. */
+.sig__meal {
   flex-basis: 100%;
   color: var(--timber-soft);
 }

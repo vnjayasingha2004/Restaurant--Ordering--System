@@ -66,7 +66,7 @@ export function Delivery() {
             Carried to your door by our own riders.
           </h2>
           <p className="delivery__text">
-            We don't hand your dinner to an app. It leaves the pass sealed hot, with the sambols packed apart so nothing
+            We don't hand your dinner to an app. It leaves the pass sealed hot, with the sauces packed apart so nothing
             goes soft, and one of our riders brings it straight to you. You can follow every step.
           </p>
           {/* ASSUMED service figures — confirm with the restaurant. */}

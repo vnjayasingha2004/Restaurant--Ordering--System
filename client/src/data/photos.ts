@@ -28,6 +28,12 @@ import kitchenClayPot from "../assets/photos/kitchen-clay-pot.webp";
 import kitchenClayPot800 from "../assets/photos/kitchen-clay-pot-800.webp";
 import kitchenCook from "../assets/photos/kitchen-cook.webp";
 import kitchenCook800 from "../assets/photos/kitchen-cook-800.webp";
+import reserveLakeView from "../assets/photos/reserve-lake-view.webp";
+import reserveLakeView800 from "../assets/photos/reserve-lake-view-800.webp";
+import ovenPizza from "../assets/photos/oven-pizza.webp";
+import ovenPizza800 from "../assets/photos/oven-pizza-800.webp";
+import storyTastingCourse from "../assets/photos/story-tasting-course.webp";
+import storyTastingCourse800 from "../assets/photos/story-tasting-course-800.webp";
 import lunchRiceAndCurry from "../assets/photos/lunch-rice-and-curry.webp";
 import lunchRiceAndCurry800 from "../assets/photos/lunch-rice-and-curry-800.webp";
 import placeDiningRoom from "../assets/photos/place-dining-room.webp";
@@ -61,7 +67,12 @@ export const PHOTOS = {
   breakfastSpread: photo(breakfastSpread, breakfastSpread800, 1600, 1600, 896, "A banana leaf spread with hoppers, sambols and curries", "Anil Sharma"),
   kitchenCook: photo(kitchenCook, kitchenCook800, 1600, 1600, 2125, "A cook stirring a pot at a home stove", "Raveesha Nethmina"),
   kitchenClayPot: photo(kitchenClayPot, kitchenClayPot800, 1600, 1600, 2400, "Hands pouring into a clay cooking pot over a wood fire", "Morgan Nott"),
+  ovenPizza: photo(ovenPizza, ovenPizza800, 1600, 1600, 1067, "A Margherita with a blistered, leopard-spotted crust in the mouth of a wood-fired oven, logs burning behind it", "Fabrizio Pullara"),
+  tastingCourse: photo(storyTastingCourse, storyTastingCourse800, 1600, 1600, 2400, "A chef holding a course of raw tuna with herbs on a white stoneware plate, in a shaft of evening light", "Tommaso Ubezio"),
+  /** Rendered in Blender from our own 3D room, so it matches the walk-in. */
+  lakeView: photo(reserveLakeView, reserveLakeView800, 1200, 1200, 1760, "A table for two by the tall windows at dusk, a candle lit, the lake and a jetty outside", ""),
   diningRoom: photo(placeDiningRoom, placeDiningRoom800, 1600, 1600, 2400, "A dark timber dining table under a wicker lamp, in front of tall windows onto a rain-wet garden", "Ivenory"),
 } satisfies Record<string, Photo>;
 
-export const PHOTO_CREDITS = [...new Set(Object.values(PHOTOS).map((p) => p.credit))];
+/** Unsplash photographers to credit (our own renders have no credit). */
+export const PHOTO_CREDITS = [...new Set(Object.values(PHOTOS).map((p) => p.credit))].filter(Boolean);

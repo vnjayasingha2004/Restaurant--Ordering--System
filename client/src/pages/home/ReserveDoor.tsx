@@ -1,11 +1,10 @@
 // Ownership: Member 1 (project owner) — UI/UX.
 //
-// Reservation teaser. The garden dining room sits behind an arched doorway with
+// Reservation teaser. A lake-view table (rendered from our own 3D room) sits behind an arched doorway with
 // two latticed timber doors; as you scroll, the doors swing open on their
 // hinges (a real 3D swing, scrubbed to the scroll) — a preview of the walk-in
 // reservation in Phase 4. Reduced motion: the doors are simply open.
 import { useRef } from "react";
-import { Link } from "react-router-dom";
 
 import { MagneticButton } from "../../components/motion/MagneticButton";
 import { Photo } from "../../components/ui/Photo";
@@ -45,32 +44,20 @@ export function ReserveDoor() {
       <div className="reserve__inner container">
         <div className="reserve__copy">
           <h2 id="reserve-title" className="reserve__title">
-            Book a table by the water.
+            Ask for a table by the window.
           </h2>
           <p className="reserve__text">
-            Timber tables under wicker lamps, tall windows onto the lake. Walk in and choose your table in 3D, or pick it
-            from a simple floor plan.
+            The best seats in the house look out over the lake, and at sunset they go first. Walk into the room in 3D
+            and choose the one you want, or pick it from a simple floor plan.
           </p>
-          {/* TODO(Phase 4): preload the 3D scene on pointer enter. */}
           <MagneticButton to="/reserve" arrow>
             Reserve a table
           </MagneticButton>
-          {/* ASSUMED: private room and capacity — confirm with the restaurant. */}
-          <div className="reserve__private">
-            <h3 className="reserve__private-title">Celebrations on the verandah</h3>
-            <p className="reserve__private-text">
-              The verandah room seats up to twenty-four for birthdays, homecomings and almsgiving lunches. We build the
-              menu with you, from a short-eats table to a full rice-and-curry spread.
-            </p>
-            <Link to="/reserve" className="reserve__private-link link-draw">
-              Ask about the verandah room
-            </Link>
-          </div>
         </div>
 
         <div className="door" data-cursor="view">
           <div className="door__room">
-            <Photo photo={PHOTOS.diningRoom} sizes="(min-width: 64rem) 36vw, 88vw" focus="50% 60%" />
+            <Photo photo={PHOTOS.lakeView} sizes="(min-width: 64rem) 36vw, 88vw" focus="50% 55%" />
           </div>
           <div className="door__leaf door__leaf--left" aria-hidden="true">
             <span className="door__handle" />

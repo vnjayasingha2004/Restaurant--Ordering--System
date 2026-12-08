@@ -51,12 +51,6 @@
   padding-inline: var(--gutter);
 }
 
-.chapter__sinhala {
-  font-size: var(--display-m);
-  line-height: 1.2;
-  color: var(--wicker);
-}
-
 .chapter__name {
   font-size: var(--display-s);
 }
@@ -225,11 +219,6 @@
   transform: none;
   transition-duration: 450ms;
   transition-delay: 80ms;
-}
-
-.chapters[data-mode="pinned"] .chapter__sinhala {
-  font-size: var(--display-m);
-  line-height: 1.1;
 }
 
 /* Short laptop screens: drop the one-line intro so the dishes still fit. */

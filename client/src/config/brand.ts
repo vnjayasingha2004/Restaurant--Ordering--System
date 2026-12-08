@@ -5,7 +5,5 @@
 export const BRAND = {
   name: "Lakeside Restaurant",
   short: "Lakeside",
-  tagline: "Sri Lankan kitchen",
-  /** Sinhala greeting used in the opening scene: "may you live long". */
-  greeting: "ආයුබෝවන්",
+  tagline: "By the lake, Colombo",
 } as const;

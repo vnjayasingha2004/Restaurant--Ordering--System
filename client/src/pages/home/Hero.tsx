@@ -96,13 +96,13 @@ export function Hero() {
 
       <div className="hero__content container">
         <h1 id="hero-title" className="hero__title">
-          Sri Lankan food,
-          <br /> cooked the long way.
+          Come for dinner.
+          <br /> Stay for the sunset.
         </h1>
         <div className="hero__aside">
           <p className="hero__lede hero__reveal">
-            A dining room on the lake in Colombo, cooking from every corner of the island. Breakfast to late supper, at
-            our tables or at your door.
+            A restaurant beside the lake in Colombo, with tables at the window and a kitchen that takes its
+            ingredients personally. Breakfast through to late supper, here or at your door.
           </p>
           <div className="hero__actions hero__reveal">
             <MagneticButton to="/menu" arrow>

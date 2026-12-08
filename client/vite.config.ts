@@ -4,4 +4,11 @@ import { defineConfig } from 'vite'
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react()],
+  server: {
+    // In development the Express API (server/, port 5000) answers /api, so the
+    // browser calls the same origin and cookies work once sign-in exists.
+    proxy: {
+      '/api': 'http://localhost:5000',
+    },
+  },
 })

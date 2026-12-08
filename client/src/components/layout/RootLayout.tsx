@@ -1,14 +1,16 @@
 // Ownership: Member 1 (project owner) — UI/UX.
 //
 // Shared shell for every page: header, animated <main>, footer and the global
-// motion pieces (cursor, preloader).
+// motion pieces (cursor, opening scene, the curtain between pages).
 import { useLenis } from "lenis/react";
-import { useLayoutEffect, useRef, ViewTransition } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import { Outlet, useLocation } from "react-router-dom";
 
 import { ScrollTrigger } from "../../lib/gsap";
+import { preloadWalkIn } from "../../pages/reserve/walkInSupport";
 import { CustomCursor } from "../motion/CustomCursor";
 import { Preloader } from "../motion/Preloader";
+import { RouteCurtain } from "../motion/RouteCurtain";
 import { Footer } from "./Footer";
 import { Header } from "./Header";
 import "./RootLayout.css";
@@ -40,10 +42,26 @@ function useRouteChangeEffects(main: React.RefObject<HTMLElement | null>) {
   }, [pathname, hash, main]);
 }
 
+/** Pointing at (or tabbing to) any "Reserve" link fetches the 3D room ahead of the click. */
+function usePreloadReserve() {
+  useEffect(() => {
+    const onIntent = (event: Event) => {
+      if (event.target instanceof Element && event.target.closest('a[href^="/reserve"]')) preloadWalkIn();
+    };
+    document.addEventListener("pointerover", onIntent, { passive: true });
+    document.addEventListener("focusin", onIntent);
+    return () => {
+      document.removeEventListener("pointerover", onIntent);
+      document.removeEventListener("focusin", onIntent);
+    };
+  }, []);
+}
+
 export function RootLayout() {
   const { pathname } = useLocation();
   const mainRef = useRef<HTMLElement>(null);
   useRouteChangeEffects(mainRef);
+  usePreloadReserve();
 
   return (
     <>
@@ -51,12 +69,11 @@ export function RootLayout() {
         Skip to content
       </a>
       <Header />
-      <ViewTransition key={pathname} enter="page-enter" exit="page-exit" default="none">
-        <main id="main" ref={mainRef} tabIndex={-1} className="page">
-          <Outlet />
-        </main>
-      </ViewTransition>
+      <main key={pathname} id="main" ref={mainRef} tabIndex={-1} className="page">
+        <Outlet />
+      </main>
       <Footer />
+      <RouteCurtain />
       <CustomCursor />
       <Preloader />
     </>

@@ -115,9 +115,6 @@ export function DayChapters() {
                 <Photo photo={service.photo} sizes="(min-width: 64rem) 58vw, 100vw" focus="50% 50%" />
               </figure>
               <div className="chapter__text">
-                <p className="chapter__sinhala sinhala" lang="si">
-                  {service.sinhala}
-                </p>
                 <h3 id={`chapter-${service.id}`} className="chapter__name">
                   {service.name}
                 </h3>

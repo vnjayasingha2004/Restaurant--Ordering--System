@@ -36,11 +36,11 @@ export function BarBoard() {
       <div className="bar__inner container">
         <div className="bar__intro">
           <h2 id="bar-title" className="bar__title">
-            Arrack, toddy and a pot of Uva tea.
+            A drink at the window while the lake goes dark.
           </h2>
           <p className="bar__text">
-            The bar pours the island's own drinks. Coconut arrack distilled from palm sap, fresh toddy when the tappers
-            bring it in, tea from the Uva highlands, and king coconut cut open at the table.
+            Come early and take the terrace, or stay late at the bar. The cocktails start with aged arrack, the 120 wines
+            were picked to go with the food, and the glasses without alcohol get the same attention.
           </p>
         </div>
 

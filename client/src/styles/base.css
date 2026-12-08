@@ -117,12 +117,6 @@ a {
   text-transform: uppercase;
 }
 
-.sinhala {
-  font-family: var(--font-display);
-  font-weight: 500;
-  letter-spacing: 0;
-}
-
 .numerals {
   font-variant-numeric: tabular-nums lining-nums;
 }
@@ -207,5 +201,19 @@ a {
 @media (hover: hover) and (pointer: fine) {
   .button:hover .button__arrow {
     transform: translateX(3px);
+  }
+}
+
+.button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .button:disabled:hover {
+    background: var(--button-bg);
+    border-color: var(--button-bg);
+    color: var(--button-fg);
   }
 }

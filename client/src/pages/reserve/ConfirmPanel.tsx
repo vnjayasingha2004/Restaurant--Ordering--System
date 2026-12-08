@@ -1,0 +1,209 @@
+// Ownership: Member 1 (project owner) — UI/UX.
+//
+// The table you're sitting at: what you're booking, a note for the kitchen,
+// and the confirm button. The POST needs a signed-in customer; until sign-in
+// exists (Member 2) the server says 401 and this panel says so plainly.
+// Nothing is ever shown as booked unless the server booked it.
+// Over the 3D room the panel can be folded down to its title line, so it
+// stops covering the view; the rest stays one tap away.
+import { useEffect, useId, useRef, useState } from "react";
+import { Link } from "react-router-dom";
+
+import { ChevronIcon } from "../../components/ui/icons";
+import type { ApiFailure } from "../../services/api";
+import type { BookingRequest, Reservation } from "../../types/reservation";
+import { durationLabel, guestsLabel, longDateLabel, timeLabel } from "./booking";
+import { placeOf, tableName, type PlanTable } from "./roomLayout";
+
+export type ConfirmStatus =
+  | { kind: "idle" }
+  | { kind: "sending" }
+  | { kind: "failed"; failure: ApiFailure }
+  | { kind: "booked"; reservation: Reservation };
+
+const NOTES_MAX = 500;
+
+type ConfirmPanelProps = {
+  request: BookingRequest;
+  table: PlanTable;
+  status: ConfirmStatus;
+  signInHref: string;
+  onConfirm: (notes: string) => void;
+  onBack: () => void;
+  onChange: () => void;
+  onHome: () => void;
+  /** Folded down to its title line (over the 3D room only). */
+  collapsed?: boolean;
+  /** Present when the panel can fold: shows the Hide / Show button. */
+  onToggle?: () => void;
+};
+
+export function ConfirmPanel({
+  request,
+  table,
+  status,
+  signInHref,
+  onConfirm,
+  onBack,
+  onChange,
+  onHome,
+  collapsed = false,
+  onToggle,
+}: ConfirmPanelProps) {
+  const id = useId();
+  const [notes, setNotes] = useState("");
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  const booked = status.kind === "booked";
+
+  // Focus follows the panel: its heading when it opens and when the booking lands.
+  useEffect(() => {
+    headingRef.current?.focus({ preventScroll: true });
+  }, [table.tableNumber, booked]);
+
+  const failure = status.kind === "failed" ? status.failure : null;
+
+  const toggle = onToggle && (
+    <button
+      type="button"
+      className="confirm__toggle"
+      aria-expanded={!collapsed}
+      aria-controls={`${id}-body`}
+      aria-label={collapsed ? "Show booking details" : "Hide booking details"}
+      onClick={onToggle}
+    >
+      <span>{collapsed ? "Show" : "Hide"}</span>
+      <ChevronIcon className="confirm__toggle-icon" width={18} height={18} />
+    </button>
+  );
+
+  return (
+    <aside
+      className="confirm"
+      aria-labelledby={`${id}-title`}
+      data-booked={booked ? "true" : undefined}
+      data-collapsed={collapsed ? "true" : undefined}
+    >
+      {booked ? (
+        <>
+          <div className="confirm__head">
+            <h2 id={`${id}-title`} ref={headingRef} tabIndex={-1} className="confirm__title">
+              You're booked.
+            </h2>
+            {toggle}
+          </div>
+          <div id={`${id}-body`} className="confirm__body" inert={collapsed}>
+            <div className="confirm__body-inner">
+              <p className="confirm__lead">
+                {tableName(table.tableNumber)}, {longDateLabel(request.date)} at{" "}
+                <span className="numerals">{timeLabel(request.time)}</span>, {guestsLabel(request.guestCount)} for{" "}
+                {durationLabel(request.durationMinutes)}. We'll light the candle before you arrive.
+              </p>
+              <div className="confirm__actions">
+                <button type="button" className="button" onClick={onHome}>
+                  Back to home
+                </button>
+              </div>
+            </div>
+          </div>
+        </>
+      ) : (
+        <>
+          <div className="confirm__head">
+            <div>
+              <p className="confirm__place">{placeOf(table)}</p>
+              <h2 id={`${id}-title`} ref={headingRef} tabIndex={-1} className="confirm__title">
+                {tableName(table.tableNumber)}
+                <span className="confirm__seats numerals"> · {table.seats} seats</span>
+              </h2>
+            </div>
+            {toggle}
+          </div>
+
+          <div id={`${id}-body`} className="confirm__body" inert={collapsed}>
+            <div className="confirm__body-inner">
+              <dl className="confirm__facts">
+                <div>
+                  <dt className="label">Date</dt>
+                  <dd>{longDateLabel(request.date)}</dd>
+                </div>
+                <div>
+                  <dt className="label">Time</dt>
+                  <dd className="numerals">{timeLabel(request.time)}</dd>
+                </div>
+                <div>
+                  <dt className="label">Guests</dt>
+                  <dd className="numerals">{request.guestCount}</dd>
+                </div>
+                <div>
+                  <dt className="label">For</dt>
+                  <dd>{durationLabel(request.durationMinutes)}</dd>
+                </div>
+              </dl>
+              <button type="button" className="confirm__change link-draw" onClick={onChange}>
+                Change date, time or guests
+              </button>
+
+              {failure?.kind === "auth" ? (
+                <div className="confirm__state" role="status">
+                  <h3 className="confirm__state-title">Sign in to confirm your reservation</h3>
+                  <p>
+                    Bookings are kept under your account, so we can remind you and you can change it later. Your table,
+                    date and time will be waiting when you come back.
+                  </p>
+                  <div className="confirm__actions">
+                    <Link className="button" to={signInHref}>
+                      Sign in to confirm
+                    </Link>
+                    <button type="button" className="button button--ghost" onClick={onBack}>
+                      Choose another table
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <>
+                  <div className="confirm__field">
+                    <label className="label" htmlFor={`${id}-notes`}>
+                      A note for us <span className="confirm__optional">(optional)</span>
+                    </label>
+                    <textarea
+                      id={`${id}-notes`}
+                      className="confirm__notes"
+                      rows={3}
+                      maxLength={NOTES_MAX}
+                      value={notes}
+                      onChange={(event) => setNotes(event.target.value)}
+                      placeholder="A birthday, a high chair, no peanuts…"
+                    />
+                  </div>
+
+                  {failure && (
+                    <p className="confirm__error" role="alert">
+                      {failure.kind === "unreachable"
+                        ? "We couldn't reach the booking system, so nothing was booked. Please try again in a moment."
+                        : `That didn't go through: ${failure.message}. Nothing was booked.`}
+                    </p>
+                  )}
+
+                  <div className="confirm__actions">
+                    <button
+                      type="button"
+                      className="button"
+                      onClick={() => onConfirm(notes.trim())}
+                      disabled={status.kind === "sending"}
+                      aria-busy={status.kind === "sending"}
+                    >
+                      {status.kind === "sending" ? "Confirming…" : "Confirm reservation"}
+                    </button>
+                    <button type="button" className="button button--ghost" onClick={onBack}>
+                      Choose another table
+                    </button>
+                  </div>
+                </>
+              )}
+            </div>
+          </div>
+        </>
+      )}
+    </aside>
+  );
+}

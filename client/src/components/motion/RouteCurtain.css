@@ -1,0 +1,23 @@
+/* Ownership: Member 1 (project owner) — UI/UX.
+ *
+ * The curtain between pages (RouteCurtain.tsx). It covers the whole screen,
+ * header included: one quiet moment with only the name on it. The name
+ * fades in as it is written; the curtain itself is there at once. The cursor stays above it.
+ */
+.route-curtain {
+  position: fixed;
+  inset: 0;
+  z-index: calc(var(--z-cursor) - 1);
+  display: grid;
+  place-items: center;
+  padding-inline: var(--gutter);
+  background:
+    radial-gradient(56rem 36rem at 50% 50%, rgb(199 164 101 / 0.08), transparent 70%),
+    var(--garden-night);
+  clip-path: inset(0% 0% 0% 0%);
+  cursor: default;
+}
+
+.route-curtain__name {
+  width: min(84vw, 36rem);
+}

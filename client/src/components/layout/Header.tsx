@@ -8,6 +8,8 @@ import { useLenis } from "lenis/react";
 import { useCallback, useEffect, useId, useRef, useState, type CSSProperties } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 
+import { SIGN_IN_PATH, signInHref, useSession } from "../../services/session";
+
 import { BRAND } from "../../config/brand";
 import { NAV_LINKS } from "../../config/navigation";
 import "./Header.css";
@@ -39,6 +41,28 @@ function readUnderneath(header: HTMLElement | null): Underneath {
     if (element === document.body || element === document.documentElement) break;
   }
   return DEFAULT_UNDERNEATH;
+}
+
+/** "Sign in" (back to this page afterwards), or the signed-in diner's name. */
+function AccountLink({ className, rolling = false }: { className: string; rolling?: boolean }) {
+  const session = useSession();
+  const { pathname, search } = useLocation();
+  if (session.status === "signed-in") {
+    const first = session.user.name.split(" ")[0];
+    return <span className={className}>{`Hi, ${first}`}</span>;
+  }
+  const onSignIn = pathname === SIGN_IN_PATH;
+  const label = "Sign in";
+  return (
+    <Link
+      to={onSignIn ? `${pathname}${search}` : signInHref(`${pathname}${search}`)}
+      className={className}
+      data-text={rolling ? label : undefined}
+      aria-current={onSignIn ? "page" : undefined}
+    >
+      {rolling ? <span className="link-roll__text">{label}</span> : label}
+    </Link>
+  );
 }
 
 export function Header() {
@@ -116,6 +140,8 @@ export function Header() {
           <span className="site-header__logo-kind">Restaurant</span>
         </Link>
 
+        <AccountLink className="site-header__account site-header__account--compact label" />
+
         <button
           type="button"
           className="site-header__toggle label"
@@ -138,6 +164,9 @@ export function Header() {
           <ul className="site-header__links site-header__links--left">{renderLinks(primary)}</ul>
           <ul className="site-header__links site-header__links--right">
             {renderLinks(secondary)}
+            <li className="site-header__account-item">
+              <AccountLink className="site-header__account link-roll" rolling />
+            </li>
             <li>
               <Link to="/menu" className="site-header__order">
                 Order now

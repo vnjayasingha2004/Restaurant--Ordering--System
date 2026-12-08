@@ -4,6 +4,8 @@
 // themselves in as the key comes into view (hotter levels draw last), plus the
 // vegetarian mark. Shown before any list of dishes, so the marks on the dishes
 // already mean something when the diner reaches them (Home and Menu).
+// `compact` is the Menu page's one-line legend: names only, notes kept for
+// screen readers.
 import { useRef } from "react";
 
 import { ChilliIcon, LeafIcon } from "../../components/ui/icons";
@@ -11,7 +13,7 @@ import { SPICE_LEVELS } from "../../data/home";
 import { EASE, gsap, MOTION_CONDITIONS, useGSAP } from "../../lib/gsap";
 import "./SpiceKey.css";
 
-export function SpiceKey() {
+export function SpiceKey({ compact = false }: { compact?: boolean }) {
   const rootRef = useRef<HTMLElement>(null);
 
   useGSAP(
@@ -37,13 +39,19 @@ export function SpiceKey() {
   );
 
   return (
-    <section ref={rootRef} className="spice container" aria-labelledby="spice-title">
+    <section
+      ref={rootRef}
+      className={compact ? "spice spice--compact" : "spice container"}
+      aria-labelledby="spice-title"
+    >
       <div className="spice__head">
         <h2 id="spice-title" className="spice__title">
-          Before you order: how hot is it?
+          {compact ? "How hot is it?" : "Before you order: how hot is it?"}
         </h2>
         <p className="spice__lead">
-          Every dish on our menu carries these marks. Anything can be made milder; just ask.
+          {compact
+            ? "Anything can be made milder; just ask."
+            : "Every dish on our menu carries these marks. Anything can be made milder; just ask."}
         </p>
       </div>
       <dl className="spice__levels">
@@ -59,7 +67,7 @@ export function SpiceKey() {
               </span>
               <span className="spice__name">{level.name}</span>
             </dt>
-            <dd className="spice__note">{level.note}</dd>
+            <dd className={compact ? "visually-hidden" : "spice__note"}>{level.note}</dd>
           </div>
         ))}
         <div className="spice__level">
@@ -69,7 +77,9 @@ export function SpiceKey() {
             </span>
             <span className="spice__name">Vegetarian</span>
           </dt>
-          <dd className="spice__note">No meat, fish or Maldive fish. Ask us about vegan.</dd>
+          <dd className={compact ? "visually-hidden" : "spice__note"}>
+            No meat, fish or Maldive fish. Ask us about vegan.
+          </dd>
         </div>
       </dl>
     </section>

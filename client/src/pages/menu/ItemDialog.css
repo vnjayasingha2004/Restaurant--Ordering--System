@@ -1,0 +1,402 @@
+/* Ownership: Member 1 (project owner) — UI/UX.
+ *
+ * Dish dialog. Phones: a sheet from the bottom edge. Tablet and up: a centred
+ * panel, photograph left. The <dialog> itself is a transparent full-screen
+ * layer, so a click anywhere outside the panel lands on it and closes.
+ */
+.dish-dialog,
+.basket-dialog {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-text);
+  overflow: hidden;
+}
+
+.dish-dialog[open] {
+  display: grid;
+  place-items: end center;
+}
+
+.dish-dialog::backdrop,
+.basket-dialog::backdrop {
+  background: color-mix(in srgb, var(--timber) 62%, transparent);
+  opacity: 1;
+  transition: opacity 0.3s var(--ease-out);
+}
+
+@starting-style {
+  .dish-dialog[open]::backdrop,
+  .basket-dialog[open]::backdrop {
+    opacity: 0;
+  }
+}
+
+/* Leaving is quicker than arriving. */
+.dish-dialog[data-closing]::backdrop,
+.basket-dialog[data-closing]::backdrop {
+  opacity: 0;
+  transition-duration: 0.2s;
+}
+
+.dish {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  width: 100%;
+  max-height: 92dvh;
+}
+
+.dish:not([data-has-photo]) {
+  grid-template-rows: minmax(0, 1fr);
+}
+
+/* The panel's ground is its own layer, so the photograph can fly in over it. */
+.dish__ground {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-s) var(--radius-s) 0 0;
+  background: var(--color-bg);
+}
+
+.dish__media {
+  position: relative;
+  padding: var(--space-s) var(--space-s) 0;
+}
+
+/* Same ratios as .menu-card__media (Menu.css). No overflow clipping here:
+ * the photo must be visible while it travels from the card. */
+.dish__media img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  max-height: 38dvh;
+  object-fit: cover;
+  border-radius: var(--radius-s);
+}
+
+.dish__content {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: var(--space-m);
+  padding: var(--space-m) var(--space-m) 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.dish__head {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: var(--space-s);
+}
+
+.dish__name {
+  font-size: var(--display-s);
+}
+
+.dish__close,
+.basket__close {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 1px solid var(--color-line);
+  border-radius: 50%;
+  background: transparent;
+  transition:
+    transform var(--duration-press) var(--ease-out),
+    background-color var(--duration-ui) ease;
+}
+
+.dish__close:active,
+.basket__close:active {
+  transform: scale(0.94);
+}
+
+.dish__close svg,
+.basket__close svg {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .dish__close:hover,
+  .basket__close:hover {
+    background: var(--linen);
+  }
+}
+
+.dish__description {
+  max-width: 52ch;
+  color: var(--color-text-muted);
+}
+
+.dish__facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-s);
+  font-size: var(--text-s);
+}
+
+.dish__facts dt {
+  font-size: var(--text-xs);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+/* ------------------------------------------------------------ Options */
+.options {
+  min-width: 0;
+  padding: var(--space-s) 0 0;
+  margin: 0;
+  border: 0;
+  border-top: 1px solid var(--color-line);
+}
+
+.options__legend {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-s);
+  width: 100%;
+  padding: 0;
+  margin-bottom: var(--space-2xs);
+}
+
+.options__name {
+  font-weight: 600;
+}
+
+.options__rule {
+  color: var(--color-text-muted);
+}
+
+.option {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 2.75rem;
+  cursor: pointer;
+}
+
+.option + .option {
+  border-top: 1px solid color-mix(in srgb, var(--timber) 8%, transparent);
+}
+
+.option[data-disabled] {
+  cursor: not-allowed;
+  color: var(--color-text-muted);
+}
+
+.option[data-disabled] .option__name {
+  opacity: 0.6;
+}
+
+.option input {
+  appearance: none;
+  display: grid;
+  place-items: center;
+  width: 1.15rem;
+  height: 1.15rem;
+  margin: 0;
+  border: 1.5px solid var(--timber-soft);
+  border-radius: 2px;
+  background: transparent;
+  cursor: inherit;
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease,
+    box-shadow 160ms ease;
+}
+
+.option input[type="radio"] {
+  border-radius: 50%;
+}
+
+.option input:checked {
+  border-color: var(--garden);
+  background: var(--garden);
+}
+
+.option input[type="radio"]:checked {
+  box-shadow: inset 0 0 0 3px var(--color-bg);
+}
+
+/* Checkbox tick: drawn with borders, no glyph. */
+.option input[type="checkbox"]::after {
+  content: "";
+  width: 0.32rem;
+  height: 0.6rem;
+  margin-top: -0.12rem;
+  border: solid var(--lime);
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(45deg) scale(0.6);
+  opacity: 0;
+  transition:
+    opacity 120ms ease,
+    transform 180ms var(--ease-out);
+}
+
+.option input[type="checkbox"]:checked::after {
+  opacity: 1;
+  transform: rotate(45deg) scale(1);
+}
+
+.option input:disabled {
+  opacity: 0.45;
+}
+
+.option__meta {
+  font-size: var(--text-s);
+  color: var(--color-text-muted);
+}
+
+/* ------------------------------------------------------------ Order row */
+.dish__order {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-s);
+  padding-block: var(--space-s);
+  margin-top: auto;
+  border-top: 1px solid var(--color-line);
+  background: var(--color-bg);
+}
+
+.dish__add {
+  flex: 1;
+  min-width: 0;
+  justify-content: space-between;
+  padding-inline: 1rem;
+}
+
+/* Small phones: "Add · Rs. 1,650" fits beside the stepper. */
+@media (max-width: 26rem) {
+  .dish__add-long {
+    display: none;
+  }
+}
+
+.dish__add-price {
+  font-size: var(--text-s);
+  letter-spacing: 0.02em;
+}
+
+.dish__note {
+  padding-bottom: var(--space-m);
+  margin-top: calc(-1 * var(--space-s));
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+
+/* ------------------------------------------------------------ Stepper */
+.stepper {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  border: 1px solid var(--color-line);
+  border-radius: 999px;
+}
+
+.stepper__button {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  transition:
+    transform var(--duration-press) var(--ease-out),
+    background-color var(--duration-ui) ease;
+}
+
+.stepper__button:active:not(:disabled) {
+  transform: scale(0.9);
+}
+
+.stepper__button:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.stepper__button svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .stepper__button:hover:not(:disabled) {
+    background: var(--linen);
+  }
+}
+
+.stepper__value {
+  min-width: 1.75rem;
+  font-weight: 600;
+  text-align: center;
+}
+
+/* ------------------------------------------------------------ Tablet and up */
+@media (min-width: 48rem) {
+  .dish-dialog[open] {
+    place-items: center;
+    padding: var(--gutter);
+  }
+
+  .dish {
+    grid-template-rows: minmax(0, 1fr);
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    width: min(100%, 60rem);
+    max-height: min(100%, 46rem);
+  }
+
+  .dish:not([data-has-photo]) {
+    grid-template-columns: minmax(0, 1fr);
+    width: min(100%, 36rem);
+  }
+
+  .dish__ground {
+    border-radius: var(--radius-s);
+  }
+
+  .dish__media {
+    align-self: start;
+    padding: var(--space-m) 0 var(--space-m) var(--space-m);
+  }
+
+  .dish__media img {
+    aspect-ratio: 4 / 5;
+    max-height: none;
+  }
+
+  .dish__content {
+    padding: var(--space-l) var(--space-l) 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dish-dialog::backdrop,
+  .basket-dialog::backdrop,
+  .option input,
+  .option input::after,
+  .stepper__button {
+    transition: none;
+  }
+}
