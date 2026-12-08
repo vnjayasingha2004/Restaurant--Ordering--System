@@ -1,0 +1,96 @@
+/* Ownership: Member 1 (project owner) — UI/UX. */
+.bar {
+  padding-block: var(--space-2xl);
+  background: var(--color-bg);
+}
+
+.bar__inner {
+  display: grid;
+  gap: var(--space-xl);
+}
+
+@media (min-width: 64rem) {
+  .bar__inner {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: clamp(3rem, 6vw, 8rem);
+    align-items: start;
+  }
+
+  .bar__intro {
+    position: sticky;
+    top: calc(var(--header-height) + var(--space-l));
+  }
+}
+
+.bar__intro {
+  display: grid;
+  gap: var(--space-m);
+  align-content: start;
+}
+
+.bar__title {
+  max-width: 12ch;
+  font-size: var(--display-m);
+}
+
+.bar__text {
+  max-width: 40ch;
+  color: var(--color-text-muted);
+}
+
+.bar__groups {
+  display: grid;
+  gap: var(--space-xl);
+}
+
+.bar__group-title {
+  padding-bottom: var(--space-s);
+  border-bottom: 1px solid var(--color-line);
+  color: var(--timber-soft);
+}
+
+.bar__list {
+  display: grid;
+  padding: 0;
+  list-style: none;
+}
+
+.bar__row {
+  display: grid;
+  gap: 0.3rem;
+  padding-block: var(--space-m);
+  border-bottom: 1px solid var(--color-line);
+}
+
+.bar__line {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-s);
+}
+
+.bar__name {
+  font-family: var(--font-display);
+  font-size: var(--display-s);
+  line-height: 1.1;
+}
+
+.bar__leader {
+  flex: 1;
+  min-width: 2rem;
+  height: 0;
+  border-bottom: 1.5px dotted color-mix(in srgb, var(--timber) 45%, transparent);
+  transform-origin: left center;
+  translate: 0 -0.3em;
+}
+
+.bar__price {
+  font-size: var(--text-l);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.bar__note {
+  max-width: 44ch;
+  font-size: var(--text-s);
+  color: var(--color-text-muted);
+}

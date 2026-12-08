@@ -1,0 +1,174 @@
+/* Ownership: Member 1 (project owner) — UI/UX.
+ *
+ * Opening scene: the brass lamp by the lake. Only opacity and transform are
+ * animated (plus stroke-dashoffset on the outline, which is cheap for a few
+ * short paths). */
+.opening {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-preloader);
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: var(--space-m);
+  color: var(--color-dark-text);
+  cursor: default;
+}
+
+.opening__ground {
+  position: absolute;
+  inset: 0;
+  background: var(--timber);
+}
+
+/* Warm lamplight, centred on the oil dish. */
+.opening__glow {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(120vw, 70rem);
+  aspect-ratio: 1;
+  translate: -50% -62%;
+  background: radial-gradient(
+    circle,
+    rgb(227 207 159 / 0.2) 0%,
+    rgb(199 164 101 / 0.09) 28%,
+    rgb(29 22 17 / 0) 62%
+  );
+  pointer-events: none;
+}
+
+.opening__stage {
+  position: relative;
+  width: auto;
+  height: min(58vh, 30rem);
+  overflow: visible;
+}
+
+.opening__line,
+.opening__water {
+  fill: none;
+  stroke: var(--wicker);
+  stroke-width: 1.25;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.opening__water {
+  stroke: color-mix(in srgb, var(--wicker) 55%, transparent);
+}
+
+.opening__shimmer {
+  fill: none;
+  stroke: var(--wicker-soft);
+  stroke-width: 1;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+/* Light on the water breathes slowly once it's there. */
+.opening__reflection {
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+  animation: opening-ripple 2.6s ease-in-out infinite;
+}
+
+@keyframes opening-ripple {
+  0%,
+  100% {
+    transform: scaleX(1);
+    opacity: 0.85;
+  }
+  50% {
+    transform: scaleX(1.18);
+    opacity: 0.5;
+  }
+}
+
+/* GSAP scales .opening__flame in; CSS flickers the inner group, so the two
+ * transforms never fight. Each wick flickers on its own rhythm. */
+.opening__flame {
+  transform-box: fill-box;
+}
+
+.opening__flicker {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: opening-flicker 1.9s ease-in-out infinite;
+}
+
+.opening__stage > g:nth-of-type(odd) .opening__flicker {
+  animation-duration: 1.45s;
+  animation-delay: -0.4s;
+}
+
+.opening__stage > g:nth-of-type(3n) .opening__flicker {
+  animation-duration: 2.3s;
+  animation-delay: -1.1s;
+}
+
+@keyframes opening-flicker {
+  0%,
+  100% {
+    transform: scale(1, 1) skewX(0deg);
+  }
+  25% {
+    transform: scale(0.94, 1.07) skewX(-3deg);
+  }
+  55% {
+    transform: scale(1.04, 0.95) skewX(2deg);
+  }
+  80% {
+    transform: scale(0.97, 1.04) skewX(-1deg);
+  }
+}
+
+.opening__words {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: var(--space-xs);
+  text-align: center;
+}
+
+.opening__greeting {
+  font-size: var(--display-s);
+  line-height: 1.3;
+  color: var(--wicker-soft);
+}
+
+.opening__welcome {
+  font-size: var(--text-xs);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--color-dark-muted);
+}
+
+.opening__skip {
+  position: absolute;
+  right: var(--gutter);
+  bottom: var(--space-m);
+  padding: 0.5rem 0.75rem;
+  border: 0;
+  background: transparent;
+  color: var(--color-dark-muted);
+  transition:
+    color var(--duration-ui) ease,
+    transform var(--duration-press) var(--ease-out);
+}
+
+.opening__skip:active {
+  transform: scale(0.97);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .opening__skip:hover {
+    color: var(--color-dark-text);
+  }
+}
+
+.opening__core {
+  fill: var(--lime);
+}

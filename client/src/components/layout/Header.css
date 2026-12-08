@@ -1,0 +1,208 @@
+/* Ownership: Member 1 (project owner) — UI/UX. */
+.site-header {
+  --header-fg: var(--timber);
+  --header-bg: transparent;
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: var(--z-header);
+  height: var(--header-height);
+  color: var(--header-fg);
+  background: var(--header-bg);
+  transition:
+    color var(--duration-ui) ease,
+    background-color var(--duration-ui) ease,
+    box-shadow var(--duration-ui) ease;
+}
+
+/* Once scrolled, a bar in the colour of the section underneath (set in JS),
+ * so it reads as part of that section rather than a separate strip.
+ * Sections marked data-header="clear" (the pinned chapters) keep it clear. */
+.site-header[data-solid="true"] {
+  --header-bg: color-mix(in srgb, var(--header-fill, var(--lime)) 95%, transparent);
+}
+
+.site-header[data-solid="true"][data-surface="light"] {
+  box-shadow: 0 1px 0 var(--color-line);
+}
+
+.site-header[data-solid="true"][data-surface="dark"] {
+  --header-bg: color-mix(in srgb, var(--header-fill, var(--timber)) 95%, transparent);
+  box-shadow: 0 1px 0 var(--color-dark-line);
+}
+
+.site-header[data-surface="dark"] {
+  --header-fg: var(--color-dark-text);
+}
+
+.site-header__inner {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  height: 100%;
+  padding-inline: var(--gutter);
+}
+
+/* Stacked wordmark: the name, and "RESTAURANT" spaced out to the same width. */
+.site-header__logo {
+  grid-column: 2;
+  grid-row: 1;
+  display: grid;
+  justify-items: center;
+  gap: 0.2rem;
+  line-height: 1;
+  text-decoration: none;
+}
+
+.site-header__logo-name {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+.site-header__logo-kind {
+  font-size: 0.5rem;
+  font-weight: 500;
+  letter-spacing: 0.42em;
+  margin-right: -0.42em; /* trailing tracking would push it off centre */
+  text-transform: uppercase;
+}
+
+.site-header__nav {
+  display: contents;
+}
+
+.site-header__links {
+  display: flex;
+  align-items: center;
+  gap: var(--space-l);
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-xs);
+  font-weight: 500;
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+.site-header__links--left {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.site-header__links--right {
+  grid-column: 3;
+  grid-row: 1;
+  justify-content: end;
+}
+
+.site-header__links a[aria-current="page"] {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.5em;
+}
+
+.site-header__order {
+  display: inline-block;
+  padding: 0.55rem 0.9rem;
+  border: 1px solid currentColor;
+  border-radius: var(--radius-s);
+  text-decoration: none;
+  transition:
+    transform var(--duration-press) var(--ease-out),
+    background-color var(--duration-ui) ease,
+    color var(--duration-ui) ease;
+}
+
+.site-header__order:active {
+  transform: scale(0.97);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .site-header__order:hover {
+    background: var(--header-fg);
+    color: var(--lime);
+  }
+
+  .site-header[data-surface="dark"] .site-header__order:hover {
+    color: var(--timber);
+  }
+}
+
+.site-header__toggle {
+  display: none;
+  justify-self: end;
+  padding: 0.55rem 0.9rem;
+  border: 1px solid currentColor;
+  border-radius: var(--radius-s);
+  background: transparent;
+}
+
+@media (max-width: 63.99rem) {
+  .site-header__inner {
+    grid-template-columns: 1fr auto;
+  }
+
+  .site-header__logo {
+    grid-column: 1;
+    justify-self: start;
+  }
+
+  .site-header__toggle {
+    display: inline-flex;
+    grid-column: 2;
+  }
+
+  .site-header__nav {
+    position: fixed;
+    inset: var(--header-height) 0 auto;
+    display: grid;
+    gap: var(--space-l);
+    padding: var(--space-l) var(--gutter) var(--space-xl);
+    background: var(--lime);
+    color: var(--timber);
+    box-shadow: 0 1px 0 var(--color-line);
+    visibility: hidden;
+    opacity: 0;
+    transform: translateY(-0.5rem);
+    transition:
+      opacity 180ms var(--ease-out),
+      transform 180ms var(--ease-out),
+      visibility 0s linear 180ms;
+  }
+
+  .site-header[data-menu-open="true"] {
+    --header-bg: var(--lime);
+  }
+
+  .site-header[data-menu-open="true"] .site-header__nav {
+    visibility: visible;
+    opacity: 1;
+    transform: none;
+    transition-duration: 240ms;
+    transition-delay: 0s;
+  }
+
+  .site-header__links {
+    display: grid;
+    gap: var(--space-s);
+    font-family: var(--font-display);
+    font-size: var(--display-s);
+    letter-spacing: -0.01em;
+    text-transform: none;
+  }
+
+  .site-header__links--left,
+  .site-header__links--right {
+    grid-column: auto;
+    grid-row: auto;
+    justify-content: start;
+  }
+
+  .site-header__order {
+    font-family: var(--font-text);
+    font-size: var(--text-xs);
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+    margin-top: var(--space-xs);
+  }
+}

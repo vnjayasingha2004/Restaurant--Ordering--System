@@ -1,0 +1,107 @@
+/* Ownership: Member 1 (project owner) — UI/UX. */
+.larder {
+  padding-block: var(--space-2xl);
+  background: var(--linen);
+}
+
+.larder__inner {
+  display: grid;
+  gap: var(--space-xl);
+}
+
+.larder__intro {
+  display: grid;
+  gap: var(--space-m);
+  align-content: start;
+}
+
+.larder__title {
+  max-width: 10ch;
+  font-size: var(--display-m);
+}
+
+.larder__text {
+  max-width: 38ch;
+  color: var(--color-text-muted);
+}
+
+.larder__list {
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--color-line);
+}
+
+.larder__row {
+  display: grid;
+  grid-template-columns: 2.5rem minmax(0, 1fr);
+  gap: 0.35rem var(--space-s);
+  padding-block: var(--space-m);
+  border-bottom: 1px solid var(--color-line);
+  transition: opacity 320ms var(--ease-out);
+}
+
+.larder__number {
+  grid-row: span 3;
+  padding-top: 0.45rem;
+  font-size: var(--text-s);
+  color: var(--wicker);
+}
+
+.larder__name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.2rem 0.8rem;
+  font-size: var(--display-s);
+  line-height: 1.1;
+}
+
+.larder__sinhala {
+  font-size: var(--text-m);
+  font-weight: 400;
+  color: var(--garden);
+}
+
+.larder__place {
+  color: var(--timber-soft);
+}
+
+.larder__note {
+  max-width: 46ch;
+  font-size: var(--text-s);
+  color: var(--color-text-muted);
+}
+
+@media (min-width: 64rem) {
+  .larder__inner {
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+    gap: clamp(3rem, 6vw, 8rem);
+    align-items: start;
+  }
+
+  .larder__intro {
+    position: sticky;
+    top: calc(var(--header-height) + var(--space-l));
+  }
+
+  /* Ledger columns: number · ingredient · place · note. */
+  .larder__row {
+    grid-template-columns: 3rem minmax(0, 1.3fr) minmax(0, 0.8fr) minmax(0, 1.5fr);
+    align-items: baseline;
+    padding-block: var(--space-l);
+  }
+
+  .larder__number {
+    grid-row: auto;
+    padding-top: 0;
+  }
+}
+
+/* Reading mode (motion only, set in JS): the row in hand is full ink. */
+.larder[data-reading] .larder__row {
+  opacity: 0.38;
+}
+
+.larder[data-reading] .larder__row.is-current {
+  opacity: 1;
+}

@@ -1,0 +1,72 @@
+/* Ownership: Member 1 (project owner) — UI/UX.
+ *
+ * CSS-only link hovers.
+ *   .link-draw  underline draws in from the left, leaves to the right.
+ *   .link-roll  text rolls up to reveal a copy. Needs data-text="same label".
+ */
+.link-draw {
+  text-decoration: none;
+  background-image: linear-gradient(currentColor, currentColor);
+  background-repeat: no-repeat;
+  background-position: 100% 100%;
+  background-size: 0% 1px;
+  transition: background-size 0.45s var(--ease-out);
+  padding-bottom: 0.1em;
+}
+
+.link-draw:hover,
+.link-draw:focus-visible,
+.link-draw[aria-current="page"] {
+  background-position: 0% 100%;
+  background-size: 100% 1px;
+}
+
+.link-roll {
+  position: relative;
+  display: inline-flex;
+  overflow: hidden;
+  text-decoration: none;
+  line-height: 1.2;
+}
+
+.link-roll__text,
+.link-roll::after {
+  display: block;
+  transition: transform 0.5s var(--ease-out);
+}
+
+.link-roll::after {
+  content: attr(data-text);
+  content: attr(data-text) / ""; /* empty alt: screen readers don't hear the label twice */
+  position: absolute;
+  inset: 0;
+  transform: translateY(105%);
+}
+
+.link-roll:hover .link-roll__text,
+.link-roll:focus-visible .link-roll__text {
+  transform: translateY(-105%);
+}
+
+.link-roll:hover::after,
+.link-roll:focus-visible::after {
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .link-draw,
+  .link-roll__text,
+  .link-roll::after {
+    transition: none;
+  }
+
+  .link-roll:hover .link-roll__text,
+  .link-roll:focus-visible .link-roll__text {
+    transform: none;
+    text-decoration: underline;
+  }
+
+  .link-roll::after {
+    display: none;
+  }
+}

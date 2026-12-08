@@ -1,0 +1,108 @@
+/* Ownership: Member 1 (project owner) — UI/UX. */
+.story {
+  padding-block: var(--space-2xl);
+  background: var(--color-bg);
+}
+
+.story__inner {
+  display: grid;
+  gap: var(--space-l);
+}
+
+.story__title {
+  max-width: 18ch;
+  font-size: var(--display-m);
+  line-height: 1.02;
+}
+
+.story__copy {
+  display: grid;
+  gap: var(--space-m);
+  max-width: 50ch;
+  font-size: var(--text-l);
+  line-height: 1.5;
+}
+
+/* The arched opening of the house, used as the photo frame. */
+.story__photo {
+  width: min(100%, 26rem);
+  aspect-ratio: 3 / 4.2;
+  overflow: hidden;
+  border-radius: 999px 999px 0 0;
+  background: var(--linen);
+}
+
+.story__photo img {
+  width: 100%;
+  height: 112%;
+  margin-top: -6%;
+  object-fit: cover;
+}
+
+.story__rules {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: var(--space-l) var(--space-m);
+  margin-top: var(--space-l);
+  padding: 0;
+  list-style: none;
+}
+
+.story__rule {
+  display: grid;
+  align-content: start;
+  gap: var(--space-2xs);
+  padding-top: var(--space-s);
+  border-top: 1px solid var(--color-line);
+}
+
+.story__number {
+  font-family: var(--font-display);
+  font-size: var(--text-l);
+  color: var(--wicker);
+}
+
+.story__rule-title {
+  font-family: var(--font-text);
+  font-size: var(--text-m);
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.story__rule-text {
+  max-width: 34ch;
+  font-size: var(--text-s);
+  color: var(--color-text-muted);
+}
+
+@media (min-width: 64rem) {
+  .story__inner {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--space-m);
+    row-gap: var(--space-xl);
+    align-items: start;
+  }
+
+  .story__title {
+    grid-column: 1 / span 7;
+    grid-row: 1;
+  }
+
+  .story__copy {
+    grid-column: 2 / span 6;
+    grid-row: 2;
+  }
+
+  .story__photo {
+    grid-column: 9 / -1;
+    grid-row: 1 / span 2;
+    justify-self: end;
+    width: 100%;
+  }
+
+  .story__rules {
+    grid-column: 1 / -1;
+    grid-row: 3;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}

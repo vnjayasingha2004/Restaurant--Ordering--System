@@ -1,0 +1,151 @@
+// Ownership: Member 1 (project owner) — UI/UX.
+//
+// Printed-menu header: small letter-spaced links either side of a centred
+// wordmark. It reads the section underneath it (any element with
+// data-surface="dark") and switches to light type over photographs and dark
+// bands, so it never needs its own heavy background.
+import { useLenis } from "lenis/react";
+import { useCallback, useEffect, useId, useRef, useState, type CSSProperties } from "react";
+import { Link, NavLink, useLocation } from "react-router-dom";
+
+import { BRAND } from "../../config/brand";
+import { NAV_LINKS } from "../../config/navigation";
+import "./Header.css";
+
+type Surface = "light" | "dark";
+type Underneath = { surface: Surface; clear: boolean; fill: string };
+
+const DEFAULT_UNDERNEATH: Underneath = { surface: "light", clear: false, fill: "" };
+
+function opaqueBackground(element: HTMLElement): string {
+  const color = getComputedStyle(element).backgroundColor;
+  return color === "transparent" || color === "rgba(0, 0, 0, 0)" ? "" : color;
+}
+
+/** What is under the middle of the header: its surface, whether that section
+ *  wants a clear header (data-header="clear"), and its background colour. */
+function readUnderneath(header: HTMLElement | null): Underneath {
+  const probeY = (header?.offsetHeight ?? 64) / 2;
+  for (const element of document.elementsFromPoint(window.innerWidth / 2, probeY)) {
+    if (header?.contains(element)) continue;
+    const section = element.closest<HTMLElement>("[data-surface]");
+    if (section) {
+      return {
+        surface: section.dataset.surface === "dark" ? "dark" : "light",
+        clear: element.closest('[data-header="clear"]') !== null,
+        fill: opaqueBackground(section),
+      };
+    }
+    if (element === document.body || element === document.documentElement) break;
+  }
+  return DEFAULT_UNDERNEATH;
+}
+
+export function Header() {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const headerRef = useRef<HTMLElement>(null);
+  const [under, setUnder] = useState<Underneath>(DEFAULT_UNDERNEATH);
+  const [scrolled, setScrolled] = useState(false);
+  const { pathname } = useLocation();
+  const navId = useId();
+
+  // Close the mobile menu after navigating (state adjusted during render, no effect needed).
+  const [menuPath, setMenuPath] = useState(pathname);
+  if (menuPath !== pathname) {
+    setMenuPath(pathname);
+    setMenuOpen(false);
+  }
+
+  const update = useCallback(() => {
+    const next = readUnderneath(headerRef.current);
+    setUnder((prev) =>
+      prev.surface === next.surface && prev.clear === next.clear && prev.fill === next.fill ? prev : next,
+    );
+    setScrolled(window.scrollY > 8);
+  }, []);
+
+  useLenis(update);
+  // Re-read after each route change, once the new page has painted.
+  useEffect(() => {
+    const frame = requestAnimationFrame(update);
+    return () => cancelAnimationFrame(frame);
+  }, [pathname, update]);
+  useEffect(() => {
+    window.addEventListener("resize", update);
+    // Lenis may be smoothing-off (touch, reduced motion): native scroll still fires.
+    window.addEventListener("scroll", update, { passive: true });
+    return () => {
+      window.removeEventListener("resize", update);
+      window.removeEventListener("scroll", update);
+    };
+  }, [update]);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setMenuOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [menuOpen]);
+
+  const [primary, secondary] = [NAV_LINKS.slice(0, 2), NAV_LINKS.slice(2)];
+  const renderLinks = (links: typeof primary) =>
+    links.map((link) => (
+      <li key={link.to}>
+        <NavLink to={link.to} className="link-roll" data-text={link.label}>
+          <span className="link-roll__text">{link.label}</span>
+        </NavLink>
+      </li>
+    ));
+
+  return (
+    <header
+      ref={headerRef}
+      className="site-header"
+      data-surface={menuOpen ? "light" : under.surface}
+      // Solid once scrolled, in the colour of the section underneath, unless
+      // that section is composed for a clear header (hero, pinned chapters).
+      data-solid={scrolled && !under.clear}
+      style={{ "--header-fill": under.fill || undefined } as CSSProperties}
+      data-menu-open={menuOpen}
+    >
+      <div className="site-header__inner">
+        <Link to="/" className="site-header__logo" aria-label={`${BRAND.name}, home`}>
+          <span className="site-header__logo-name">{BRAND.short}</span>
+          <span className="site-header__logo-kind">Restaurant</span>
+        </Link>
+
+        <button
+          type="button"
+          className="site-header__toggle label"
+          aria-expanded={menuOpen}
+          aria-controls={navId}
+          onClick={() => setMenuOpen((open) => !open)}
+        >
+          {menuOpen ? "Close" : "Menu"}
+        </button>
+
+        <nav
+          id={navId}
+          className="site-header__nav"
+          aria-label="Main"
+          // Close straight away on link click; the navigation itself commits later (in a transition).
+          onClick={(event) => {
+            if ((event.target as Element).closest("a")) setMenuOpen(false);
+          }}
+        >
+          <ul className="site-header__links site-header__links--left">{renderLinks(primary)}</ul>
+          <ul className="site-header__links site-header__links--right">
+            {renderLinks(secondary)}
+            <li>
+              <Link to="/menu" className="site-header__order">
+                Order now
+              </Link>
+            </li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+  );
+}

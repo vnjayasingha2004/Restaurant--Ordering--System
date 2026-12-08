@@ -1,0 +1,239 @@
+/* Ownership: Member 1 (project owner) — UI/UX. */
+.delivery {
+  padding-block: var(--space-2xl);
+  background: var(--linen);
+}
+
+.delivery__inner {
+  display: grid;
+  gap: var(--space-xl);
+  align-items: center;
+}
+
+@media (min-width: 64rem) {
+  .delivery__inner {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  }
+}
+
+.delivery__copy {
+  display: grid;
+  gap: var(--space-m);
+}
+
+.delivery__title {
+  font-size: var(--display-m);
+  max-width: 12ch;
+}
+
+.delivery__text {
+  max-width: 40ch;
+  color: var(--color-text-muted);
+}
+
+.delivery__facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-m);
+  margin-top: var(--space-s);
+  padding-top: var(--space-m);
+  border-top: 1px solid var(--color-line);
+}
+
+.delivery__facts dt {
+  font-family: var(--font-display);
+  font-size: var(--display-s);
+  line-height: 1;
+}
+
+.delivery__facts dd {
+  margin-top: var(--space-2xs);
+  font-size: var(--text-s);
+  color: var(--color-text-muted);
+}
+
+/* ---------- The live order card */
+.delivery__demo {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: var(--space-s);
+  padding-block: var(--space-xl) var(--space-m);
+  isolation: isolate;
+}
+
+/* The house's arch behind the card, so the product shot sits in the brand. */
+.delivery__demo::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 50%;
+  z-index: -1;
+  width: min(100%, 34rem);
+  translate: -50% 0;
+  border-radius: 999px 999px 0 0;
+  background: color-mix(in srgb, var(--timber) 7%, var(--linen));
+}
+
+.track {
+  --done: 0;
+  width: min(100% - 2 * var(--space-m), 26rem);
+  padding: var(--space-m);
+  background: var(--lime);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-s);
+  box-shadow:
+    0 1px 0 rgb(29 22 17 / 0.04),
+    0 40px 80px -40px rgb(29 22 17 / 0.45);
+}
+
+.track__top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: var(--space-s);
+  border-bottom: 1px solid var(--color-line);
+  color: var(--timber-soft);
+}
+
+.track__live {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: var(--garden);
+}
+
+/* A slow breathing dot: the one thing on the card that says "live". */
+.track__pulse {
+  position: relative;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--garden);
+}
+
+.track__pulse::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--garden);
+  animation: track-pulse 1.8s var(--ease-out) infinite;
+}
+
+@keyframes track-pulse {
+  from {
+    transform: scale(1);
+    opacity: 0.5;
+  }
+  to {
+    transform: scale(3.2);
+    opacity: 0;
+  }
+}
+
+.track__eta {
+  display: grid;
+  gap: 0.2rem;
+  padding-block: var(--space-m);
+}
+
+.track__status {
+  font-family: var(--font-display);
+  font-size: var(--display-s);
+  line-height: 1.1;
+}
+
+.track__arrive {
+  font-size: var(--text-s);
+  color: var(--color-text-muted);
+}
+
+/* Steps: a rail on the left that fills as the order moves. */
+.track__body {
+  position: relative;
+}
+
+.track__steps {
+  display: grid;
+  gap: var(--space-s);
+  padding: 0 0 0 1.75rem;
+  list-style: none;
+}
+
+.track__rail {
+  position: absolute;
+  left: 5px;
+  top: 0.55rem;
+  bottom: 0.55rem;
+  width: 1px;
+  background: var(--color-line);
+}
+
+.track__fill {
+  position: absolute;
+  inset: 0;
+  background: var(--garden);
+  transform: scaleY(var(--done));
+  transform-origin: top;
+  transition: transform 420ms var(--ease-out);
+}
+
+.track__step {
+  position: relative;
+  display: grid;
+  grid-template-columns: 3.2rem minmax(0, 1fr);
+  column-gap: var(--space-xs);
+  transition: opacity 240ms var(--ease-out);
+}
+
+.track__dot {
+  position: absolute;
+  left: calc(-1.75rem + 1px);
+  top: 0.35rem;
+  width: 9px;
+  height: 9px;
+  border: 1px solid var(--timber-soft);
+  border-radius: 50%;
+  background: var(--lime);
+  transition:
+    background-color 240ms ease,
+    border-color 240ms ease,
+    transform 240ms var(--ease-out);
+}
+
+.track__time {
+  grid-row: span 2;
+  font-size: var(--text-s);
+  color: var(--timber-soft);
+}
+
+.track__title {
+  font-weight: 600;
+  font-size: var(--text-s);
+}
+
+.track__note {
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+
+.track__step[data-state="done"] .track__dot {
+  border-color: var(--garden);
+  background: var(--garden);
+}
+
+.track__step[data-state="current"] .track__dot {
+  border-color: var(--garden);
+  background: var(--garden);
+  transform: scale(1.35);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--garden) 18%, transparent);
+}
+
+.track__step[data-state="next"] {
+  opacity: 0.4;
+}
+
+.delivery__caption {
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}

@@ -1,0 +1,119 @@
+/* Ownership: Member 1 (project owner) — UI/UX.
+ *
+ * Page transitions. RootLayout wraps <main> in React's <ViewTransition> keyed
+ * by pathname, with exit="page-exit" and enter="page-enter". React Router runs
+ * navigations inside startTransition (RouterProvider useTransitions), which is
+ * what lets React start a document view transition.
+ *
+ * The effect is a curtain: a garden-green panel rises from the bottom over the
+ * old page, then the new page rises in on top of it. Browsers without
+ * view transition support just swap pages.
+ */
+
+/* Header and footer stay put: no cross-fade for the rest of the document. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+}
+
+/* The fixed header and cursor get their own layers so they stay above the
+ * page snapshots (otherwise the old page covers them mid-transition). */
+.site-header {
+  view-transition-name: site-header;
+}
+
+.cursor {
+  view-transition-name: site-cursor;
+}
+
+::view-transition-group(site-header) {
+  z-index: 10;
+  animation: none;
+}
+
+::view-transition-group(site-cursor) {
+  z-index: 11;
+  animation: none;
+}
+
+::view-transition-old(site-header),
+::view-transition-old(site-cursor) {
+  display: none;
+}
+
+::view-transition-new(site-header),
+::view-transition-new(site-cursor) {
+  animation: none;
+}
+
+/* Old page: drifts up slightly and dims as the curtain covers it. */
+::view-transition-old(.page-exit) {
+  animation: page-exit-drift var(--duration-page) var(--ease-in-out) both;
+}
+
+/* The curtain is the new page's group background. The group is as tall as
+ * the whole page, so clip it with viewport units, not percentages. */
+::view-transition-group(.page-enter) {
+  z-index: 2;
+  background: var(--garden);
+  animation: curtain-rise 0.55s var(--ease-in-out) both;
+}
+
+::view-transition-new(.page-enter) {
+  animation: page-rise 0.65s var(--ease-out) 0.38s both;
+}
+
+@keyframes page-exit-drift {
+  to {
+    transform: translateY(-6vh);
+    opacity: 0.4;
+  }
+}
+
+@keyframes curtain-rise {
+  from {
+    clip-path: inset(100vh 0 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes page-rise {
+  from {
+    clip-path: inset(100vh 0 0 0);
+    transform: translateY(4vh);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+    transform: none;
+  }
+}
+
+/* Reduced motion: a short cross-fade, no movement, no curtain. */
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(.page-enter) {
+    background: none;
+    animation: none;
+  }
+
+  ::view-transition-old(.page-exit) {
+    animation: page-fade-out 0.2s linear both;
+  }
+
+  ::view-transition-new(.page-enter) {
+    animation: page-fade-in 0.2s linear both;
+  }
+}
+
+@keyframes page-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes page-fade-in {
+  from {
+    opacity: 0;
+  }
+}
