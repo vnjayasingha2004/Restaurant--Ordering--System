@@ -1,0 +1,113 @@
+
+import { z } from "zod";
+import {
+    ORDER_TYPES
+} from "./order.model";
+
+const orderItemSchema = z.object({
+    menuItemId: z.string()
+        .trim()
+        .min(1)
+        .max(120),
+
+    optionIds: z.array(
+        z.string().trim().min(1).max(100)
+    )
+        .max(30)
+        .optional(),
+
+    quantity: z.number()
+        .int()
+        .min(1)
+        .max(20)
+}).strict();
+
+const deliveryAddressSchema = z.object({
+    addressLine1: z.string()
+        .trim()
+        .min(3)
+        .max(200),
+
+    addressLine2: z.string()
+        .trim()
+        .max(200)
+        .optional(),
+
+    city: z.string()
+        .trim()
+        .min(2)
+        .max(100),
+
+    district: z.string()
+        .trim()
+        .min(2)
+        .max(100),
+
+    postalCode: z.string()
+        .trim()
+        .max(20)
+        .optional(),
+
+    deliveryInstructions: z.string()
+        .trim()
+        .max(500)
+        .optional()
+}).strict();
+
+export const createOrderSchema = z.object({
+    customerName: z.string()
+        .trim()
+        .min(2)
+        .max(100),
+
+    customerPhone: z.string()
+        .trim()
+        .regex(
+            /^\+?[0-9][0-9\s-]{5,18}[0-9]$/,
+            "Enter a valid phone number"
+        ),
+
+    items: z.array(orderItemSchema)
+        .min(1)
+        .max(50),
+
+    orderType: z.enum(ORDER_TYPES),
+
+    paymentMethod: z.enum([
+        "cash",
+        "card"
+    ]),
+
+    deliveryAddress: deliveryAddressSchema.optional(),
+
+    notes: z.string()
+        .trim()
+        .max(500)
+        .optional()
+}).strict().superRefine((data, ctx) => {
+    if (
+        data.orderType === "delivery" &&
+        !data.deliveryAddress
+    ) {
+        ctx.addIssue({
+            code: "custom",
+            path: ["deliveryAddress"],
+            message: "Delivery address is required"
+        });
+    }
+
+    if (
+        data.orderType !== "delivery" &&
+        data.deliveryAddress
+    ) {
+        ctx.addIssue({
+            code: "custom",
+            path: ["deliveryAddress"],
+            message: "Delivery address is only allowed for delivery orders"
+        });
+    }
+});
+
+export type CreateOrderBody = z.infer<
+    typeof createOrderSchema
+>;
