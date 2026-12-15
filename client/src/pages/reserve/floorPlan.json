@@ -1,0 +1,262 @@
+{
+  "source": "Lakeside Restaurant - First Person.blend",
+  "units": "metres; x to the right, y away from the street (Blender top view)",
+  "door": {
+    "x": 0.0,
+    "y": -4.75,
+    "width": 1.92,
+    "openAngle": 1.51
+  },
+  "room": {
+    "minX": -6.58,
+    "maxX": 6.58,
+    "minY": -4.73,
+    "maxY": 4.47
+  },
+  "bar": {
+    "x": 3.92,
+    "y": 3.01,
+    "width": 5.0,
+    "depth": 1.1
+  },
+  "tables": [
+    {
+      "tableNumber": "T01",
+      "seats": 2,
+      "x": -4.65,
+      "y": 2.94,
+      "shape": "round",
+      "width": 1.04,
+      "depth": 1.04,
+      "chairs": [
+        [
+          -4.65,
+          3.77
+        ],
+        [
+          -4.65,
+          2.11
+        ]
+      ],
+      "booth": []
+    },
+    {
+      "tableNumber": "T02",
+      "seats": 2,
+      "x": -4.7,
+      "y": 0.87,
+      "shape": "round",
+      "width": 1.04,
+      "depth": 1.04,
+      "chairs": [
+        [
+          -4.7,
+          1.7
+        ],
+        [
+          -4.7,
+          0.04
+        ]
+      ],
+      "booth": []
+    },
+    {
+      "tableNumber": "T03",
+      "seats": 2,
+      "x": -4.65,
+      "y": -1.58,
+      "shape": "round",
+      "width": 1.04,
+      "depth": 1.04,
+      "chairs": [
+        [
+          -4.65,
+          -0.75
+        ],
+        [
+          -4.65,
+          -2.41
+        ]
+      ],
+      "booth": []
+    },
+    {
+      "tableNumber": "T04",
+      "seats": 4,
+      "x": -2.34,
+      "y": 2.75,
+      "shape": "round",
+      "width": 1.26,
+      "depth": 1.26,
+      "chairs": [
+        [
+          -1.753,
+          3.337
+        ],
+        [
+          -2.927,
+          3.337
+        ],
+        [
+          -2.927,
+          2.163
+        ],
+        [
+          -1.753,
+          2.163
+        ]
+      ],
+      "booth": []
+    },
+    {
+      "tableNumber": "T05",
+      "seats": 4,
+      "x": -1.96,
+      "y": -0.11,
+      "shape": "round",
+      "width": 1.26,
+      "depth": 1.26,
+      "chairs": [
+        [
+          -1.373,
+          0.477
+        ],
+        [
+          -2.547,
+          0.477
+        ],
+        [
+          -2.547,
+          -0.697
+        ],
+        [
+          -1.373,
+          -0.697
+        ]
+      ],
+      "booth": []
+    },
+    {
+      "tableNumber": "T06",
+      "seats": 4,
+      "x": -2.08,
+      "y": -2.8,
+      "shape": "round",
+      "width": 1.26,
+      "depth": 1.26,
+      "chairs": [
+        [
+          -1.493,
+          -2.213
+        ],
+        [
+          -2.667,
+          -2.213
+        ],
+        [
+          -2.667,
+          -3.387
+        ],
+        [
+          -1.493,
+          -3.387
+        ]
+      ],
+      "booth": []
+    },
+    {
+      "tableNumber": "T07",
+      "seats": 4,
+      "x": 1.2,
+      "y": -0.45,
+      "shape": "round",
+      "width": 1.26,
+      "depth": 1.26,
+      "chairs": [
+        [
+          0.613,
+          0.137
+        ],
+        [
+          0.613,
+          -1.037
+        ]
+      ],
+      "booth": [
+        {
+          "x": 1.82,
+          "y": -0.45,
+          "width": 0.68,
+          "depth": 1.68
+        }
+      ]
+    },
+    {
+      "tableNumber": "T08",
+      "seats": 4,
+      "x": 1.39,
+      "y": -2.83,
+      "shape": "round",
+      "width": 1.26,
+      "depth": 1.26,
+      "chairs": [
+        [
+          0.803,
+          -2.243
+        ],
+        [
+          0.803,
+          -3.417
+        ]
+      ],
+      "booth": [
+        {
+          "x": 2.01,
+          "y": -2.83,
+          "width": 0.68,
+          "depth": 1.68
+        }
+      ]
+    },
+    {
+      "tableNumber": "T09",
+      "seats": 6,
+      "x": 4.43,
+      "y": -1.97,
+      "shape": "rect",
+      "width": 1.26,
+      "depth": 1.953,
+      "chairs": [
+        [
+          5.017,
+          -1.131
+        ],
+        [
+          4.215,
+          -0.824
+        ],
+        [
+          3.628,
+          -1.663
+        ],
+        [
+          3.843,
+          -2.809
+        ],
+        [
+          4.645,
+          -3.116
+        ],
+        [
+          5.232,
+          -2.277
+        ]
+      ],
+      "booth": []
+    }
+  ],
+  "cameras": {
+    "entrance": "Cam_Entrance",
+    "inside": "Cam_Inside"
+  }
+}

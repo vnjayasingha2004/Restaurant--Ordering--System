@@ -1,0 +1,39 @@
+/* Ownership: Member 1 (project owner) — UI/UX.
+ *
+ * The handwritten name (Signature.tsx). Gold outline, cream ink. Hidden until
+ * the script font has arrived, so it never flashes in a fallback face.
+ */
+.signature {
+  display: block;
+  width: min(100%, 44rem);
+  height: auto;
+  overflow: visible;
+  opacity: 0;
+}
+
+.signature[data-ready] {
+  opacity: 1;
+}
+
+.signature text {
+  font-family: "Pinyon Script", cursive;
+  text-anchor: middle;
+}
+
+.signature__stroke {
+  fill: none;
+  stroke: var(--wicker);
+  stroke-width: 1.4;
+  stroke-linejoin: round;
+}
+
+.signature__fill {
+  fill: var(--wicker-soft);
+}
+
+.signature__swash {
+  fill: none;
+  stroke: var(--wicker);
+  stroke-width: 2;
+  stroke-linecap: round;
+}

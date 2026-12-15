@@ -1,0 +1,88 @@
+/* Ownership: Member 1 (project owner) — UI/UX. */
+.occasions {
+  padding-block: var(--space-2xl);
+  background: var(--linen);
+}
+
+.occasions__inner {
+  display: grid;
+  gap: var(--space-xl);
+}
+
+.occasions__intro {
+  display: grid;
+  gap: var(--space-m);
+  align-content: start;
+}
+
+.occasions__title {
+  max-width: 10ch;
+  font-size: var(--display-m);
+}
+
+.occasions__text {
+  max-width: 38ch;
+  color: var(--color-text-muted);
+}
+
+.occasions__list {
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--color-line);
+}
+
+.occasions__row {
+  display: grid;
+  gap: 0.35rem var(--space-s);
+  padding-block: var(--space-m);
+  border-bottom: 1px solid var(--color-line);
+  transition: opacity 320ms var(--ease-out);
+}
+
+.occasions__name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.2rem 0.8rem;
+  font-size: var(--display-s);
+  line-height: 1.1;
+}
+
+.occasions__place {
+  color: var(--timber-soft);
+}
+
+.occasions__note {
+  max-width: 46ch;
+  font-size: var(--text-s);
+  color: var(--color-text-muted);
+}
+
+@media (min-width: 64rem) {
+  .occasions__inner {
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+    gap: clamp(3rem, 6vw, 8rem);
+    align-items: start;
+  }
+
+  .occasions__intro {
+    position: sticky;
+    top: calc(var(--header-height) + var(--space-l));
+  }
+
+  /* Ledger columns: name, who it is for, note. */
+  .occasions__row {
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.8fr) minmax(0, 1.5fr);
+    align-items: baseline;
+    padding-block: var(--space-l);
+  }
+}
+
+/* Reading mode (motion only, set in JS): the row in hand is full ink. */
+.occasions[data-reading] .occasions__row {
+  opacity: 0.38;
+}
+
+.occasions[data-reading] .occasions__row.is-current {
+  opacity: 1;
+}

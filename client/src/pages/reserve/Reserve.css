@@ -1,0 +1,1044 @@
+/* Ownership: Member 1 (project owner) — UI/UX.
+ *
+ * Reserve a table. Two stages share one flow:
+ *   .reserve--3d    a full-screen dark stage, the room behind, cards over it
+ *   .reserve--plan  an ordinary page with the floor plan
+ * Cards enter from where they belong (questions rise, the confirm panel
+ * slides in from its edge) and leave faster than they came.
+ */
+
+/* ------------------------------------------------------------ 3D stage */
+.reserve--3d {
+  position: relative;
+  height: 100svh;
+  min-height: 34rem;
+  margin-top: calc(-1 * var(--header-height));
+  overflow: hidden;
+  background: var(--timber);
+  color: var(--color-dark-text);
+}
+
+.walkin,
+.walkin__canvas {
+  position: absolute !important;
+  inset: 0;
+}
+
+/* Keeps the header readable over the canopy lights. */
+.reserve--3d::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 1;
+  height: calc(var(--header-height) + 3rem);
+  background: linear-gradient(color-mix(in srgb, var(--timber) 72%, transparent), transparent);
+  pointer-events: none;
+}
+
+.walkin {
+  touch-action: none; /* the canvas turns your head; the page doesn't scroll */
+}
+
+.walkin[data-looking] {
+  cursor: grabbing;
+}
+
+.walkin--waiting {
+  background: radial-gradient(60% 50% at 50% 60%, color-mix(in srgb, var(--wicker) 14%, transparent), transparent 70%), var(--timber);
+}
+
+/* While the room loads: the name, written over the dark stage. */
+.walkin__loading {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+.walkin__loading-name {
+  width: min(70vw, 26rem);
+}
+
+/* Over the room: the cards. */
+.reserve__ask,
+.confirm,
+.reserve__bar,
+.reserve__hint,
+.reserve__notice,
+.reserve__struggle {
+  /* Liquid glass (styles/glass.css): the room stays visible, softened,
+     behind every panel. */
+  --card-bg: var(--glass-dark);
+}
+
+.reserve--3d .reserve__ask,
+.reserve--3d .confirm,
+.reserve__bar,
+.reserve__hint,
+.reserve__notice,
+.reserve__struggle,
+.table-tag {
+  border-color: transparent;
+  border-radius: var(--glass-radius);
+  box-shadow: var(--glass-dark-edge);
+  -webkit-backdrop-filter: var(--glass-filter);
+  backdrop-filter: var(--glass-filter);
+}
+
+.reserve__bar,
+.reserve__hint,
+.table-tag {
+  border-radius: 999px;
+}
+
+.reserve--3d .reserve__ask {
+  position: absolute;
+  top: 50%;
+  left: var(--gutter);
+  z-index: 2;
+  width: min(31rem, 100% - 2 * var(--gutter));
+  max-height: calc(100svh - var(--header-height) - 2 * var(--space-m));
+  padding: var(--space-l);
+  overflow: auto;
+  border: 1px solid var(--color-dark-line);
+  border-radius: var(--radius-s);
+  background: var(--card-bg);
+  transform: translateY(-46%);
+  animation: card-rise 520ms var(--ease-out) both;
+}
+
+@keyframes card-rise {
+  from {
+    opacity: 0;
+    transform: translateY(calc(-46% + 18px));
+  }
+}
+
+.reserve__title {
+  font-size: var(--display-s);
+  line-height: 1.05;
+}
+
+.reserve__lead {
+  margin-top: var(--space-2xs);
+  max-width: 40ch;
+  color: var(--color-dark-muted);
+}
+
+.reserve__waiting {
+  position: absolute;
+  bottom: calc(var(--space-l) + 2.5rem);
+  left: 50%;
+  color: var(--color-dark-muted);
+  transform: translateX(-50%);
+}
+
+.reserve__bar {
+  position: absolute;
+  top: calc(var(--header-height) + var(--space-s));
+  left: var(--gutter);
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2xs) var(--space-m);
+  max-width: calc(100% - 2 * var(--gutter));
+  padding: var(--space-xs) var(--space-s);
+  border-radius: var(--radius-s);
+  background: var(--card-bg);
+  font-size: var(--text-s);
+}
+
+.reserve__summary {
+  margin: 0;
+}
+
+.reserve__link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--wicker-soft);
+  font: inherit;
+  cursor: pointer;
+}
+
+.reserve__hint {
+  position: absolute;
+  bottom: var(--space-l);
+  left: 50%;
+  z-index: 1;
+  max-width: calc(100% - 2 * var(--gutter));
+  padding: var(--space-xs) var(--space-s);
+  margin: 0;
+  border-radius: var(--radius-s);
+  background: var(--card-bg);
+  font-size: var(--text-s);
+  text-align: center;
+  transform: translateX(-50%);
+  animation: hint-in 600ms var(--ease-out) 200ms both;
+}
+
+@keyframes hint-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 10px);
+  }
+}
+
+.reserve__skip {
+  position: absolute;
+  right: var(--gutter);
+  bottom: var(--space-l);
+  z-index: 2;
+}
+
+.reserve__notice,
+.reserve__struggle {
+  position: absolute;
+  bottom: var(--space-l);
+  left: 50%;
+  z-index: 3;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-s);
+  align-items: center;
+  justify-content: center;
+  width: max-content;
+  max-width: calc(100% - 2 * var(--gutter));
+  padding: var(--space-s);
+  border-radius: var(--radius-s);
+  background: var(--card-bg);
+  transform: translateX(-50%);
+}
+
+.reserve__notice p,
+.reserve__struggle p {
+  margin: 0;
+}
+
+.reserve__demo {
+  position: absolute;
+  bottom: var(--space-xs);
+  left: var(--gutter);
+  z-index: 1;
+  margin: 0;
+  color: var(--wicker-soft);
+}
+
+.reserve--plan .reserve__demo {
+  position: static;
+  color: var(--garden);
+}
+
+/* The label over a table in the room. */
+.table-tag {
+  display: grid;
+  gap: 0.1rem;
+  min-width: 8.5rem;
+  padding: 0.45rem 0.7rem 0.5rem;
+  border: 1px solid color-mix(in srgb, var(--wicker) 40%, transparent);
+  background: var(--glass-dark);
+  color: var(--lime);
+  text-align: center;
+  white-space: nowrap;
+  animation: tag-in 220ms var(--ease-out) both;
+}
+
+.table-tag[data-free] {
+  border-color: var(--wicker);
+}
+
+.table-tag__name {
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  line-height: 1.1;
+}
+
+.table-tag__meta {
+  font-size: var(--text-xs);
+  color: var(--color-dark-muted);
+}
+
+@keyframes tag-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+/* ------------------------------------------------------------ Booking form */
+.booking {
+  --field-line: color-mix(in srgb, currentColor 28%, transparent);
+  display: grid;
+  gap: var(--space-m);
+  margin-top: var(--space-m);
+}
+
+.booking__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1.1fr);
+  gap: var(--space-s);
+}
+
+.booking__field {
+  display: grid;
+  gap: var(--space-2xs);
+}
+
+.booking__label {
+  color: color-mix(in srgb, currentColor 70%, transparent);
+}
+
+.booking__input {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.5rem 0;
+  border: 0;
+  border-bottom: 1px solid var(--field-line);
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: var(--text-m);
+  transition: border-color var(--duration-ui) ease;
+}
+
+[data-surface="dark"] .booking__input {
+  color-scheme: dark;
+}
+
+.booking__input:focus-visible {
+  border-bottom-color: var(--wicker);
+  outline: none;
+}
+
+.booking__input option,
+.booking__input optgroup {
+  background: var(--timber);
+  color: var(--lime);
+}
+
+.booking__guests {
+  display: grid;
+  gap: var(--space-2xs);
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+
+.booking__chips {
+  display: flex;
+  gap: var(--space-2xs);
+}
+
+.booking__chip {
+  position: relative;
+  flex: 1;
+  max-width: 3.25rem;
+}
+
+.booking__chip input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.booking__chip span {
+  display: grid;
+  place-items: center;
+  height: 2.75rem;
+  border: 1px solid var(--field-line);
+  border-radius: var(--radius-s);
+  font-size: var(--text-m);
+  transition:
+    background-color var(--duration-ui) ease,
+    border-color var(--duration-ui) ease,
+    color var(--duration-ui) ease,
+    transform var(--duration-press) var(--ease-out);
+}
+
+.booking__chip input:checked + span {
+  border-color: var(--wicker);
+  background: var(--wicker);
+  color: var(--timber);
+}
+
+.booking__chip input:focus-visible + span {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.booking__chip input:active + span {
+  transform: scale(0.97);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .booking__chip:hover input:not(:checked) + span {
+    border-color: color-mix(in srgb, currentColor 60%, transparent);
+  }
+}
+
+.booking__hint {
+  margin: 0;
+  font-size: var(--text-xs);
+  color: color-mix(in srgb, currentColor 62%, transparent);
+}
+
+.booking__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-s);
+}
+
+/* ------------------------------------------------------------ Confirm panel */
+.confirm {
+  display: grid;
+  gap: var(--space-s);
+  align-content: start;
+}
+
+.reserve--3d .confirm {
+  position: absolute;
+  top: calc(var(--header-height) + var(--space-s));
+  right: var(--gutter);
+  z-index: 3;
+  width: min(25rem, 100% - 2 * var(--gutter));
+  max-height: calc(100% - var(--header-height) - var(--space-s) - var(--space-l));
+  padding: var(--space-l);
+  overflow: auto;
+  border: 1px solid var(--color-dark-line);
+  border-radius: var(--radius-s);
+  background: var(--card-bg);
+  animation: panel-in 480ms var(--ease-out) both;
+}
+
+@keyframes panel-in {
+  from {
+    opacity: 0;
+    transform: translateX(28px);
+  }
+}
+
+/* Title line, with the Hide / Show button on the right. */
+.confirm__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-s);
+}
+
+.confirm__head .confirm__title {
+  white-space: nowrap;
+}
+
+.confirm__toggle {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.4rem 0.6rem 0.4rem 0.85rem;
+  border: 1px solid color-mix(in srgb, currentColor 28%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, currentColor 6%, transparent);
+  box-shadow: inset 0 1px 0.5px rgb(255 255 255 / 0.3);
+  color: inherit;
+  font-size: var(--text-xs);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  transition: transform var(--duration-press) var(--ease-out);
+}
+
+.confirm__toggle:active {
+  transform: scale(0.97);
+}
+
+/* Up when open ("fold it away"), down when folded ("bring it back") on the
+   side panel; the other way round on the phone sheet, which folds downward. */
+.confirm__toggle-icon {
+  transform: rotate(180deg);
+  transition: transform 0.35s var(--ease-out);
+}
+
+.confirm[data-collapsed] .confirm__toggle-icon {
+  transform: none;
+}
+
+/* Folding: the body's row shrinks to nothing (grid 1fr -> 0fr), so the
+   panel's height animates without measuring anything. */
+.confirm__body {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition:
+    grid-template-rows 0.42s var(--ease-in-out),
+    opacity 0.3s ease;
+}
+
+.confirm__body-inner {
+  display: grid;
+  gap: var(--space-s);
+  min-height: 0;
+  overflow: hidden;
+}
+
+.confirm[data-collapsed] .confirm__body {
+  grid-template-rows: 0fr;
+  opacity: 0;
+}
+
+.reserve--3d .confirm[data-collapsed] {
+  gap: 0;
+  padding-block: var(--space-s);
+  overflow: hidden;
+}
+
+.confirm__place {
+  margin: 0;
+  font-size: var(--text-s);
+  color: var(--wicker-soft);
+}
+
+.reserve--plan .confirm__place {
+  color: var(--garden);
+}
+
+.confirm__title {
+  font-size: var(--display-s);
+  line-height: 1.05;
+}
+
+.confirm__title:focus {
+  outline: none;
+}
+
+.confirm__seats {
+  font-family: var(--font-text);
+  font-size: var(--text-m);
+  color: color-mix(in srgb, currentColor 62%, transparent);
+}
+
+.confirm__facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-s);
+  padding-block: var(--space-s);
+  margin: 0;
+  border-block: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+}
+
+.confirm__facts dt {
+  color: color-mix(in srgb, currentColor 62%, transparent);
+}
+
+.confirm__facts dd {
+  margin: 0.15rem 0 0;
+}
+
+.confirm__change {
+  justify-self: start;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: var(--text-s);
+  cursor: pointer;
+}
+
+.confirm__field {
+  display: grid;
+  gap: var(--space-2xs);
+}
+
+.confirm__optional {
+  text-transform: none;
+  letter-spacing: 0;
+  color: color-mix(in srgb, currentColor 55%, transparent);
+}
+
+.confirm__notes {
+  width: 100%;
+  padding: var(--space-xs);
+  border: 1px solid color-mix(in srgb, currentColor 25%, transparent);
+  border-radius: var(--radius-s);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  resize: vertical;
+}
+
+.confirm__notes:focus-visible {
+  border-color: var(--wicker);
+  outline: none;
+}
+
+.confirm__error {
+  margin: 0;
+  color: var(--wicker-soft);
+}
+
+.reserve--plan .confirm__error {
+  color: var(--chilli);
+}
+
+.confirm__state {
+  display: grid;
+  gap: var(--space-s);
+  padding-top: var(--space-s);
+  border-top: 1px solid color-mix(in srgb, var(--wicker) 40%, transparent);
+}
+
+.confirm__state p {
+  margin: 0;
+  color: color-mix(in srgb, currentColor 75%, transparent);
+}
+
+.confirm__state-title {
+  font-size: var(--text-l);
+}
+
+.confirm__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-s);
+}
+
+.confirm[data-booked] .confirm__title {
+  color: var(--wicker-soft);
+}
+
+.reserve--plan .confirm[data-booked] .confirm__title {
+  color: var(--garden);
+}
+
+/* ------------------------------------------------------------ Table list */
+.tables__title {
+  margin-bottom: var(--space-xs);
+}
+
+.tables__list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+  gap: var(--space-2xs);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.tables__item {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.1rem var(--space-s);
+  width: 100%;
+  padding: var(--space-xs) var(--space-s);
+  border: 1px solid color-mix(in srgb, currentColor 20%, transparent);
+  border-radius: var(--radius-s);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color var(--duration-ui) ease,
+    transform var(--duration-press) var(--ease-out);
+}
+
+.tables__item[aria-disabled="true"] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.tables__item[aria-pressed="true"] {
+  border-color: var(--wicker);
+}
+
+.tables__item:not([aria-disabled="true"]):active {
+  transform: scale(0.97);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .tables__item:not([aria-disabled="true"]):hover {
+    border-color: color-mix(in srgb, currentColor 55%, transparent);
+  }
+}
+
+.tables__name {
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+}
+
+.tables__meta {
+  grid-column: 1;
+  font-size: var(--text-xs);
+  color: color-mix(in srgb, currentColor 62%, transparent);
+}
+
+.tables__status {
+  grid-row: 1 / span 2;
+  grid-column: 2;
+  align-self: center;
+}
+
+.tables__item[data-free] .tables__status {
+  color: var(--garden);
+}
+
+/* Beside the 3D room: hidden until a keyboard reaches it, then a strip. */
+.tables[data-mirror] {
+  position: absolute;
+  bottom: var(--space-s);
+  left: var(--gutter);
+  right: var(--gutter);
+  z-index: 4;
+  padding: var(--space-s);
+  border-radius: var(--radius-s);
+  background: var(--card-bg, var(--garden-night));
+  clip-path: inset(50%);
+  opacity: 0;
+}
+
+.tables[data-mirror]:focus-within {
+  clip-path: none;
+  opacity: 1;
+}
+
+.tables[data-mirror] .tables__list {
+  display: flex;
+  overflow-x: auto;
+}
+
+.tables[data-mirror] .tables__item {
+  min-width: 13rem;
+}
+
+.tables[data-mirror] .tables__item[data-free] .tables__status {
+  color: var(--wicker-soft);
+}
+
+/* ------------------------------------------------------------ Plan page */
+.reserve--plan {
+  padding-block: var(--space-l) var(--space-2xl);
+  background: var(--color-bg);
+  color: var(--color-text);
+}
+
+.reserve__plan-inner {
+  display: grid;
+  gap: var(--space-m);
+}
+
+.reserve--plan .reserve__ask {
+  max-width: 44rem;
+  padding: var(--space-l);
+  border-radius: var(--radius-s);
+  background: var(--garden);
+  color: var(--lime);
+  animation: card-rise-plain 480ms var(--ease-out) both;
+}
+
+.reserve--plan .reserve__ask .reserve__lead {
+  color: color-mix(in srgb, var(--lime) 75%, transparent);
+}
+
+.reserve--plan .reserve__ask .button {
+  --button-bg: var(--lime);
+  --button-fg: var(--timber);
+}
+
+.reserve--plan .reserve__ask .booking__input {
+  color-scheme: dark;
+}
+
+@keyframes card-rise-plain {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+.reserve__why {
+  max-width: 60ch;
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.reserve--plan .reserve__bar,
+.reserve--plan .reserve__hint,
+.reserve--plan .reserve__notice {
+  position: static;
+  max-width: none;
+  padding: 0;
+  background: none;
+  transform: none;
+  animation: none;
+}
+
+.reserve--plan .reserve__hint {
+  text-align: left;
+  color: var(--color-text-muted);
+}
+
+.reserve--plan .reserve__notice {
+  justify-content: start;
+  width: auto;
+}
+
+.reserve--plan .reserve__link {
+  color: var(--garden);
+}
+
+.reserve__layout {
+  display: grid;
+  gap: var(--space-l);
+  align-items: start;
+}
+
+@media (min-width: 64rem) {
+  .reserve__layout {
+    grid-template-columns: minmax(0, 1fr) 24rem;
+  }
+
+  .reserve--plan .confirm {
+    position: sticky;
+    top: calc(var(--header-height) + var(--space-s));
+  }
+}
+
+.reserve--plan .confirm {
+  padding: var(--space-l);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-s);
+  background: var(--color-surface);
+  animation: card-rise-plain 420ms var(--ease-out) both;
+}
+
+.reserve__room {
+  display: grid;
+  gap: var(--space-l);
+  min-width: 0;
+}
+
+/* The drawing. Lengths are metres (the SVG's units). */
+.plan {
+  position: relative;
+  width: 100%;
+}
+
+.plan__drawing {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.plan__room {
+  fill: var(--linen);
+  stroke: var(--timber-soft);
+  stroke-width: 0.06;
+}
+
+.plan__windows {
+  stroke: var(--wicker);
+  stroke-width: 0.14;
+  stroke-linecap: round;
+}
+
+.plan__bar {
+  fill: color-mix(in srgb, var(--timber) 16%, transparent);
+  stroke: var(--timber-soft);
+  stroke-width: 0.03;
+}
+
+.plan__doorway {
+  stroke: var(--linen);
+  stroke-width: 0.12;
+}
+
+.plan__swing {
+  fill: none;
+  stroke: var(--timber-soft);
+  stroke-width: 0.025;
+  stroke-dasharray: 0.08 0.06;
+}
+
+.plan__chair {
+  fill: color-mix(in srgb, var(--timber) 22%, transparent);
+}
+
+.plan__set[data-free] .plan__chair {
+  fill: color-mix(in srgb, var(--garden) 40%, transparent);
+}
+
+.plan__caption {
+  font-family: var(--font-text);
+  font-size: 0.22px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  fill: var(--timber-soft);
+}
+
+.plan__tables {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.plan__spot {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  transform: translate(-50%, -50%);
+}
+
+.plan__table {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-width: 2.5rem;
+  height: 100%;
+  min-height: 2.5rem;
+  border: 1px dashed color-mix(in srgb, var(--timber) 40%, transparent);
+  border-radius: 50%;
+  background: var(--lime);
+  color: var(--timber-soft);
+  font: inherit;
+  cursor: not-allowed;
+  transition:
+    background-color var(--duration-ui) ease,
+    transform var(--duration-press) var(--ease-out),
+    box-shadow var(--duration-ui) ease;
+}
+
+.plan__table[data-shape="rect"] {
+  border-radius: 6px;
+}
+
+.plan__table[data-free] {
+  border: 1px solid var(--garden);
+  background: var(--garden);
+  color: var(--lime);
+  cursor: pointer;
+}
+
+.plan__table[aria-pressed="true"] {
+  background: var(--wicker);
+  border-color: var(--wicker);
+  color: var(--timber);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--wicker) 35%, transparent);
+}
+
+.plan__table[data-free]:active {
+  transform: scale(0.97);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .plan__table[data-free]:not([aria-pressed="true"]):hover {
+    background: var(--garden-night);
+  }
+}
+
+.plan__number {
+  font-size: var(--text-s);
+  font-weight: 600;
+}
+
+/* ------------------------------------------------------------ Small screens */
+@media (max-width: 48rem) {
+  /* The demo note takes the bottom line; the hint sits above it. */
+  .reserve--3d .reserve__hint {
+    bottom: calc(var(--space-l) + 2.25rem);
+  }
+
+  .reserve--3d .reserve__demo {
+    right: var(--gutter);
+    text-align: center;
+  }
+
+  .reserve--3d .reserve__ask {
+    top: auto;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    max-height: 78svh;
+    padding: var(--space-m) var(--gutter) var(--space-l);
+    border-inline: 0;
+    border-bottom: 0;
+    transform: none;
+    animation-name: sheet-rise;
+  }
+
+  .booking__row {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .booking__row .booking__field:first-child {
+    grid-column: 1 / -1;
+  }
+
+  .reserve--3d .confirm {
+    top: auto;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    max-height: 64svh;
+    border-radius: var(--glass-radius) var(--glass-radius) 0 0;
+    padding: var(--space-m) var(--gutter) var(--space-l);
+    border-inline: 0;
+    border-bottom: 0;
+    animation-name: sheet-rise;
+  }
+
+  .reserve--3d .confirm .confirm__toggle-icon {
+    transform: none;
+  }
+
+  .reserve--3d .confirm[data-collapsed] .confirm__toggle-icon {
+    transform: rotate(180deg);
+  }
+
+  .reserve--3d[data-phase="seat"] .reserve__bar,
+  .reserve--3d[data-phase="booked"] .reserve__bar {
+    display: none;
+  }
+
+  .reserve__room {
+    overflow-x: auto;
+  }
+
+  .reserve__room .plan {
+    min-width: 36rem;
+  }
+}
+
+@keyframes sheet-rise {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .confirm__body,
+  .confirm__toggle-icon {
+    transition: none;
+  }
+
+  .reserve__ask,
+  .confirm,
+  .reserve__hint,
+  .table-tag {
+    animation-name: fade-in !important;
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}

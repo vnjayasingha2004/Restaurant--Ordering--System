@@ -1,0 +1,141 @@
+// Ownership: Member 1 (project owner) — UI/UX.
+//
+// Booking request helpers: Colombo dates and times, the seating slots, the
+// request <-> URL round trip, and display labels. The restaurant keeps
+// Colombo time (+05:30, no daylight saving), whatever the diner's clock says.
+import { SERVICE_HOURS } from "../../services/menuService";
+import { DURATIONS, type BookingRequest, type DurationMinutes } from "../../types/reservation";
+
+const TIMEZONE = "Asia/Colombo";
+const OFFSET = "+05:30";
+export const MAX_GUESTS = 6; // the largest table seats six
+export const BOOK_AHEAD_DAYS = 60;
+const LAST_SEATING_BEFORE_CLOSE = 60; // minutes
+const SLOT_STEP = 30;
+const MIN_NOTICE = 30; // minutes from now
+
+/** "2026-12-08" in Colombo, for a moment in time. */
+export function colomboDate(at: Date): string {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: TIMEZONE }).format(at);
+}
+
+function colomboMinutes(at: Date): number {
+  const [hours, minutes] = new Intl.DateTimeFormat("en-GB", {
+    timeZone: TIMEZONE,
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  })
+    .format(at)
+    .split(":")
+    .map(Number);
+  return hours * 60 + minutes;
+}
+
+function addDays(date: string, days: number): string {
+  const d = new Date(`${date}T12:00:00${OFFSET}`);
+  d.setUTCDate(d.getUTCDate() + days);
+  return colomboDate(d);
+}
+
+const toMinutes = (dotted: string) => {
+  const [h, m] = dotted.split(".").map(Number);
+  return h * 60 + m;
+};
+const toClock = (minutes: number) =>
+  `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
+
+export type Slot = { time: string; service: string };
+
+/** Seating times for a date: every half hour of each service, last one an hour before close. */
+export function slotsFor(date: string, now = new Date()): Slot[] {
+  const today = colomboDate(now);
+  const earliest = date === today ? colomboMinutes(now) + MIN_NOTICE : -1;
+  if (date < today) return [];
+  return Object.values(SERVICE_HOURS).flatMap(({ name, from, until }) => {
+    const slots: Slot[] = [];
+    for (let m = toMinutes(from); m <= toMinutes(until) - LAST_SEATING_BEFORE_CLOSE; m += SLOT_STEP) {
+      if (m >= earliest) slots.push({ time: toClock(m), service: name });
+    }
+    return slots;
+  });
+}
+
+export function dateRange(now = new Date()): { min: string; max: string } {
+  const min = colomboDate(now);
+  return { min, max: addDays(min, BOOK_AHEAD_DAYS) };
+}
+
+/** The first date (today or later) that still has a seating, and its first slot. */
+export function defaultRequest(now = new Date()): BookingRequest {
+  let date = colomboDate(now);
+  let slots = slotsFor(date, now);
+  if (slots.length === 0) {
+    date = addDays(date, 1);
+    slots = slotsFor(date, now);
+  }
+  const dinner = slots.find((slot) => slot.time === "19:00");
+  return { date, time: (dinner ?? slots[0]).time, guestCount: 2, durationMinutes: 90 };
+}
+
+/** ISO start time with Colombo's offset, as the API wants it. */
+export function startTimeOf(request: BookingRequest): string {
+  return `${request.date}T${request.time}:00${OFFSET}`;
+}
+
+// ---------------------------------------------------------------- URL
+// The request lives in the URL, so a refresh, the back button and the
+// sign-in round trip all come back to the same tables.
+
+export function requestFromSearch(params: URLSearchParams, now = new Date()): BookingRequest | null {
+  const date = params.get("date");
+  const time = params.get("time");
+  const guestCount = Number(params.get("guests"));
+  const durationMinutes = Number(params.get("for")) as DurationMinutes;
+  if (!date || !/^\d{4}-\d{2}-\d{2}$/.test(date) || !time) return null;
+  if (!Number.isInteger(guestCount) || guestCount < 1 || guestCount > MAX_GUESTS) return null;
+  if (!DURATIONS.includes(durationMinutes)) return null;
+  if (!slotsFor(date, now).some((slot) => slot.time === time)) return null;
+  return { date, time, guestCount, durationMinutes };
+}
+
+export function searchFromRequest(request: BookingRequest, table?: string): URLSearchParams {
+  const params = new URLSearchParams({
+    date: request.date,
+    time: request.time,
+    guests: String(request.guestCount),
+    for: String(request.durationMinutes),
+  });
+  if (table) params.set("table", table);
+  return params;
+}
+
+// ---------------------------------------------------------------- Labels
+
+export function dateLabel(date: string): string {
+  return new Intl.DateTimeFormat("en-GB", { timeZone: TIMEZONE, weekday: "short", day: "numeric", month: "short" }).format(
+    new Date(`${date}T12:00:00${OFFSET}`),
+  );
+}
+
+export function longDateLabel(date: string): string {
+  return new Intl.DateTimeFormat("en-GB", { timeZone: TIMEZONE, weekday: "long", day: "numeric", month: "long" }).format(
+    new Date(`${date}T12:00:00${OFFSET}`),
+  );
+}
+
+/** "19:00" -> "19.00", the house style for times. */
+export const timeLabel = (time: string) => time.replace(":", ".");
+
+export function durationLabel(minutes: DurationMinutes): string {
+  const hours = minutes / 60;
+  if (hours === 1) return "1 hour";
+  if (hours === 1.5) return "1½ hours";
+  return `${hours} hours`;
+}
+
+export const guestsLabel = (count: number) => (count === 1 ? "1 guest" : `${count} guests`);
+
+export function summaryOf(request: BookingRequest): string {
+  return `${dateLabel(request.date)} at ${timeLabel(request.time)}, ${guestsLabel(request.guestCount)}, ${durationLabel(request.durationMinutes)}`;
+}

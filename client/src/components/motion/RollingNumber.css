@@ -1,0 +1,30 @@
+/* Ownership: Member 1 (project owner) — UI/UX. */
+
+.roll__figure {
+  display: inline-flex;
+  align-items: flex-start;
+  white-space: pre;
+}
+
+/* One digit's window. A soft fade at the top and bottom edge, like the glass
+   over a picker wheel, so digits slide in and out instead of being cut. */
+.roll__reel {
+  display: inline-block;
+  height: 1.12em;
+  overflow: hidden;
+  font-variant-numeric: tabular-nums lining-nums;
+  mask-image: linear-gradient(to bottom, transparent 0, #000 14%, #000 86%, transparent 100%);
+}
+
+.roll__strip {
+  display: flex;
+  flex-direction: column;
+  will-change: transform;
+}
+
+.roll__digit,
+.roll__char {
+  display: block;
+  height: 1.12em;
+  line-height: 1.12;
+}

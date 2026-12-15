@@ -1,0 +1,13 @@
+/* Ownership: Member 1 (project owner) — UI/UX. */
+
+/* Hidden until GSAP splits the text, to avoid a flash of unsplit text.
+ * GSAP sets visibility back to visible (autoAlpha) as soon as it runs. */
+.split-reveal {
+  visibility: hidden;
+}
+
+/* SplitText line masks: stop descenders from being clipped. */
+.split-reveal [class*="-mask"] {
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
+}

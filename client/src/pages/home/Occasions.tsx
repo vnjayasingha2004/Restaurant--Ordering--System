@@ -1,0 +1,70 @@
+// Ownership: Member 1 (project owner) — UI/UX.
+//
+// Beyond the dining room: the chef's table, the private room, the terrace,
+// celebrations and gift vouchers, set as a ledger (name, who it's for, one
+// line on what it is). Research: fine-dining sites give private dining and
+// gifts their own place on the home page.
+// Motion: as you read down, the row nearest the middle of the screen is the
+// one "in hand" (full ink); the rest rest at a lower contrast. Pure state
+// toggling on scroll; with reduced motion every row stays at full ink.
+import { useRef } from "react";
+
+import { OCCASIONS } from "../../data/home";
+import { gsap, MOTION_CONDITIONS, ScrollTrigger, useGSAP } from "../../lib/gsap";
+import "./Occasions.css";
+
+export function Occasions() {
+  const rootRef = useRef<HTMLElement>(null);
+
+  useGSAP(
+    () => {
+      const root = rootRef.current;
+      if (!root) return;
+      const mm = gsap.matchMedia();
+      mm.add(MOTION_CONDITIONS.motion, () => {
+        const rows = gsap.utils.toArray<HTMLElement>(".occasions__row", root);
+        root.dataset.reading = "true";
+        const triggers = rows.map((row) =>
+          ScrollTrigger.create({
+            trigger: row,
+            start: "top 58%",
+            end: "bottom 58%",
+            toggleClass: { targets: row, className: "is-current" },
+          }),
+        );
+        return () => {
+          triggers.forEach((trigger) => trigger.kill());
+          delete root.dataset.reading;
+        };
+      });
+      return () => mm.revert();
+    },
+    { scope: rootRef },
+  );
+
+  return (
+    <section ref={rootRef} className="occasions" data-surface="light" aria-labelledby="occasions-title">
+      <div className="occasions__inner container">
+        <div className="occasions__intro">
+          <h2 id="occasions-title" className="occasions__title">
+            Beyond the dining room.
+          </h2>
+          <p className="occasions__text">
+            For the evenings that matter: a seat at the pass, a room of your own, or the whole terrace for one night.
+            Ask us when you book a table.
+          </p>
+        </div>
+
+        <ul className="occasions__list">
+          {OCCASIONS.map((item) => (
+            <li key={item.name} className="occasions__row">
+              <h3 className="occasions__name">{item.name}</h3>
+              <p className="occasions__place label">{item.detail}</p>
+              <p className="occasions__note">{item.note}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+}

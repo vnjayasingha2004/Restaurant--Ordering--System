@@ -1,0 +1,29 @@
+/* Ownership: Member 1 (project owner) — UI/UX.
+ *
+ * Self-hosted fonts (Fontsource, font-display: swap) plus metric-matched
+ * fallbacks, so the swap from fallback to web font doesn't shift the layout.
+ * Only the weights we use are loaded.
+ */
+@import "@fontsource/abhaya-libre/latin-500.css";
+@import "@fontsource/abhaya-libre/latin-800.css";
+@import "@fontsource/pinyon-script/latin-400.css";
+@import "@fontsource-variable/schibsted-grotesk/wght.css";
+
+/* Fallback metrics measured against Georgia / Segoe UI (see DESIGN.md). */
+@font-face {
+  font-family: "Abhaya Fallback";
+  src: local("Georgia");
+  size-adjust: 91.7%; /* measured: Abhaya Libre 500 vs Georgia, same string */
+  ascent-override: 98%;
+  descent-override: 34%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Schibsted Fallback";
+  src: local("Segoe UI"), local("Arial");
+  size-adjust: 104.3%; /* measured: Schibsted Grotesk 400 vs Arial/Segoe UI */
+  ascent-override: 96%;
+  descent-override: 26%;
+  line-gap-override: 0%;
+}

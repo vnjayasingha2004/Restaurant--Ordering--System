@@ -1,0 +1,122 @@
+/* Ownership: Member 1 (project owner) — UI/UX.
+ *
+ * The outer .cursor__dot / .cursor__ring elements are moved by GSAP (x/y);
+ * the inner *-shape spans are scaled by CSS per state, so the two transforms
+ * never fight. Only transform and opacity are animated.
+ */
+
+/* Native cursor is hidden only while the mouse is being used (class set in JS).
+ * Text fields keep the native caret. */
+.has-custom-cursor,
+.has-custom-cursor * {
+  cursor: none !important;
+}
+
+.has-custom-cursor :is(input, textarea, select, [contenteditable="true"]) {
+  cursor: auto !important;
+}
+
+/* Also a manual popover (top layer): undo the popover defaults. */
+.cursor {
+  position: fixed;
+  inset: 0;
+  width: auto;
+  height: auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  overflow: visible;
+  z-index: var(--z-cursor);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--duration-ui) ease;
+}
+
+.cursor[data-visible="true"] {
+  opacity: 1;
+}
+
+.cursor__dot,
+.cursor__ring {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+.cursor__dot-shape,
+.cursor__ring-shape {
+  position: absolute;
+  border-radius: 50%;
+  translate: -50% -50%;
+  transition: scale 0.45s var(--ease-out), background-color 0.3s ease, border-color 0.3s ease;
+}
+
+/* A small timber dot; over dark sections (body flag set in JS) it turns lime. */
+.cursor__dot-shape {
+  width: 7px;
+  height: 7px;
+  background: var(--timber);
+}
+
+.cursor__ring-shape {
+  width: 36px;
+  height: 36px;
+  border: 1px solid color-mix(in srgb, var(--timber) 45%, transparent);
+}
+
+.cursor__label {
+  position: absolute;
+  translate: -50% -50%;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--lime);
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+/* link: ring grows, dot disappears */
+.cursor[data-state="link"] .cursor__ring-shape {
+  scale: 1.4;
+  border-color: var(--timber);
+}
+
+.cursor[data-state="link"] .cursor__dot-shape {
+  scale: 0;
+}
+
+/* view / drag: filled disc with a label */
+.cursor:is([data-state="view"], [data-state="drag"]) .cursor__ring-shape {
+  scale: 2.6;
+  background: var(--garden);
+  border-color: var(--garden);
+}
+
+.cursor:is([data-state="view"], [data-state="drag"]) .cursor__dot-shape {
+  scale: 0;
+}
+
+.cursor:is([data-state="view"], [data-state="drag"]) .cursor__label {
+  opacity: 1;
+  transition-delay: 0.1s;
+}
+
+/* Over photographs and dark bands. */
+.cursor[data-surface="dark"] .cursor__dot-shape {
+  background: var(--lime);
+}
+
+.cursor[data-surface="dark"] .cursor__ring-shape {
+  border-color: color-mix(in srgb, var(--lime) 55%, transparent);
+}
+
+.cursor[data-surface="dark"]:is([data-state="view"], [data-state="drag"]) .cursor__ring-shape {
+  background: var(--lime);
+  border-color: var(--lime);
+}
+
+.cursor[data-surface="dark"]:is([data-state="view"], [data-state="drag"]) .cursor__label {
+  color: var(--timber);
+}

@@ -1,0 +1,254 @@
+/* Ownership: Member 1 (project owner) — UI/UX.
+ *
+ * Basket bar and drawer. The dialog layer and backdrop are shared with the
+ * dish dialog (ItemDialog.css).
+ */
+
+/* ------------------------------------------------------------ Bar */
+.cart-bar {
+  position: fixed;
+  left: 50%;
+  bottom: max(var(--space-s), env(safe-area-inset-bottom));
+  z-index: 40;
+  width: min(100% - 2 * var(--gutter), 26rem);
+  transform: translate(-50%, calc(100% + 2rem));
+  /* Leaving: quick. */
+  transition: transform 0.25s var(--ease-out);
+}
+
+.cart-bar[data-visible] {
+  transform: translate(-50%, 0);
+  transition-duration: 0.5s;
+}
+
+.cart-bar__button {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-s);
+  width: 100%;
+  padding: 0.5rem 1.25rem 0.5rem 0.5rem;
+  border: 0;
+  border-radius: 999px;
+  /* Liquid glass (styles/glass.css), smoked with timber so it holds its own
+     over the light menu. */
+  background:
+    linear-gradient(155deg, rgb(255 255 255 / 0.18) 0%, rgb(255 255 255 / 0.04) 40%, transparent 62%),
+    color-mix(in srgb, var(--timber) 72%, transparent);
+  color: var(--color-dark-text);
+  text-align: left;
+  box-shadow:
+    var(--glass-dark-edge),
+    0 1.25rem 2.5rem -1.25rem color-mix(in srgb, var(--timber) 70%, transparent);
+  -webkit-backdrop-filter: var(--glass-filter);
+  backdrop-filter: var(--glass-filter);
+  transition: transform var(--duration-press) var(--ease-out);
+}
+
+.cart-bar__button:active {
+  transform: scale(0.97);
+}
+
+.cart-bar__button:focus-visible {
+  outline-color: var(--wicker);
+}
+
+.cart-bar__count {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  background: var(--wicker);
+  color: var(--timber);
+  font-weight: 600;
+}
+
+.cart-bar__label {
+  font-size: var(--text-xs);
+  font-weight: 600;
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+.cart-bar__total {
+  font-weight: 600;
+}
+
+.cart-bar__estimate {
+  font-size: var(--text-xs);
+  font-weight: 400;
+  color: var(--color-dark-muted);
+}
+
+/* ------------------------------------------------------------ Drawer */
+.basket {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  width: min(100%, 28rem);
+  background: var(--color-bg);
+}
+
+.basket__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-s);
+  padding: var(--space-m);
+  border-bottom: 1px solid var(--color-line);
+}
+
+.basket__title {
+  font-size: var(--display-s);
+}
+
+.basket__body {
+  display: grid;
+  align-content: start;
+  gap: var(--space-l);
+  padding: var(--space-m);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.basket__body--empty {
+  align-content: center;
+  justify-items: center;
+  gap: var(--space-s);
+  text-align: center;
+  color: var(--color-text-muted);
+}
+
+.basket__empty-icon {
+  width: 2.5rem;
+  height: 2.5rem;
+  color: var(--wicker);
+}
+
+.basket__lines {
+  display: grid;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.basket-line {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-xs) var(--space-s);
+  padding-block: var(--space-s);
+  border-bottom: 1px solid var(--color-line);
+}
+
+.basket-line__name {
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  font-weight: 500;
+  line-height: 1.1;
+}
+
+.basket-line__options {
+  margin-top: 0.2rem;
+  font-size: var(--text-s);
+  color: var(--color-text-muted);
+}
+
+.basket-line__warning {
+  margin-top: var(--space-2xs);
+  font-size: var(--text-s);
+  font-weight: 600;
+}
+
+.basket-line[data-unserved] .basket-line__name,
+.basket-line[data-unserved] .basket-line__price {
+  opacity: 0.55;
+}
+
+.basket-line__price {
+  font-weight: 600;
+}
+
+.basket-line__controls {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.basket-line__remove {
+  padding: 0;
+  border: 0;
+  background-color: transparent;
+  font-size: var(--text-s);
+  color: var(--color-text-muted);
+}
+
+.basket__summary {
+  display: grid;
+  gap: var(--space-s);
+}
+
+.basket__total {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-s);
+  font-weight: 600;
+}
+
+.basket__total .numerals {
+  font-size: var(--text-l);
+}
+
+.basket__note {
+  font-size: var(--text-s);
+  color: var(--color-text-muted);
+}
+
+.basket__checkout {
+  width: 100%;
+}
+
+.basket__gate {
+  display: grid;
+  gap: var(--space-xs);
+  padding: var(--space-m);
+  border-radius: var(--radius-s);
+  background: var(--linen);
+}
+
+.basket__gate-title {
+  font-size: 1.5rem;
+}
+
+.basket__gate-text {
+  margin-bottom: var(--space-xs);
+  font-size: var(--text-s);
+  color: var(--color-text-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cart-bar,
+  .cart-bar[data-visible] {
+    transition: opacity 0.2s ease;
+  }
+
+  .cart-bar {
+    opacity: 0;
+    transform: translate(-50%, 0);
+  }
+
+  .cart-bar[data-visible] {
+    opacity: 1;
+  }
+}
+
+.basket__gate-soon {
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+  text-align: center;
+}

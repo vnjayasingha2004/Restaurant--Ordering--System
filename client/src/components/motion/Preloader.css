@@ -1,0 +1,67 @@
+/* Ownership: Member 1 (project owner) — UI/UX.
+ *
+ * Opening scene: the name written by hand on the night-green ground, with a
+ * faint warm light behind it. Only opacity and transform are animated here
+ * (the writing itself is Signature.css / Signature.tsx). */
+.opening {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-preloader);
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  padding-inline: var(--gutter);
+  color: var(--color-dark-text);
+  cursor: default;
+}
+
+.opening__ground {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(60rem 40rem at 50% 46%, rgb(199 164 101 / 0.1), transparent 70%),
+    var(--garden-night);
+}
+
+.opening__words {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: var(--space-s);
+  width: min(92vw, 44rem);
+  text-align: center;
+}
+
+.opening__place {
+  margin: 0;
+  color: var(--color-dark-muted);
+  opacity: 0;
+  transform: translateY(8px);
+}
+
+.opening__skip {
+  position: absolute;
+  right: var(--gutter);
+  bottom: var(--space-m);
+  padding: 0.5rem 1rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--glass-dark);
+  box-shadow: var(--glass-dark-edge);
+  color: var(--color-dark-muted);
+  -webkit-backdrop-filter: var(--glass-filter);
+  backdrop-filter: var(--glass-filter);
+  transition:
+    color var(--duration-ui) ease,
+    transform var(--duration-press) var(--ease-out);
+}
+
+.opening__skip:active {
+  transform: scale(0.97);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .opening__skip:hover {
+    color: var(--color-dark-text);
+  }
+}

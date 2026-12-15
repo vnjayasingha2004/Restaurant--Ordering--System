@@ -5,12 +5,12 @@ comes in through a pull request that passes CI.
 
 ## Branches
 
-Each member works on their own branch, named after them and their part of the
-project:
+Each member works on their own branch, named after them (first and last name,
+lower case, joined with a hyphen) and their part of the project:
 
 ```
-member-1/ui-reservations
-member-2/auth-users
+vinira-jayasingha/ui-reservations
+firstname-lastname/your-area
 ...
 ```
 
@@ -19,8 +19,8 @@ Create yours from the latest `main`:
 ```bash
 git checkout main
 git pull
-git checkout -b member-3/your-area
-git push -u origin member-3/your-area
+git checkout -b firstname-lastname/your-area
+git push -u origin firstname-lastname/your-area
 ```
 
 ## Day to day

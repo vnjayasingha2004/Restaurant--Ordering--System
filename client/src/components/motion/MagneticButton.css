@@ -1,0 +1,17 @@
+/* Ownership: Member 1 (project owner) — UI/UX.
+ *
+ * The visual style is the site-wide .button (base.css); this file only adds
+ * the magnetic zone, which is a little larger than the button so the pull
+ * starts just before the pointer reaches it.
+ */
+.magnetic {
+  display: inline-block;
+  padding: 0.6rem;
+  margin: -0.6rem;
+}
+
+.magnetic__label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6em;
+}

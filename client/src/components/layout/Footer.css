@@ -1,0 +1,92 @@
+/* Ownership: Member 1 (project owner) — UI/UX. */
+.site-footer {
+  position: relative;
+  z-index: 0;
+  background: var(--garden-night);
+  color: var(--color-dark-text);
+  padding-block: var(--space-xl) var(--space-l);
+}
+
+/* Footer reveal: the page slides away to uncover the footer underneath.
+ * Only when the footer fits in the viewport; otherwise it scrolls normally. */
+@media (min-width: 48rem) and (min-height: 44rem) {
+  .site-footer {
+    position: sticky;
+    bottom: 0;
+  }
+}
+
+.site-footer__inner {
+  display: grid;
+  gap: var(--space-xl);
+}
+
+.site-footer__brand {
+  display: grid;
+  gap: var(--space-s);
+  font-family: var(--font-display);
+  font-size: clamp(4.5rem, 2rem + 13vw, 15rem);
+  line-height: 0.8;
+  letter-spacing: -0.045em;
+  color: var(--wicker);
+}
+
+.site-footer__brand-kind {
+  font-family: var(--font-text);
+  font-size: var(--text-xs);
+  letter-spacing: 0.42em;
+  line-height: 1;
+  text-transform: uppercase;
+  color: var(--wicker-soft);
+}
+
+.site-footer__cols {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  gap: var(--space-l);
+}
+
+.site-footer__heading {
+  margin-bottom: var(--space-s);
+  font-family: var(--font-text);
+  color: var(--wicker-soft);
+}
+
+.site-footer__hours div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-s);
+  max-width: 17rem;
+  padding-block: 0.3rem;
+  border-bottom: 1px solid var(--color-dark-line);
+}
+
+.site-footer__hours dd {
+  color: var(--color-dark-muted);
+}
+
+.site-footer__links {
+  display: grid;
+  gap: 0.35rem;
+  padding: 0;
+  list-style: none;
+}
+
+.site-footer__address {
+  color: var(--color-dark-muted);
+}
+
+.site-footer__base {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-s);
+  padding-top: var(--space-m);
+  border-top: 1px solid var(--color-dark-line);
+  font-size: var(--text-xs);
+  color: var(--color-dark-muted);
+}
+
+.site-footer__credits {
+  max-width: 60ch;
+}

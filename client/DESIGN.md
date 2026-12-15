@@ -1,0 +1,277 @@
+# Design direction: customer website
+
+Ownership: Member 1 (project owner), UI/UX.
+
+## The world: a Colombo garden house after dark
+
+Not a tourist poster (elephants, flags, saffron gradients). The reference is Sri Lankan
+tropical modernism, the Geoffrey Bawa tradition: lime-washed walls, dark timber, a courtyard
+garden seen through tall windows, wicker lamps, brass. It is quiet and confident, and the
+food is the only loud thing on the page.
+
+What the three reference sites taught us, and what we take (ideas, never layouts or assets):
+
+| Site | What makes it feel expensive | What we take |
+|---|---|---|
+| Dialed | One hero object that the page turns around; huge type the object sits in front of; colour bands that wipe over each other | One authored moment per section, not five; type at a scale that feels confident |
+| Tacos Aquí | Strict two-colour system; real food photographed in warm raking light; a "menu board" list of what's on | A disciplined palette; a board of service times on screen two |
+| Blanchette | Restraint: tiny letter-spaced nav, a script/serif voice, parchment ground, one deep green; lots of air | The calm: small UI type, a serif voice, generous space, one green |
+
+## Colour, and the psychology behind it
+
+| Token | Hex | Role |
+|---|---|---|
+| `--lime` | `#F3EDE2` | Ground: a lime-washed wall, warm but not yellow |
+| `--linen` | `#E8DFCF` | Raised surface, dividers |
+| `--timber` | `#1D1611` | Text and dark grounds: ebony, not black |
+| `--timber-soft` | `#5A4A3D` | Secondary text (7:1 on lime) |
+| `--garden` | `#1F3B2E` | Brand: courtyard green. Buttons, bands, the page curtain |
+| `--garden-night` | `#10211A` | Night bands behind the photo chapters |
+| `--wicker` | `#C7A465` | Hairlines, numerals and details on dark grounds |
+| `--chilli` | `#B4432B` | Spice level only. Never a background, never a button |
+
+Why these, from the research:
+
+- **Food sells itself by contrast, not by a red interface.** Spence's lab found that the same
+  dessert tasted sweeter and more enjoyable on a plate that contrasted with it, and that red
+  *surroundings* tend to make people eat less (red reads as "stop"). So the warm reds, oranges
+  and yellows live in the food photographs, and the interface around them is deep green and dark
+  timber, the complementary colours that make curry and chilli look richer.
+  ([BBC Science Focus](https://www.sciencefocus.com/the-human-body/the-strange-science-of-gastrophysics),
+  [Frontiers in Psychology 2020](https://www.frontiersin.org/articles/10.3389/fpsyg.2020.589826/full))
+- **Pictures should invite the hand.** People want food more when the picture makes it easy to
+  imagine eating it: a first-person, at-the-table view, with the spoon or handle on the right
+  (Elder & Krishna 2012, the "visual depiction effect"). We crop photographs close and from the
+  diner's side, and prefer overhead "your plate" views for the meal chapters.
+  ([review, Frontiers 2021](https://pmc.ncbi.nlm.nih.gov/articles/PMC8056120/))
+- **Describe dishes with the senses and the place.** Descriptive labels (geographic, nostalgic,
+  sensory) raised sales of identical dishes in a field study. The headline figure (27%) comes from
+  Wansink's lab and should be treated as weak evidence, but the direction is widely replicated in
+  practice. ([Wansink et al. 2001](https://www.researchgate.net/publication/317165845_Descriptive_Menu_Labels'_Effect_on_Sales))
+- **Prices without the currency sign on browsing surfaces.** Diners spent more when menus showed
+  `1250` rather than `$12.50`-style prices (Yang, Kimes & Sessarego 2009, Cornell). Home, where
+  people browse, shows plain numerals. The Menu page, basket and checkout show `Rs. 1,250` (the
+  project brief requires it there, and that is where people are deciding and paying).
+  ([summary of the evidence](https://en.wikipedia.org/wiki/Menu_engineering))
+- **People read menus top to bottom.** Eye-tracking does not support the "golden triangle"; diners
+  scan sequentially, so order matters: signatures first.
+
+## Type
+
+- **Abhaya Libre** for display and dish names: a calm, high-contrast serif, designed in Sri Lanka.
+  The site is English only; dishes carry English names.
+- **Pinyon Script** only for the restaurant's name, written by hand on the opening scene, the
+  curtain between pages and the waiting states (`src/components/motion/Signature.tsx`).
+- **Schibsted Grotesk** for interface text: sturdy and plain, with a little newspaper character.
+- Navigation and small labels: 12–13px, uppercase, +0.14em tracking, like a printed menu.
+- No eyebrow labels above headings. A heading carries its own weight.
+
+## Motion rules (Emil Kowalski's design-engineering rules, applied)
+
+- Eases: `--ease-out: cubic-bezier(0.23, 1, 0.32, 1)` for things entering;
+  `--ease-in-out: cubic-bezier(0.77, 0, 0.175, 1)` for things moving on screen. Never `ease-in`.
+- Interface feedback under 250ms; buttons press to `scale(0.97)`; exits faster than entrances.
+- Hover effects only behind `(hover: hover) and (pointer: fine)`.
+- Nothing grows from `scale(0)`: start at 0.95 or higher, with opacity.
+- **One idea per section, never the same entrance everywhere.** The hero has the one authored
+  entrance (the arched doorway opens onto the dish); every other section owns a single, different
+  idea and is readable before any animation runs.
+- Reduced motion: no movement, short fades only, the same content.
+
+## Opening scene, page changes and waiting
+
+- **Opening**: "Lakeside Restaurant" is written slowly by hand on a night-green ground, the
+  tagline fades in under it, then the scene lifts onto the home page. The first visit in a
+  session writes slowly (about 3 s); a reload writes it quicker. Any click or key skips it.
+- **Between pages**: a click on a link drops the same night-green curtain on that frame (the click
+  is caught before the router), the new page is built behind it, the name is written once in about
+  1.25 s and the curtain lifts (`RouteCurtain.tsx`). No React view transitions: they stalled the
+  click for about a second.
+- **Waiting** (menu loading, the 3D room loading): the name writes itself on a loop instead of a
+  spinner or skeleton.
+- Reduced motion: none of the above; pages simply change.
+
+## Liquid glass
+
+The material for controls that float over content, never for content itself: the header once
+scrolled (tinted with the section underneath), its two buttons, the menu's sticky category bar,
+the basket pill, the panels and table tags over the 3D room, and the opening's Skip button. One
+recipe in `src/styles/glass.css`: the backdrop blurred and saturated, a thin tint in the site's
+colours, a specular sheen from the top-left and a lit top rim. With "reduce transparency" or no
+`backdrop-filter` support the tint goes nearly opaque, so contrast never depends on what is behind.
+
+## Rolling figures
+
+Figures roll into place like the wheels of a phone's time picker (`RollingNumber.tsx`): each
+digit is a reel that spins upward, slows, overshoots a hair and snaps on, landing left to right.
+Used for the wood oven's 450° / 90 s / 48 h. Screen readers read the plain value; with reduced
+motion the reels already rest on their digits.
+
+## Page structure: Home
+
+Every section has its own job; nothing is listed twice (the services appear once, in the day
+chapters; each dish is named in one place only).
+
+1. **Hero**: the type is the design. A huge "Lakeside" stands *behind* the bowl and the
+   chillies and herbs come up through the letters; "Stay for the sunset" is written across the
+   front in the signature's script. Nothing else: one line of copy and the two actions (the opening
+   hours live in the footer). On arrival the arched doorway opens, the letters rise out from behind
+   the bowl and come into focus, and the script line is written in. Scroll and pointer move the word
+   and the bowl at different speeds, so they read as separate planes.
+   - How the depth works: the photograph twice, with the word between. The top copy is cut to the
+     food by `src/assets/hero-bowl-mask.svg`, traced on the photo's own 800 x 1200 frame.
+   - The word and script are placed in the photo's units (`--u`, container query units in
+     `Hero.css`), so they land on the same spot of the dish at every screen size. Phones stack
+     "Lake" over "side".
+   - **If the hero photograph changes, trace the mask again** and keep `HERO_FOCUS` in `Hero.tsx`
+     in step with `--focus-x` / `--focus-y`.
+2. **Story**: the room beside the lake (window tables, sunset), the food, and four promises.
+   The words light up as you read down (scrubbed, like a lamp carried along the line).
+3. **The day**: pinned photo chapters, one meal per screen, with its hours, one line on the mood
+   of the kitchen at that hour and three dishes that belong to that meal only. Mobile: stacked.
+4. **Spice key**: five heat levels and the vegetarian mark, placed *before* any dish list so the
+   marks already mean something when the diner reaches them (also on the Menu page).
+5. **Signatures**: six dishes we are known for, each with the meal it is served at; the photograph follows the cursor;
+   tap to open on touch.
+6. **The wood oven**: about the pizzas. A photograph of a wood-fired pizza opens from an oven-mouth
+   arch as you scroll in, with a warm glow behind it; beside it the dough, the 450°C floor and four
+   pizzas with prices.
+7. **Beyond the dining room** (Occasions): the chef's table, the Boathouse private room, the
+   terrace, celebrations and gift vouchers, set as a ledger. The row you are reading is in full
+   ink; the rest rest lighter.
+8. **Reserve**: a still rendered from our own 3D room (a window table at dusk, the lake outside),
+   behind a door that opens as you scroll, so the photo matches the walk-in.
+9. **The bar**: cocktails, wine by the glass and drinks without alcohol on a printed board;
+   dotted leaders draw in.
+10. **Delivery**: the live order card customers actually get, moving through its stages as you
+   scroll (received, in the pot, packed, on the way, at your door). Replaces the earlier drawn
+   street map, which read as a sketch.
+11. **Footer**: uncovered from beneath the page.
+
+## Page structure: Menu
+
+1. **Head and "Now serving"**: which meal the kitchen is cooking, as the server says
+   (`activePeriod`); between services, only the all-day dishes. Service hours are listed, but no
+   dishes from later meals.
+2. **Heat key**: the one-line version of the Home key, before any dish.
+3. **Category bar**: sticky under the header; a hairline slides to the section being read;
+   clicking glides there (Lenis) and moves focus to its heading.
+4. **Sections**: dishes with photographs are cards (the frame opens as it scrolls in; it lifts
+   and the photo zooms on hover); dishes without one follow as a printed list with dotted
+   leaders. Sold out: greyed, a "Sold out" ribbon, no add button.
+5. **Dish dialog**: the card's photo flies into the dialog (Flip); options respect min/max;
+   the price on the button is an estimate.
+6. **Basket**: a bar rises once something is added; the drawer holds the lines and an estimated
+   total. Checkout needs sign-in; until accounts exist it shows "Sign in required"
+   (`src/services/session.ts` is the integration point).
+
+Data comes only through `src/services/menuService.ts` (mock today). In development, add
+`?period=breakfast|lunch|dinner|none` to the menu URL to see another service.
+
+## Page structure: Reserve (the walk-in)
+
+You book a table by walking into the dining room at blue hour.
+
+1. **The question first**: date, time (30-minute slots inside service hours, Colombo time),
+   guests (1–6; more is a phone call) and how long you stay (1–4 hours). Asked over the closed
+   door, before anything heavy loads.
+2. **The walk-in**: the doors open and you walk in (about 3 seconds). Skip is there the whole
+   time. Free tables have their candle lit; taken ones are dark and dimmed. Pointing at a table,
+   or focusing it in the hidden keyboard list, shows its name and seats.
+3. **Looking around**: press, hold and drag (mouse or finger). The view turns like a head and
+   stays where you leave it. Moving the mouse alone never moves the view, and you never walk
+   freely.
+4. **Sitting down**: choosing a table glides you to the chair nearest the door. The confirm
+   panel slides in (a bottom sheet on phones, with the picture shifted up so the table stays in
+   view). The URL keeps the choice (`?date&time&guests&for&table`).
+5. **Confirming**: the booking is made only by the server. Not signed in: "Sign in to confirm",
+   with a link that brings you back to the same table. Server unreachable: an honest "nothing
+   was booked". Booked: that table's candle warms up, and "Back to home" walks you out
+   through the door.
+
+**The simple view.** A 2D floor plan (`FloorPlan.tsx`) with the same tables as real buttons.
+It is used when there is no WebGL, when the device asks for reduced motion, on low-end devices
+(under 4 GB memory or 4 cores), or by choice ("Switch to simple view", remembered for the visit).
+Booking never needs the 3D room.
+
+**The model.** `public/models/lakeside.glb` (desktop, about 4 MB) and `lakeside-mobile.glb`
+(phones, about 1.1 MB, without bevels or the far street). They are exported from the Blender file
+by an export script, which also writes `src/pages/reserve/floorPlan.json` (the plan, tables and
+camera views) and bakes the floor shadows in Cycles. Re-run it after changing the .blend.
+
+The Blender scripts (the export, and the render of the lake-view still) are Python, which the
+module brief does not allow in the system, so they are kept outside this repository, next to the
+.blend. They only produce assets; the running system never uses them. Table names (`Table_T01`…)
+must match the server's `tableNumber`.
+
+**Performance.** The 3D code is its own chunk, loaded (with the model, at low priority) when
+the pointer or focus reaches a Reserve link. The canvas renders only while something moves.
+Resolution is capped at 2× and drops if the walk-in stutters. Lenis is paused while the room is
+open. GSAP owns every camera move.
+
+In development, when the API isn't running, the room shows seeded demo tables and says so.
+Production never fakes availability or a booking.
+
+## Content
+
+Studied before writing the copy. Sri Lankan: [Hoppers](https://hoppersrestaurants.com/),
+[Kolamba](https://www.kolamba.co.uk/), [Ministry of Crab](https://www.ministryofcrab.com/) and
+press on [Rambutan](https://www.timeout.com/london/restaurants/rambutan). Beyond Sri Lanka:
+[Dishoom](https://www.dishoom.com/), [Ikoyi](https://www.ikoyilondon.com/),
+[Brigadiers](https://www.brigadierslondon.com/), [Eleven Madison Park](https://www.elevenmadisonpark.com/)
+and [Noma](https://noma.dk/).
+
+What the strong ones do, and where it shows up here:
+
+| Seen at | What they do | Here |
+| --- | --- | --- |
+| Ministry of Crab | Publishes its principles as house rules | Four promises in the Story |
+| Eleven Madison Park, Noma | Private dining, the chef's table and gifts as part of the offer | Beyond the dining room |
+| Brigadiers | Drinks get equal weight | The bar board |
+| Ikoyi, Hoppers | Plain, factual booking information | Reserve |
+| Ikoyi | Short, declarative sentences; no hyperbole | Tone of all copy |
+
+Rules for this site:
+
+- A premium restaurant, not a traditional or tourist one: no lessons about the island, no
+  "authentic", no "journey", no Sinhala.
+- The restaurant is **beside** the lake, never "on the water": window tables and a terrace with a
+  lake view.
+- Write like a person: talk about the food (bought that morning, made from scratch) and the view
+  (the light going at sunset), in short, plain sentences.
+- Every dish has an English name a first-time guest can read ("Coconut milk rice", "Milk tea",
+  "Chopped roti with chicken"); words diners already know stay (curry, dosa, biryani, hoppers).
+- Each dish is named once on Home, with the same name as on the menu.
+
+The story, the rooms, the promises and the prices are ASSUMED (`src/data/home.ts`) and need the
+owners' confirmation.
+
+## Never
+
+Eyebrow labels, gradient text, glass on content (dish cards, text blocks; glass is for floating
+controls only), unicode glyphs as icons, same-size icon cards as page
+structure, red buttons or red grounds, a percentage-counter preloader, a marquee of dish names,
+system fonts as the display face, hot-linked images.
+
+Also never the template "tells" that pile up into a site nobody designed (each looks harmless
+alone; together they read as AI-made):
+- An arrow on every button. Only the one main action on a screen gets one (the hero's "Order now").
+- Numbered sections or lists ("01", "02") when the order means nothing.
+- Dots between words in visible copy. Write it as a sentence ("Tue 15 Dec at 19.00, 2 guests");
+  the browser tab title is the only place for "·".
+- A coloured bar down the left of a callout. Use a hairline above it, as the rest of the site does.
+- Made-up figures. Every number on the page (the oven's 450°, 90 s, 48 h) must be one the kitchen
+  can stand behind.
+The test for anything new: would it exist if a template hadn't put it there?
+
+## Photography
+
+Placeholder photographs are licensed from Unsplash (credits in `src/data/photos.ts` and the
+footer) and saved in `src/assets/photos/`. They are stand-ins: swap them for the restaurant's own
+shoot, keeping the file names.
+
+Every menu dish has its own photo, chosen to show that dish (800 x 600 WebP in
+`src/assets/menu/<dish-id>.webp`, mapped in `src/data/menuPhotos.ts`). A few are close stand-ins
+where no free photo of the exact dish exists (kiribath, lamprais, wood apple juice, cream soda,
+the kottu variants, which share two photos). Replace a file with the restaurant's own shot of the
+dish, keeping its name.

@@ -1,0 +1,144 @@
+/* Ownership: Member 1 (project owner) — UI/UX. */
+.spice {
+  display: grid;
+  gap: var(--space-l);
+  padding-block: var(--space-xl) var(--space-m);
+}
+
+@media (min-width: 64rem) {
+  .spice {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
+  }
+}
+
+.spice__head {
+  display: grid;
+  align-content: start;
+  gap: var(--space-s);
+}
+
+.spice__title {
+  max-width: 14ch;
+  font-size: var(--display-s);
+}
+
+.spice__lead {
+  max-width: 30ch;
+  font-size: var(--text-s);
+  color: var(--color-text-muted);
+}
+
+.spice__levels {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: var(--space-l) var(--space-m);
+}
+
+.spice__level dt {
+  display: grid;
+  gap: var(--space-xs);
+}
+
+.spice__icons {
+  display: flex;
+  height: 1.6rem;
+  color: var(--chilli);
+}
+
+.spice__icons svg {
+  width: 1.6rem;
+  height: 1.6rem;
+  margin-right: -0.45rem;
+}
+
+.spice__veg {
+  color: var(--garden);
+}
+
+.spice__none {
+  width: 1.2rem;
+  height: 1px;
+  margin-top: 0.8rem;
+  background: var(--timber-soft);
+}
+
+.spice__name {
+  font-weight: 600;
+  font-size: var(--text-s);
+}
+
+.spice__note {
+  margin-top: 0.25rem;
+  font-size: var(--text-s);
+  color: var(--color-text-muted);
+}
+
+/* Desktop: the five heat levels and the vegetarian mark on one line. */
+@media (min-width: 64rem) {
+  .spice__levels {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+
+/* Menu page: a one-line legend between the service banner and the dishes. */
+.spice--compact {
+  grid-template-columns: none;
+  gap: var(--space-s);
+  padding-block: var(--space-m);
+  border-block: 1px solid var(--color-line);
+}
+
+.spice--compact .spice__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2xs) var(--space-s);
+}
+
+.spice--compact .spice__title {
+  max-width: none;
+  font-size: var(--text-l);
+}
+
+.spice--compact .spice__lead {
+  max-width: none;
+}
+
+.spice--compact .spice__levels {
+  grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr));
+  gap: var(--space-s);
+}
+
+.spice--compact .spice__level dt {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.spice--compact .spice__icons {
+  height: 1.25rem;
+}
+
+.spice--compact .spice__icons svg {
+  width: 1.25rem;
+  height: 1.25rem;
+  margin-right: -0.35rem;
+}
+
+.spice--compact .spice__none {
+  margin-top: 0;
+}
+
+@media (min-width: 64rem) {
+  .spice--compact {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: var(--space-l);
+  }
+
+  .spice--compact .spice__levels {
+    grid-template-columns: repeat(6, auto);
+    justify-content: end;
+    gap: var(--space-l);
+  }
+}

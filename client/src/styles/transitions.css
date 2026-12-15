@@ -1,0 +1,9 @@
+/* Ownership: Member 1 (project owner) — UI/UX.
+ *
+ * Page transitions are the curtain between pages (RouteCurtain.tsx): it is
+ * drawn in the same frame as the click, the name is written on it, and it
+ * lifts away from the new page.
+ *
+ * No document view transitions on purpose: React waits for the navigation to
+ * settle before it starts one, which held every click for about a second.
+ */
