@@ -24,7 +24,7 @@ export function SignInPage() {
       note="Accounts are opening soon. Until then you can read every menu and fill your basket; it stays on this device."
     >
       <div>
-        <MagneticButton to={next} arrow>
+        <MagneticButton to={next}>
           {next.startsWith("/menu") ? "Back to the menu" : "Back to where you were"}
         </MagneticButton>
       </div>

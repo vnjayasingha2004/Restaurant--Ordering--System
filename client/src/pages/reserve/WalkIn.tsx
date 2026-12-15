@@ -307,7 +307,7 @@ function TableLabel({ table, free, guestCount }: { table: PlanTable; free: Map<s
       <div className="table-tag" data-free={isFree ? "true" : undefined}>
         <span className="table-tag__name">{tableName(table.tableNumber)}</span>
         <span className="table-tag__meta numerals">
-          {table.seats} seats · {status}
+          {status}, {table.seats} seats
         </span>
       </div>
     </Html>

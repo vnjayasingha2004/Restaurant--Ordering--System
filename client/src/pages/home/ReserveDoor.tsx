@@ -50,7 +50,7 @@ export function ReserveDoor() {
             The best seats in the house look out over the lake, and at sunset they go first. Walk into the room in 3D
             and choose the one you want, or pick it from a simple floor plan.
           </p>
-          <MagneticButton to="/reserve" arrow>
+          <MagneticButton to="/reserve">
             Reserve a table
           </MagneticButton>
         </div>

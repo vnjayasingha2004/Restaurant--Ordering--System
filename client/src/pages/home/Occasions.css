@@ -33,18 +33,10 @@
 
 .occasions__row {
   display: grid;
-  grid-template-columns: 2.5rem minmax(0, 1fr);
   gap: 0.35rem var(--space-s);
   padding-block: var(--space-m);
   border-bottom: 1px solid var(--color-line);
   transition: opacity 320ms var(--ease-out);
-}
-
-.occasions__number {
-  grid-row: span 3;
-  padding-top: 0.45rem;
-  font-size: var(--text-s);
-  color: var(--wicker);
 }
 
 .occasions__name {
@@ -78,16 +70,11 @@
     top: calc(var(--header-height) + var(--space-l));
   }
 
-  /* Ledger columns: number · name · who it is for · note. */
+  /* Ledger columns: name, who it is for, note. */
   .occasions__row {
-    grid-template-columns: 3rem minmax(0, 1.3fr) minmax(0, 0.8fr) minmax(0, 1.5fr);
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.8fr) minmax(0, 1.5fr);
     align-items: baseline;
     padding-block: var(--space-l);
-  }
-
-  .occasions__number {
-    grid-row: auto;
-    padding-top: 0;
   }
 }
 

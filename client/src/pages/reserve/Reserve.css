@@ -586,9 +586,8 @@
 .confirm__state {
   display: grid;
   gap: var(--space-s);
-  padding: var(--space-s);
-  border-left: 2px solid var(--wicker);
-  background: color-mix(in srgb, var(--wicker) 10%, transparent);
+  padding-top: var(--space-s);
+  border-top: 1px solid color-mix(in srgb, var(--wicker) 40%, transparent);
 }
 
 .confirm__state p {

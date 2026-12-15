@@ -86,11 +86,10 @@ function Listing({ categories, activePeriod, onOpen, onQuickAdd }: ListingProps)
     <div ref={rootRef}>
       <CategoryNav categories={categories} />
       <div className="menu-sections container">
-        {categories.map((category, index) => (
+        {categories.map((category) => (
           <MenuSection
             key={category.id}
             category={category}
-            index={index}
             onOpen={onOpen}
             onQuickAdd={onQuickAdd}
             activePeriod={activePeriod}

@@ -55,18 +55,15 @@ export function Occasions() {
           </p>
         </div>
 
-        <ol className="occasions__list">
-          {OCCASIONS.map((item, index) => (
+        <ul className="occasions__list">
+          {OCCASIONS.map((item) => (
             <li key={item.name} className="occasions__row">
-              <span className="occasions__number numerals" aria-hidden="true">
-                {String(index + 1).padStart(2, "0")}
-              </span>
               <h3 className="occasions__name">{item.name}</h3>
               <p className="occasions__place label">{item.detail}</p>
               <p className="occasions__note">{item.note}</p>
             </li>
           ))}
-        </ol>
+        </ul>
       </div>
     </section>
   );

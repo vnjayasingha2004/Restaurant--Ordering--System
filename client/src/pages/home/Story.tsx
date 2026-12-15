@@ -76,17 +76,14 @@ export function Story() {
           <Photo photo={PHOTOS.tastingCourse} sizes="(min-width: 64rem) 28vw, 80vw" focus="50% 62%" />
         </figure>
 
-        <ol className="story__rules" aria-label="What we promise">
-          {PRINCIPLES.map((rule, index) => (
+        <ul className="story__rules" aria-label="What we promise">
+          {PRINCIPLES.map((rule) => (
             <li key={rule.title} className="story__rule">
-              <span className="story__number numerals" aria-hidden="true">
-                {String(index + 1).padStart(2, "0")}
-              </span>
               <h3 className="story__rule-title">{rule.title}</h3>
               <p className="story__rule-text">{rule.text}</p>
             </li>
           ))}
-        </ol>
+        </ul>
       </div>
     </section>
   );

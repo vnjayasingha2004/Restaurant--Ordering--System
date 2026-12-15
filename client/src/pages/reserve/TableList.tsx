@@ -38,7 +38,7 @@ export function TableList({ free, guestCount, selected, mirrorsScene, onFocusTab
               >
                 <span className="tables__name">{tableName(table.tableNumber)}</span>
                 <span className="tables__meta numerals">
-                  {table.seats} seats · {placeOf(table)}
+                  {placeOf(table)}, {table.seats} seats
                 </span>
                 <span className="tables__status label">{tableStatus(table, free, guestCount)}</span>
               </button>

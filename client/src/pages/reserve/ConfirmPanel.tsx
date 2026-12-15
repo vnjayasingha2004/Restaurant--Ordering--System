@@ -113,7 +113,7 @@ export function ConfirmPanel({
               <p className="confirm__place">{placeOf(table)}</p>
               <h2 id={`${id}-title`} ref={headingRef} tabIndex={-1} className="confirm__title">
                 {tableName(table.tableNumber)}
-                <span className="confirm__seats numerals"> · {table.seats} seats</span>
+                <span className="confirm__seats numerals">, {table.seats} seats</span>
               </h2>
             </div>
             {toggle}

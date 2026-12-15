@@ -72,7 +72,7 @@ function Curtain({ arrived, onDone }: { arrived: boolean; onDone: () => void }) 
   }, [arrived]);
 
   return (
-    <div ref={rootRef} className="route-curtain" role="status" aria-label={`Loading · ${BRAND.name}`}>
+    <div ref={rootRef} className="route-curtain" role="status" aria-label={`Loading ${BRAND.name}`}>
       {arrived && (
         <Signature
           decorative

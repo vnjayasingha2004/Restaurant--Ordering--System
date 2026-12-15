@@ -157,13 +157,12 @@ function MenuRow({ item, onOpen, onQuickAdd, activePeriod }: ItemProps) {
 
 type MenuSectionProps = {
   category: MenuCategory;
-  index: number;
   onOpen: OpenDish;
   onQuickAdd: (item: MenuItem) => void;
   activePeriod: MealPeriod | null;
 };
 
-export function MenuSection({ category, index, onOpen, onQuickAdd, activePeriod }: MenuSectionProps) {
+export function MenuSection({ category, onOpen, onQuickAdd, activePeriod }: MenuSectionProps) {
   const id = sectionId(category.id);
   const pictured = category.items.filter((item) => item.imageUrl);
   const listed = category.items.filter((item) => !item.imageUrl);
@@ -171,9 +170,6 @@ export function MenuSection({ category, index, onOpen, onQuickAdd, activePeriod 
   return (
     <section id={id} className="menu-section" aria-labelledby={`${id}-title`}>
       <div className="menu-section__head">
-        <span className="menu-section__index numerals" aria-hidden="true">
-          {String(index + 1).padStart(2, "0")}
-        </span>
         <h2 id={`${id}-title`} className="menu-section__title" tabIndex={-1}>
           {category.name}
         </h2>

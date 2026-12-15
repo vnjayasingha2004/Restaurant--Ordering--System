@@ -286,11 +286,6 @@
   align-self: start;
 }
 
-.menu-section__index {
-  font-size: var(--text-s);
-  color: var(--color-text-muted);
-}
-
 .menu-section__title {
   font-size: var(--display-m);
 }

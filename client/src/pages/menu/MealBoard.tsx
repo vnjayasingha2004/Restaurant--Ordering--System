@@ -96,7 +96,7 @@ export function MealBoard({ activePeriod, nextPeriod, period }: MealBoardProps) 
               >
                 <span className="board__tab-name">{SERVICE_HOURS[meal].name}</span>
                 <span className="board__tab-hours numerals">
-                  {meal === activePeriod && <span>Now · </span>}
+                  {meal === activePeriod && <span>Now, </span>}
                   <span className="board__tab-range">
                     {SERVICE_HOURS[meal].from}–{SERVICE_HOURS[meal].until}
                   </span>

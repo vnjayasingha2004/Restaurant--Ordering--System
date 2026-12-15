@@ -137,5 +137,5 @@ export function durationLabel(minutes: DurationMinutes): string {
 export const guestsLabel = (count: number) => (count === 1 ? "1 guest" : `${count} guests`);
 
 export function summaryOf(request: BookingRequest): string {
-  return `${dateLabel(request.date)} · ${timeLabel(request.time)} · ${guestsLabel(request.guestCount)} · ${durationLabel(request.durationMinutes)}`;
+  return `${dateLabel(request.date)} at ${timeLabel(request.time)}, ${guestsLabel(request.guestCount)}, ${durationLabel(request.durationMinutes)}`;
 }

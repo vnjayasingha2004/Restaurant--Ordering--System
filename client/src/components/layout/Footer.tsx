@@ -18,7 +18,7 @@ export function Footer() {
       <div className="site-footer__inner container">
         <p className="site-footer__brand" aria-hidden="true">
           {BRAND.short}
-          <span className="site-footer__brand-kind">Restaurant · Colombo</span>
+          <span className="site-footer__brand-kind">Restaurant, Colombo</span>
         </p>
 
         <div className="site-footer__cols">
