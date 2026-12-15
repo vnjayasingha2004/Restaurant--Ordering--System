@@ -1,103 +1,155 @@
+# Checks the client and the server.
+#
+# Runs on every pull request, on pushes to main, and can be started by
+# hand from the Actions tab. The release workflow also calls it, so a
+# release is only made from code that passes these checks.
 
 name: CI
 
 on:
-  push:
-    branches:
-      - "**"
   pull_request:
-    branches:
-      - main
+  push:
+    branches: [main]
+  workflow_dispatch:
+  workflow_call:
 
 permissions:
   contents: read
 
+# If someone pushes again while a run is going, stop the old run.
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  NODE_VERSION: 24
+
 jobs:
   client:
-    name: Frontend checks
+    name: Client
     runs-on: ubuntu-latest
-
+    timeout-minutes: 15
     defaults:
       run:
         working-directory: client
 
     steps:
-      - uses: actions/checkout@v4
+      - name: Check out the code
+        uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v4
+      - name: Set up Node
+        uses: actions/setup-node@v7
         with:
-          node-version: 22
+          node-version: ${{ env.NODE_VERSION }}
           cache: npm
           cache-dependency-path: client/package-lock.json
 
-      - run: npm ci
-      - run: npm run lint
-      - run: npm run build
+      - name: Install packages
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      # "build" runs the TypeScript check first, then the Vite build.
+      - name: Type check and build
+        run: npm run build
+
+      - name: Keep the built site
+        if: github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@v7
+        with:
+          name: client-dist
+          path: client/dist
+          retention-days: 14
 
   server:
-    name: Backend checks
+    name: Server
     runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: server
+
+    # Throwaway values for the test run only. Nothing here is a real secret.
+    env:
+      PORT: 5000
+      CLIENT_URL: http://localhost:5173
+      # directConnection skips replica set discovery, which hangs on CI runners.
+      MONGODB_URI: mongodb://127.0.0.1:27017/restaurant_ordering_ci?directConnection=true
+      MONGODB_TEST_URI: mongodb://127.0.0.1:27017/restaurant_ordering_test?directConnection=true
+      ORDER_TRACKING_SECRET: ci-only-tracking-secret-not-used-anywhere-else
+      DELIVERY_FEE_LKR: 0
 
     steps:
-      - uses: actions/checkout@v4
+      - name: Check out the code
+        uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v4
+      - name: Set up Node
+        uses: actions/setup-node@v7
         with:
-          node-version: 22
+          node-version: ${{ env.NODE_VERSION }}
           cache: npm
           cache-dependency-path: server/package-lock.json
 
-      - name: Install dependencies
-        working-directory: server
+      - name: Install packages
         run: npm ci
 
-      - name: Start MongoDB replica set
+      # Bookings and orders use transactions, and MongoDB only allows
+      # those on a replica set, so start a one-node replica set.
+      - name: Start MongoDB
+        working-directory: .
         run: |
-          docker run -d --name mongodb \
-            -p 27017:27017 mongo:7 \
-            --replSet rs0 --bind_ip_all
+          docker run -d --name mongo -p 27017:27017 mongo:7 --replSet rs0 --bind_ip_all
 
-          for i in {1..30}; do
-            if docker exec mongodb mongosh --quiet \
-              --eval 'db.adminCommand({ping:1}).ok' | grep -q 1; then
+          echo "Waiting for MongoDB to start..."
+          for i in $(seq 1 30); do
+            if docker exec mongo mongosh --quiet --eval "db.runCommand({ ping: 1 }).ok" > /dev/null 2>&1; then
               break
             fi
             sleep 2
           done
 
-          docker exec mongodb mongosh --quiet --eval \
-            'rs.initiate({
-              _id:"rs0",
-              members:[{_id:0,host:"127.0.0.1:27017"}]
-            })'
+          docker exec mongo mongosh --quiet --eval \
+            "rs.initiate({ _id: 'rs0', members: [{ _id: 0, host: '127.0.0.1:27017' }] })"
 
-          for i in {1..30}; do
-            if docker exec mongodb mongosh --quiet \
-              --eval 'db.hello().isWritablePrimary' | grep -q true; then
+          echo "Waiting for it to become primary..."
+          for i in $(seq 1 30); do
+            if [ "$(docker exec mongo mongosh --quiet --eval 'db.hello().isWritablePrimary')" = "true" ]; then
+              echo "MongoDB is ready."
               exit 0
             fi
             sleep 2
           done
 
+          echo "MongoDB did not become primary in time. Last log lines:"
+          docker logs --tail 40 mongo
           exit 1
 
-      - name: Typecheck
-        working-directory: server
+      # Fails in a few seconds with the real error, instead of every
+      # test timing out after 30 seconds.
+      - name: Check the server can reach MongoDB
+        run: |
+          node -e "
+            require('mongoose')
+              .connect(process.env.MONGODB_TEST_URI, { serverSelectionTimeoutMS: 10000 })
+              .then(() => { console.log('Connected.'); process.exit(0); })
+              .catch((err) => { console.error(err.message); process.exit(1); });
+          "
+
+      - name: Type check
         run: npm run typecheck
 
+      # "pretest" builds the server first, so this also covers the build.
       - name: Run tests
-        working-directory: server
-        env:
-          PORT: 5000
-          CLIENT_URL: http://localhost:5173
-          MONGODB_URI: mongodb://127.0.0.1:27017/restaurant_ordering_ci?replicaSet=rs0
-          MONGODB_TEST_URI: mongodb://127.0.0.1:27017/restaurant_ordering_test?replicaSet=rs0
         run: npm test
 
-      - name: Build
-        working-directory: server
-        run: npm run build
+      - name: Keep the built server
+        if: github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@v7
+        with:
+          name: server-dist
+          path: |
+            server/dist
+            server/package.json
+            server/package-lock.json
+          retention-days: 14
