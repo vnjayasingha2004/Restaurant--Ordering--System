@@ -1,0 +1,41 @@
+# Architecture
+
+```
+ Browser (React)  ──HTTP /api──►  Express API  ──Mongoose──►  MongoDB
+        ▲                              │
+        └───────── Socket.IO ◄─────────┘
+```
+
+## Client (`client/`)
+
+- React with React Router. Pages live in `src/pages`, shared pieces in
+  `src/components`.
+- All API calls go through `src/services/api.ts`, which uses `/api` in
+  development (Vite proxies it to the server) or `VITE_API_URL` in production.
+- Styling is plain CSS with design tokens in `src/styles/tokens.css`.
+  Animation uses GSAP. The 3D dining room on the reserve page uses three.js.
+
+## Server (`server/`)
+
+- `src/app.ts` sets up Express and mounts each module's routes under `/api`.
+- `src/modules/<name>/` holds one feature each: its model, service, controller,
+  routes and validation.
+- `src/sockets/socket.ts` runs Socket.IO and sends live updates to staff.
+- `src/middleware/` has request validation, role checks and the error handler.
+- Tests are in `server/tests`. They run against a separate test database.
+
+## Database
+
+MongoDB 7 running as a replica set, so bookings and orders can use
+transactions. See [`database/README.md`](../database/README.md) for how to run
+it locally.
+
+## CI/CD
+
+- **CI** (`.github/workflows/ci.yml`) runs on every pull request and every
+  push to `main`. It lints and builds the client, then type checks, builds
+  and tests the server against a real MongoDB.
+- **Release** (`.github/workflows/release.yml`) runs when a `v*` tag is
+  pushed. It runs CI, then publishes the built client and server as a
+  GitHub release.
+- **Dependabot** opens a weekly pull request for package updates.
