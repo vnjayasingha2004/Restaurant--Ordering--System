@@ -35,12 +35,31 @@
     );
   }
 
-  .hero[data-intro="pending"] :is(.hero__title, .hero__reveal) {
+  .hero[data-intro="pending"] :is(.hero__word-art, .hero__script, .hero__reveal) {
     visibility: hidden;
   }
 }
 
-.hero__media img {
+/* ---- Depth: photograph, word, bowl -------------------------------------
+ * The photograph is 800 x 1200 units, cropped by object-fit: cover at the
+ * focus point. --u is one unit in pixels, so anything placed with --img-x /
+ * --img-y lands on the same spot of the dish at every screen size. */
+.hero__media {
+  container-type: size;
+  --focus-x: 0.5;
+  --focus-y: 0.64; /* keep in step with HERO_FOCUS in Hero.tsx */
+}
+
+.hero__stage,
+.hero__script {
+  --u: max(100cqw / 800, 100cqh / 1200);
+  --img-x: calc((100cqw - 800 * var(--u)) * var(--focus-x));
+  --img-y: calc((100cqh - 1200 * var(--u)) * var(--focus-y));
+}
+
+.hero__photo {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -48,46 +67,106 @@
   will-change: transform;
 }
 
-/* Legibility for the type over the photograph: dark timber from the bottom-left. */
+/* The same photograph again, cut to the bowl, chillies and herbs. */
+.hero__photo--front {
+  mask-image: url("../../assets/hero-bowl-mask.svg");
+  mask-size: cover;
+  mask-position: calc(var(--focus-x) * 100%) calc(var(--focus-y) * 100%);
+  mask-repeat: no-repeat;
+  pointer-events: none;
+}
+
+/* The word's box ends on the bowl's rim (unit y 672): the rim and the food
+ * cover the lower part of the letters. */
+.hero__stage {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: calc(var(--img-y) + 672 * var(--u));
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.hero__word {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 500;
+  line-height: 0.74;
+  letter-spacing: -0.045em;
+  /* Wide enough to run nearly edge to edge, never taller than the space above the bowl. */
+  font-size: min(25.5cqw, 46cqh);
+}
+
+.hero__word-art {
+  display: block;
+  text-align: center;
+  white-space: nowrap;
+  color: #f6eddc;
+  will-change: transform;
+}
+
+/* Written across the front, in the signature's hand. */
+.hero__script {
+  position: absolute;
+  left: calc(var(--img-x) + 118 * var(--u));
+  top: calc(var(--img-y) + 618 * var(--u));
+  margin: 0;
+  font-family: "Pinyon Script", cursive;
+  font-size: max(2.6rem, 74 * var(--u));
+  line-height: 1;
+  color: var(--wicker-soft);
+  white-space: nowrap;
+  text-shadow: 0 0.06em 0.5em rgb(12 8 5 / 0.7);
+  rotate: -7deg;
+  pointer-events: none;
+}
+
+/* Phones: the word stacks, "Lake" over "side", to fill the tall space above the bowl. */
+@media (max-width: 47.99rem) {
+  .hero__word {
+    font-size: min(46cqw, 26cqh);
+    line-height: 0.8;
+  }
+
+  .hero__word-part {
+    display: block;
+  }
+
+  /* A little higher, so "side" stays readable above the rim. */
+  .hero__stage {
+    height: calc(var(--img-y) + 652 * var(--u));
+  }
+
+  .hero__script {
+    left: max(var(--gutter), calc(var(--img-x) + 150 * var(--u)));
+  }
+}
+
+/* Legibility: the header at the top, the line and buttons at the bottom. */
 .hero__veil {
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(to top, color-mix(in srgb, var(--timber) 82%, transparent) 0%, transparent 55%),
-    linear-gradient(to right, color-mix(in srgb, var(--timber) 55%, transparent) 0%, transparent 60%);
+    linear-gradient(to bottom, color-mix(in srgb, var(--timber) 60%, transparent) 0%, transparent 16%),
+    linear-gradient(to top, color-mix(in srgb, var(--timber) 88%, transparent) 0%, transparent 34%);
   pointer-events: none;
 }
 
 .hero__content {
   position: relative;
-  display: grid;
-  gap: var(--space-l);
-  align-items: end;
-}
-
-@media (min-width: 64rem) {
-  .hero__content {
-    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
-  }
-}
-
-.hero__title {
-  font-size: var(--display-l);
-  line-height: 0.94;
-  letter-spacing: -0.035em;
-  max-width: 11ch;
-}
-
-.hero__aside {
-  display: grid;
-  gap: var(--space-m);
-  max-width: 34rem;
-  padding-bottom: 0.4em;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-m) var(--space-l);
 }
 
 .hero__lede {
+  max-width: 26rem;
   font-size: var(--text-l);
-  line-height: 1.5;
+  line-height: 1.45;
   color: var(--color-dark-text);
 }
 
@@ -103,22 +182,4 @@
   font-weight: 600;
   letter-spacing: var(--tracking-label);
   text-transform: uppercase;
-}
-
-.hero__hours {
-  position: absolute;
-  top: calc(var(--header-height) + var(--space-m));
-  right: var(--gutter);
-  color: var(--wicker-soft);
-}
-
-@media (max-width: 47.99rem) {
-  .hero__hours {
-    position: relative;
-    top: auto;
-    right: auto;
-    grid-row: 1;
-    align-self: start;
-    padding-inline: var(--gutter);
-  }
 }

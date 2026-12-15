@@ -112,7 +112,19 @@ motion the reels already rest on their digits.
 Every section has its own job; nothing is listed twice (the services appear once, in the day
 chapters; each dish is named in one place only).
 
-1. **Hero**: the dish seen through an arched doorway that opens to full bleed on arrival.
+1. **Hero**: the type is the design. A huge "Lakeside" stands *behind* the bowl and the
+   chillies and herbs come up through the letters; "Stay for the sunset" is written across the
+   front in the signature's script. Nothing else: one line of copy and the two actions (the opening
+   hours live in the footer). On arrival the arched doorway opens, the letters rise out from behind
+   the bowl and come into focus, and the script line is written in. Scroll and pointer move the word
+   and the bowl at different speeds, so they read as separate planes.
+   - How the depth works: the photograph twice, with the word between. The top copy is cut to the
+     food by `src/assets/hero-bowl-mask.svg`, traced on the photo's own 800 x 1200 frame.
+   - The word and script are placed in the photo's units (`--u`, container query units in
+     `Hero.css`), so they land on the same spot of the dish at every screen size. Phones stack
+     "Lake" over "side".
+   - **If the hero photograph changes, trace the mask again** and keep `HERO_FOCUS` in `Hero.tsx`
+     in step with `--focus-x` / `--focus-y`.
 2. **Story**: the room beside the lake (window tables, sunset), the food, and four promises.
    The words light up as you read down (scrubbed, like a lamp carried along the line).
 3. **The day**: pinned photo chapters, one meal per screen, with its hours, one line on the mood
@@ -240,6 +252,17 @@ Eyebrow labels, gradient text, glass on content (dish cards, text blocks; glass 
 controls only), unicode glyphs as icons, same-size icon cards as page
 structure, red buttons or red grounds, a percentage-counter preloader, a marquee of dish names,
 system fonts as the display face, hot-linked images.
+
+Also never the template "tells" that pile up into a site nobody designed (each looks harmless
+alone; together they read as AI-made):
+- An arrow on every button. Only the one main action on a screen gets one (the hero's "Order now").
+- Numbered sections or lists ("01", "02") when the order means nothing.
+- Dots between words in visible copy. Write it as a sentence ("Tue 15 Dec at 19.00, 2 guests");
+  the browser tab title is the only place for "·".
+- A coloured bar down the left of a callout. Use a hairline above it, as the rest of the site does.
+- Made-up figures. Every number on the page (the oven's 450°, 90 s, 48 h) must be one the kitchen
+  can stand behind.
+The test for anything new: would it exist if a template hadn't put it there?
 
 ## Photography
 

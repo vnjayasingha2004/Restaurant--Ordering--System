@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1200" preserveAspectRatio="xMidYMid slice">
+  <!-- Ownership: Member 1 (project owner) — UI/UX.
+       Outline of the bowl, chillies and herbs in hero-dark-bowl.webp (same
+       800 x 1200 frame). The hero lays a second copy of the photograph over the
+       big headline through this mask, so the food sits in front of the type.
+       If the hero photograph changes, this outline must be traced again. -->
+  <filter id="soft" x="-5%" y="-5%" width="110%" height="110%">
+    <feGaussianBlur stdDeviation="1.2" />
+  </filter>
+  <path filter="url(#soft)" fill="#fff" d="M138 760 L139 735 L145 714 L154 697 L165 682 L176 668 L189 656 L205 645 L221 636 L237 629 L254 623 L270 619 L284 613 L293 596 L304 578 L313 560 L322 545 L330 531 L336 524 L342 530 L343 548 L342 566 L340 584 L346 590 L356 585 L366 574 L377 562 L389 551 L401 540 L410 534 L415 541 L415 556 L412 574 L407 594 L430 597 L461 599 L490 602 L508 603 L522 598 L538 594 L552 591 L566 587 L580 584 L594 583 L604 585 L612 592 L617 603 L620 616 L626 628 L636 644 L646 662 L653 684 L657 706 L659 731 L659 758 L656 790 L648 820 L634 852 L614 884 L588 912 L554 936 L512 954 L466 964 L420 967 L372 966 L326 958 L284 944 L246 924 L212 898 L184 866 L162 832 L146 796 Z" />
+</svg>
