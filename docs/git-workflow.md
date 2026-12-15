@@ -9,7 +9,7 @@ Each member works on their own branch, named after them (first and last name,
 lower case, joined with a hyphen) and their part of the project:
 
 ```
-vinira-jayasingha/ui-reservations
+vinira-jayasingha/ui-backend
 firstname-lastname/your-area
 ...
 ```
