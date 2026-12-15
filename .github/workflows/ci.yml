@@ -74,7 +74,7 @@ jobs:
     env:
       PORT: 5000
       CLIENT_URL: http://localhost:5173
-      # directConnection skips replica set discovery, which hangs on CI runners.
+      # directConnection talks straight to the one MongoDB server below.
       MONGODB_URI: mongodb://127.0.0.1:27017/restaurant_ordering_ci?directConnection=true
       MONGODB_TEST_URI: mongodb://127.0.0.1:27017/restaurant_ordering_test?directConnection=true
       ORDER_TRACKING_SECRET: ci-only-tracking-secret-not-used-anywhere-else
@@ -140,6 +140,9 @@ jobs:
         run: npm run typecheck
 
       # "pretest" builds the server first, so this also covers the build.
+      # The test script runs Jest with --experimental-vm-modules. Without it
+      # the MongoDB driver can't load Node's "os" module inside Jest, sends
+      # an empty handshake, and MongoDB 7 refuses the connection.
       - name: Run tests
         run: npm test
 
