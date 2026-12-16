@@ -36,7 +36,13 @@ describe("Restaurant Ordering API", () => {
         ["GET", "/api/categories/all"],
         ["POST", "/api/categories"],
         ["PATCH", "/api/categories/65f123456789012345678901"],
-        ["DELETE", "/api/categories/65f123456789012345678901"]
+        ["DELETE", "/api/categories/65f123456789012345678901"],
+        ["GET", "/api/orders"],
+        ["GET", "/api/orders/65f123456789012345678901"],
+        ["PATCH", "/api/orders/65f123456789012345678901/status"],
+        ["GET", "/api/orders/deliveries"],
+        ["PATCH", "/api/orders/65f123456789012345678901/pick-up"],
+        ["PATCH", "/api/orders/65f123456789012345678901/deliver"]
     ])(
         "%s %s rejects unauthenticated requests",
         async (method, endpoint) => {
