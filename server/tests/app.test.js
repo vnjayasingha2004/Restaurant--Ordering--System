@@ -32,7 +32,11 @@ describe("Restaurant Ordering API", () => {
         ["POST", "/api/menu/items"],
         ["PATCH", "/api/menu/items/egg-hoppers"],
         ["PATCH", "/api/menu/items/egg-hoppers/availability"],
-        ["DELETE", "/api/menu/items/egg-hoppers"]
+        ["DELETE", "/api/menu/items/egg-hoppers"],
+        ["GET", "/api/categories/all"],
+        ["POST", "/api/categories"],
+        ["PATCH", "/api/categories/65f123456789012345678901"],
+        ["DELETE", "/api/categories/65f123456789012345678901"]
     ])(
         "%s %s rejects unauthenticated requests",
         async (method, endpoint) => {
