@@ -7,6 +7,7 @@ import { errorHandler } from "./middleware/errorHandler";
 import reservationRoutes from "./modules/reservations/reservation.routes";
 import tableRoutes from "./modules/tables/table.routes";
 import orderRoutes from "./modules/orders/order.routes";
+import menuRoutes from "./modules/menu/menu.routes";
 
 const app = express();
 
@@ -29,6 +30,7 @@ app.get("/api/health", (req, res) => {
 app.use("/api/reservations", reservationRoutes);
 app.use("/api/tables", tableRoutes);
 app.use("/api/orders", orderRoutes);
+app.use("/api/menu", menuRoutes);
 
 
 app.use((req, res) => {
