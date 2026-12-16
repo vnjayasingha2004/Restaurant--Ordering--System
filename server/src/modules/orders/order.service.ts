@@ -11,6 +11,7 @@ import { Category } from "../categories/category.model";
 import { MenuItem } from "../menu/menu.model";
 import { getOrderableMenuPeriods } from "../menu/mealSchedule";
 import { Order } from "./order.model";
+import { notifyOrderCreated } from "../../sockets/socket";
 
 import type { OrderType } from "./order.model";
 
@@ -514,6 +515,14 @@ export async function createOrder(
 
     try {
         const order = await Order.create(orderData);
+
+        notifyOrderCreated({
+            orderId: String(order._id),
+            orderNumber: order.orderNumber,
+            orderType: order.orderType,
+            totalAmount: order.totalAmount,
+            createdAt: order.createdAt.toISOString()
+        });
 
         return {
             order,

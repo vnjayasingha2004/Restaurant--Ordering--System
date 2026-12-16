@@ -2,6 +2,7 @@ import mongoose from "mongoose";
 
 import { ApiError } from "../../utils/ApiError";
 import { DiningTable } from "./table.model";
+import { notifyTablesChanged } from "../../sockets/socket";
 import type {
     CreateTableBody,
     UpdateTableBody
@@ -26,7 +27,11 @@ export async function getTables() {
 
 export async function createTable(input: CreateTableBody) {
     try {
-        return await DiningTable.create(input);
+        const table = await DiningTable.create(input);
+
+        notifyTablesChanged();
+
+        return table;
     } catch (error) {
         if (isDuplicateError(error)) {
             throw new ApiError(409, "Table number already exists");
@@ -55,6 +60,8 @@ export async function updateTable(
         if (!table) {
             throw new ApiError(404, "Table not found");
         }
+
+        notifyTablesChanged();
 
         return table;
     } catch (error) {
@@ -94,6 +101,8 @@ export async function setTableMaintenance(
         );
     }
 
+    notifyTablesChanged();
+
     return table;
 }
 
@@ -118,6 +127,8 @@ export async function removeTable(tableId: string) {
     if (!table) {
         throw new ApiError(404, "Table not found");
     }
+
+    notifyTablesChanged();
 
     return table;
 }

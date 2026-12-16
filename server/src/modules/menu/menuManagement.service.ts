@@ -1,6 +1,7 @@
 import { ApiError } from "../../utils/ApiError";
 import { Category } from "../categories/category.model";
 import { MenuItem } from "./menu.model";
+import { notifyMenuChanged } from "../../sockets/socket";
 import type {
     CreateMenuItemBody,
     UpdateMenuItemBody
@@ -53,10 +54,14 @@ export async function createMenuItem(input: CreateMenuItemBody) {
 
     const itemId = await makeItemId(input.name);
 
-    return MenuItem.create({
+    const item = await MenuItem.create({
         ...input,
         itemId
     });
+
+    notifyMenuChanged(item.itemId);
+
+    return item;
 }
 
 export async function updateMenuItem(
@@ -80,6 +85,8 @@ export async function updateMenuItem(
         throw new ApiError(404, "Menu item not found");
     }
 
+    notifyMenuChanged(item.itemId);
+
     return item;
 }
 
@@ -97,6 +104,8 @@ export async function setMenuItemAvailability(
         throw new ApiError(404, "Menu item not found");
     }
 
+    notifyMenuChanged(item.itemId);
+
     return item;
 }
 
@@ -110,6 +119,8 @@ export async function removeMenuItem(itemId: string) {
     if (!item) {
         throw new ApiError(404, "Menu item not found");
     }
+
+    notifyMenuChanged(item.itemId);
 
     return item;
 }

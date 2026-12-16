@@ -2,6 +2,7 @@ import mongoose from "mongoose";
 
 import { ApiError } from "../../utils/ApiError";
 import { Order } from "./order.model";
+import { notifyOrderStatusUpdated } from "../../sockets/socket";
 
 const RIDER_FIELDS = [
     "orderNumber",
@@ -27,6 +28,20 @@ function checkIds(orderId: string, courierId: string) {
     if (!mongoose.isValidObjectId(courierId)) {
         throw new ApiError(400, "Invalid rider ID");
     }
+}
+
+function sendUpdate(order: {
+    _id: unknown;
+    orderNumber: string;
+    status: string;
+}) {
+    notifyOrderStatusUpdated({
+        orderId: String(order._id),
+        orderNumber: order.orderNumber,
+        orderType: "delivery",
+        status: order.status,
+        changedAt: new Date().toISOString()
+    });
 }
 
 export async function getDeliveries(courierId: string) {
@@ -93,6 +108,8 @@ export async function pickUpOrder(orderId: string, courierId: string) {
         );
     }
 
+    sendUpdate(order);
+
     return order;
 }
 
@@ -131,6 +148,8 @@ export async function markDelivered(orderId: string, courierId: string) {
             "This order is not out for delivery with you"
         );
     }
+
+    sendUpdate(order);
 
     return order;
 }
