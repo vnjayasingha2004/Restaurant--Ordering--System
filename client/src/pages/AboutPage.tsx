@@ -5,7 +5,7 @@ export function AboutPage() {
   return (
     <PageShell
       title="Our kitchen, our story"
-      lead="About page shell. The people, the recipes and where our spices come from."
+      lead="Lakeside is a Sri Lankan restaurant on the lake in Colombo. This page will tell you about the people who cook here and where our spices come from."
     />
   );
 }

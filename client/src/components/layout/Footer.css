@@ -86,7 +86,3 @@
   font-size: var(--text-xs);
   color: var(--color-dark-muted);
 }
-
-.site-footer__credits {
-  max-width: 60ch;
-}

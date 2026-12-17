@@ -90,7 +90,7 @@ export function DayChapters() {
       <div className="chapters__stage">
         <header className="chapters__head container">
           <h2 id="chapters-title" className="chapters__title">
-            The menu changes with the day.
+            Four menus through the day.
           </h2>
           <Link to="/menu" className="chapters__more link-draw">
             See what's cooking now

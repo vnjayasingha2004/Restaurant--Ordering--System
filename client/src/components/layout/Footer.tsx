@@ -1,13 +1,12 @@
 // Ownership: Member 1 (project owner) — UI/UX.
 //
 // The footer sits beneath the page and is uncovered as the last section scrolls
-// away (CSS sticky, no JS). Holds the visit details and the photo credit line.
+// away (CSS sticky, no JS). Holds the opening hours, links and where to find us.
 import { Link } from "react-router-dom";
 
 import { BRAND } from "../../config/brand";
 import { NAV_LINKS } from "../../config/navigation";
 import { SERVICES } from "../../data/home";
-import { PHOTO_CREDITS } from "../../data/photos";
 import "./Footer.css";
 
 const YEAR = new Date().getFullYear();
@@ -63,9 +62,6 @@ export function Footer() {
         <div className="site-footer__base">
           <p>
             © {YEAR} {BRAND.name}
-          </p>
-          <p className="site-footer__credits">
-            Placeholder photographs on Unsplash by {PHOTO_CREDITS.join(", ")}.
           </p>
         </div>
       </div>

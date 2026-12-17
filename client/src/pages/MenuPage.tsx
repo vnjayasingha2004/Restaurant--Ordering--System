@@ -46,8 +46,8 @@ export function MenuPage() {
             What we're cooking now
           </SplitReveal>
           <p className="menu-head__lead">
-            Breakfast, lunch and dinner each have their own menu. You'll see the one on the stove right now, with the
-            short eats, sweets and drinks we serve all day.
+            This is the menu for the meal we're serving now. Short eats, sweets, pizza and drinks are on it all day.
+            Use the tabs to look at the other meals.
           </p>
         </header>
         <Suspense fallback={<MenuSkeleton />}>

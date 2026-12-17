@@ -121,7 +121,7 @@ export function BookingForm({ initial, submitLabel, onSubmit, onCancel }: Bookin
             </label>
           ))}
         </div>
-        <p className="booking__hint">More than six? Call the restaurant and we will set the long table.</p>
+        <p className="booking__hint">Booking for more than six? Please call us and we'll set up the long table.</p>
       </fieldset>
 
       <div className="booking__actions">

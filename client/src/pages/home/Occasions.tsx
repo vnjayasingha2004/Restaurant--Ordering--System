@@ -47,11 +47,11 @@ export function Occasions() {
       <div className="occasions__inner container">
         <div className="occasions__intro">
           <h2 id="occasions-title" className="occasions__title">
-            Beyond the dining room.
+            Private dining and events.
           </h2>
           <p className="occasions__text">
-            For the evenings that matter: a seat at the pass, a room of your own, or the whole terrace for one night.
-            Ask us when you book a table.
+            You can book the chef's table, the private room or the whole terrace. Ask us about it when you book a
+            table.
           </p>
         </div>
 

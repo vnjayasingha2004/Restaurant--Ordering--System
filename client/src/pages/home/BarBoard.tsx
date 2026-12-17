@@ -36,11 +36,11 @@ export function BarBoard() {
       <div className="bar__inner container">
         <div className="bar__intro">
           <h2 id="bar-title" className="bar__title">
-            A drink at the window while the lake goes dark.
+            Drinks at the bar or on the terrace.
           </h2>
           <p className="bar__text">
-            Come early and take the terrace, or stay late at the bar. The cocktails start with aged arrack, the 120 wines
-            were picked to go with the food, and the glasses without alcohol get the same attention.
+            Most of our cocktails are made with aged arrack. We have 120 wines, chosen to go with the food, and a
+            short list of drinks without alcohol.
           </p>
         </div>
 
