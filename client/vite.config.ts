@@ -9,6 +9,7 @@ export default defineConfig({
     // browser calls the same origin and cookies work once sign-in exists.
     proxy: {
       '/api': 'http://localhost:5000',
+      '/socket.io': { target: 'http://localhost:5000', ws: true },
     },
   },
 })

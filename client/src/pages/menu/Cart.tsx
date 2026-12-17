@@ -5,8 +5,8 @@
 //               basket; the count settles with a small bump on every add.
 //   CartDrawer  the basket itself (native modal <dialog>, slides in from the
 //               right): lines, quantities, an ESTIMATED total and checkout.
-//               Checkout needs a signed-in customer; until sign-in exists it
-//               shows the "Sign in required" state (see services/session.ts).
+//               Guests can check out; signing in keeps the order with an
+//               account (see services/session.ts).
 import { useCallback, useLayoutEffect, useRef } from "react";
 import { Link, useNavigate } from "react-router-dom";
 
@@ -95,15 +95,16 @@ function Checkout({ blocked, onCheckout }: { blocked: boolean; onCheckout: () =>
   if (session.status === "signed-out") {
     return (
       <div className="basket__gate" role="note" aria-labelledby="basket-gate-title">
-        <h3 id="basket-gate-title" className="basket__gate-title">
-          Sign in required
-        </h3>
-        <p className="basket__gate-text">
-          We need an account to send your order updates. Your basket stays on this device while you sign in.
+        <button type="button" className="button basket__checkout" disabled={blocked} onClick={onCheckout}>
+          Continue to checkout
+        </button>
+        <p id="basket-gate-title" className="basket__gate-text">
+          No account needed: you can follow your order live from this device.{" "}
+          <Link className="link-draw" to={signInHref("/menu")}>
+            Sign in
+          </Link>{" "}
+          to keep it with your account.
         </p>
-        <Link className="button basket__checkout" to={signInHref("/menu")}>
-          Sign in to order
-        </Link>
       </div>
     );
   }
@@ -126,7 +127,7 @@ function Drawer({ activePeriod, soldOutIds }: DrawerProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const closingRef = useRef(false);
   const navigate = useNavigate();
-  const { lines, count, estimate, setOpen, toOrderDraft } = useCart();
+  const { lines, count, estimate, setOpen } = useCart();
 
   useModal(dialogRef);
 
@@ -165,9 +166,8 @@ function Drawer({ activePeriod, soldOutIds }: DrawerProps) {
   const unserved = lines.some((line) => !isServed(line));
 
   const checkout = () => {
-    // TODO(checkout phase): the checkout page takes this draft (ids and
-    // quantities only) and the server returns the real price.
-    navigate("/checkout", { state: { order: toOrderDraft() } });
+    setOpen(false);
+    navigate("/checkout");
   };
 
   return (
