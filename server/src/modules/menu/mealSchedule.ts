@@ -10,7 +10,7 @@ export type MenuPeriod = MealPeriod | "all_day";
 
 export const RESTAURANT_HOURS = {
     openMinute: 8 * 60,
-    closeMinute: 22 * 60
+    closeMinute: 24 * 60
 };
 
 export const MEAL_SCHEDULE: Record<
@@ -32,7 +32,7 @@ export const MEAL_SCHEDULE: Record<
 
     dinner: {
         startMinute: 17 * 60,
-        endMinute: 22 * 60
+        endMinute: 24 * 60
     }
 };
 

@@ -39,4 +39,21 @@ describe("Sri Lankan meal schedule", () => {
         ]);
     });
 
+    test("still takes dinner orders late in the evening", () => {
+        const time = new Date("2026-12-07T18:00:00Z");
+
+        expect(getCurrentMealPeriod(time)).toBe("dinner");
+        expect(getMenuPeriodsForTime(time)).toEqual([
+            "dinner",
+            "all_day"
+        ]);
+    });
+
+    test("stops taking orders after midnight", () => {
+        const time = new Date("2026-12-07T18:45:00Z");
+
+        expect(getCurrentMealPeriod(time)).toBe(null);
+        expect(getMenuPeriodsForTime(time)).toEqual([]);
+    });
+
 });

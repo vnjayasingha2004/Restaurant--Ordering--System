@@ -31,7 +31,7 @@ async function createTestCategory() {
 function createItemInput(categoryId, name = "Test Kottu") {
     return {
         name,
-        description: "Chopped roti with vegetables",
+        description: "Kottu roti with vegetables",
         categoryId: categoryId.toString(),
         price: 1250,
         mealPeriod: "all_day"
