@@ -1,9 +1,9 @@
 // Ownership: Member 1 (project owner) — UI/UX.
 //
-// ASSUMED: the kitchen's spot beside Beira Lake. Confirm with the owners.
+// The kitchen is on Sir James Peiris Mawatha, on the east side of Beira Lake.
 import type { LatLng } from "../types/order";
 
-export const RESTAURANT_LOCATION: LatLng = { lat: 6.9262, lng: 79.8541 };
+export const RESTAURANT_LOCATION: LatLng = { lat: 6.9184, lng: 79.8545 };
 
 export const RESTAURANT_ADDRESS = "Lakeside, Sir James Peiris Mawatha, Colombo 02";
 

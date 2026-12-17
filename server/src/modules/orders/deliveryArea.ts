@@ -1,6 +1,6 @@
 export const RESTAURANT_LOCATION = {
-    lat: 6.9262,
-    lng: 79.8541
+    lat: 6.9184,
+    lng: 79.8545
 };
 
 export const DELIVERY_RADIUS_KM = 5;

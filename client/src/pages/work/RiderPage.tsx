@@ -17,7 +17,7 @@ type Mode = "live" | "preview";
 type Sharing = "off" | "starting" | "on" | "blocked" | "unsupported";
 
 const SEND_EVERY_MS = 5000;
-const PREVIEW_RIDER: LatLng = { lat: 6.9222, lng: 79.8561 };
+const PREVIEW_RIDER: LatLng = { lat: 6.9160, lng: 79.8552 };
 
 function previewLists(): RiderLists {
   const sample = previewOrders();

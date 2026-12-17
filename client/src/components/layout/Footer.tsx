@@ -6,6 +6,7 @@ import { Link } from "react-router-dom";
 
 import { BRAND } from "../../config/brand";
 import { NAV_LINKS } from "../../config/navigation";
+import { RESTAURANT_ADDRESS } from "../../config/restaurant";
 import { SERVICES } from "../../data/home";
 import "./Footer.css";
 
@@ -54,8 +55,8 @@ export function Footer() {
             <h2 id="footer-find" className="site-footer__heading label">
               Find us
             </h2>
-            {/* TODO(Member 1): the real address and phone once confirmed. */}
-            <p className="site-footer__address">Colombo, Sri Lanka</p>
+            {/* TODO(Member 1): add the phone number once the group picks one. */}
+            <p className="site-footer__address">{RESTAURANT_ADDRESS}</p>
           </section>
         </div>
 
