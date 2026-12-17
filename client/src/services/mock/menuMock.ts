@@ -32,6 +32,11 @@ const dish = (seed: Seed): MockItem => ({
   isSoldOut: false,
   isFeatured: false,
   optionGroups: [],
+  isHouseFavorite: false,
+  isBestSellerThisWeek: false,
+  bestSellerRank: null,
+  isMostOrderedByYou: false,
+  mostOrderedByYouRank: null,
   ...seed,
   // The dish's own photo (data/menuPhotos.ts) wins over the shared stand-in.
   imageUrl: menuPhoto(seed.id) ?? seed.imageUrl ?? "",
@@ -45,7 +50,7 @@ const CATEGORIES: { id: string; name: string }[] = [
   { id: "morning-counter", name: "The morning counter" },
   { id: "lunch-packets", name: "Lunch boxes" },
   { id: "biriyani", name: "Biryani" },
-  { id: "kottu-and-parata", name: "Chopped roti & paratha" },
+  { id: "kottu-and-parata", name: "Kottu & paratha" },
   { id: "from-the-wok", name: "From the wok" },
   { id: "wood-oven", name: "From the wood oven" },
   { id: "short-eats", name: "Savoury bites" },
@@ -209,7 +214,7 @@ const ITEMS: MockItem[] = [
     mealPeriod: "breakfast",
     categoryId: "morning-counter",
     name: "Steamed rice cakes with sambar (3)",
-    description: "Three steamed rice cakes, light as a pillow, with lentil sambar and coconut chutney.",
+    description: "Three soft steamed rice cakes with lentil sambar and coconut chutney.",
     price: 480,
     spiceLevel: "mild",
     ...vegan,
@@ -323,7 +328,7 @@ const ITEMS: MockItem[] = [
     mealPeriod: "lunch",
     categoryId: "signatures",
     name: "Seer fish in coconut milk",
-    description: "Seer fish poached gently in thick coconut milk with green chilli, pandan and fenugreek. Mild and golden.",
+    description: "Seer fish poached gently in thick coconut milk with green chilli, pandan and fenugreek. Mild.",
     price: 2250,
     imageUrl: image(PHOTOS.fishCurry),
     spiceLevel: "mild",
@@ -511,8 +516,8 @@ const ITEMS: MockItem[] = [
     id: "chicken-kottu",
     mealPeriod: "dinner",
     categoryId: "kottu-and-parata",
-    name: "Chopped roti with chicken",
-    description: "Flatbread chopped on the hot plate with chicken curry, leeks, egg and carrot. Loud to make, better to eat.",
+    name: "Chicken kottu",
+    description: "Kottu roti chopped on the hot plate with chicken curry, leeks, egg and carrot.",
     price: 1450,
     allergens: ["wheat", "eggs"],
     optionGroups: [
@@ -533,8 +538,8 @@ const ITEMS: MockItem[] = [
     id: "cheese-kottu",
     mealPeriod: "dinner",
     categoryId: "kottu-and-parata",
-    name: "Cheese chopped roti",
-    description: "Our chopped roti with chicken, folded through with melted cheese at the last minute.",
+    name: "Cheese kottu",
+    description: "Our chicken kottu, folded through with melted cheese at the last minute.",
     price: 1850,
     spiceLevel: "mild",
     allergens: ["wheat", "eggs", "dairy"],
@@ -543,8 +548,8 @@ const ITEMS: MockItem[] = [
     id: "dolphin-kottu",
     mealPeriod: "dinner",
     categoryId: "kottu-and-parata",
-    name: "Chopped roti, the late-night way",
-    description: "Chopped roti with extra egg and cheese, piled high. The one people order after midnight.",
+    name: "Dolphin kottu",
+    description: "Chicken kottu with extra egg and extra cheese, a big plate for sharing.",
     price: 1950,
     spiceLevel: "mild",
     allergens: ["wheat", "eggs", "dairy"],
@@ -553,8 +558,8 @@ const ITEMS: MockItem[] = [
     id: "string-hopper-kottu",
     mealPeriod: "dinner",
     categoryId: "kottu-and-parata",
-    name: "Chopped noodle nests with chicken",
-    description: "Steamed rice-noodle nests chopped with chicken curry, egg and leeks. Lighter than roti, just as good.",
+    name: "String hopper kottu",
+    description: "Steamed rice-noodle nests chopped with chicken curry, egg and leeks. Lighter than roti kottu.",
     price: 1650,
     allergens: ["eggs"],
   }),
@@ -562,8 +567,8 @@ const ITEMS: MockItem[] = [
     id: "vegetable-kottu",
     mealPeriod: "dinner",
     categoryId: "kottu-and-parata",
-    name: "Chopped roti with vegetables",
-    description: "Flatbread, cabbage, leeks and carrot on the hot plate with a vegetable curry sauce.",
+    name: "Vegetable kottu",
+    description: "Kottu roti, cabbage, leeks and carrot on the hot plate with a vegetable curry sauce.",
     price: 1250,
     ...vegan,
     allergens: ["wheat"],
@@ -651,7 +656,7 @@ const ITEMS: MockItem[] = [
     mealPeriod: "all_day",
     categoryId: "wood-oven",
     name: "Hot butter cuttlefish pizza",
-    description: "Crisp cuttlefish, garlic butter, spring onion and chilli flakes. Our bar snack, on a pizza.",
+    description: "The hot butter cuttlefish from our wok menu on a pizza: garlic butter, spring onion and chilli flakes.",
     price: 3450,
     allergens: ["wheat", "dairy", "shellfish"],
     preparationMinutes: 12,
@@ -722,7 +727,7 @@ const ITEMS: MockItem[] = [
     mealPeriod: "all_day",
     categoryId: "wood-oven",
     name: "Margherita",
-    description: "San Marzano tomato, fior di latte, basil and olive oil. The oven does the rest.",
+    description: "San Marzano tomato, fior di latte, basil and olive oil.",
     price: 2450,
     imageUrl: image(PHOTOS.ovenPizza),
     spiceLevel: "none",
@@ -851,7 +856,7 @@ const ITEMS: MockItem[] = [
     mealPeriod: "all_day",
     categoryId: "sweets",
     name: "Chocolate biscuit pudding",
-    description: "Tea biscuits soaked in milk and layered with chocolate and butter cream. Every birthday party, ever.",
+    description: "Tea biscuits soaked in milk and layered with chocolate and butter cream, like at every Sri Lankan birthday party.",
     price: 650,
     spiceLevel: "none",
     isVegetarian: true,
@@ -863,7 +868,7 @@ const ITEMS: MockItem[] = [
     mealPeriod: "all_day",
     categoryId: "sweets",
     name: "Love cake",
-    description: "Semolina, cashews, pumpkin preserve and rosewater: a rich, fragrant celebration cake.",
+    description: "Semolina, cashews, pumpkin preserve and rosewater. The cake we bake at Christmas.",
     price: 550,
     spiceLevel: "none",
     isVegetarian: true,
@@ -983,7 +988,7 @@ const ITEMS: MockItem[] = [
     mealPeriod: "all_day",
     categoryId: "coolers",
     name: "Wood apple juice",
-    description: "Wood apple pulp blended with palm sugar and ice: tart, earthy and unlike anything else.",
+    description: "Wood apple pulp blended with palm sugar and ice. Tart and a little earthy.",
     price: 450,
     spiceLevel: "none",
     ...vegan,
@@ -1050,17 +1055,6 @@ const ITEMS: MockItem[] = [
   }),
   /* Soft drinks: cold from the fridge, served with ice and lime on the side. */
   dish({
-    id: "ginger-beer",
-    mealPeriod: "all_day",
-    categoryId: "soft-drinks",
-    name: "House ginger beer",
-    description: "Brewed here, properly hot with fresh ginger.",
-    price: 500,
-    spiceLevel: "none",
-    ...vegan,
-    preparationMinutes: 2,
-  }),
-  dish({
     id: "coca-cola",
     mealPeriod: "all_day",
     categoryId: "soft-drinks",
@@ -1098,7 +1092,7 @@ const ITEMS: MockItem[] = [
     mealPeriod: "all_day",
     categoryId: "soft-drinks",
     name: "Cream soda",
-    description: "Sweet, vanilla-soft and very cold. A Colombo favourite.",
+    description: "Sweet vanilla soda, served very cold.",
     price: 350,
     spiceLevel: "none",
     ...vegan,
@@ -1109,7 +1103,7 @@ const ITEMS: MockItem[] = [
     mealPeriod: "all_day",
     categoryId: "soft-drinks",
     name: "Tonic water",
-    description: "Premium Indian tonic, 200 ml. Lovely with a wedge of lime.",
+    description: "Indian tonic water, 200 ml, with a wedge of lime.",
     price: 450,
     spiceLevel: "none",
     ...vegan,
@@ -1148,7 +1142,7 @@ const MEALS: MealPeriod[] = ["breakfast", "lunch", "dinner"];
 const SCHEDULE: Record<MealPeriod, [start: number, end: number]> = {
   breakfast: [8 * 60, 11 * 60],
   lunch: [11 * 60 + 30, 15 * 60],
-  dinner: [17 * 60, 22 * 60],
+  dinner: [17 * 60, 24 * 60],
 };
 
 function colomboMinutes(date: Date): number {
@@ -1178,6 +1172,19 @@ type MockOptions = {
   forceNow?: MealPeriod | "none";
 };
 
+/** Sample "best sellers this week", so the badges show without a database. */
+const SAMPLE_BEST_SELLERS = ["chicken-kottu", "egg-hoppers", "rice-and-five-curries", "kiribath", "devilled-chicken", "fish-cutlets", "faluda", "chicken-biriyani"];
+
+const withSampleRanks = (item: MenuItem): MenuItem => {
+  const rank = SAMPLE_BEST_SELLERS.indexOf(item.id) + 1;
+  return rank > 0 ? { ...item, isBestSellerThisWeek: true, bestSellerRank: rank } : item;
+};
+
+/** The photo the mock uses for a dish. The real API has no photos yet, so menuService borrows these. */
+export function mockPhoto(id: string): string {
+  return ITEMS.find((item) => item.id === id)?.imageUrl ?? "";
+}
+
 const shownWith = (mealPeriod: ServicePeriod, period: MealPeriod) => mealPeriod === "all_day" || mealPeriod === period;
 
 /** What GET /api/menu would return. */
@@ -1191,7 +1198,7 @@ export function mockMenuResponse(now: Date, { requested, forceNow }: MockOptions
     ...category,
     // Strip the mock-only field so the payload matches the contract exactly.
     items: ITEMS.filter((item) => item.categoryId === category.id && shownWith(item.mealPeriod, period)).map(
-      ({ categoryId: _categoryId, ...item }) => item,
+      ({ categoryId: _categoryId, ...item }) => withSampleRanks(item),
     ),
   })).filter((category) => category.items.length > 0);
 

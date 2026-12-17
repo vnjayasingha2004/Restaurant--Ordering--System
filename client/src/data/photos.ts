@@ -2,8 +2,7 @@
 //
 // Photograph registry. PLACEHOLDERS: licensed stand-ins from Unsplash (Unsplash
 // License), saved locally — never hot-linked. Replace the files in
-// src/assets/photos/ with the restaurant's own shoot, keeping the names; the
-// credits below then go away.
+// src/assets/photos/ with the restaurant's own shoot, keeping the names.
 import allDayWattalappam from "../assets/photos/allday-wattalappam.webp";
 import allDayWattalappam800 from "../assets/photos/allday-wattalappam-800.webp";
 import breakfastHoppers from "../assets/photos/breakfast-hoppers.webp";
@@ -73,6 +72,3 @@ export const PHOTOS = {
   lakeView: photo(reserveLakeView, reserveLakeView800, 1200, 1200, 1760, "A table for two by the tall windows at dusk, a candle lit, the lake and a jetty outside", ""),
   diningRoom: photo(placeDiningRoom, placeDiningRoom800, 1600, 1600, 2400, "A dark timber dining table under a wicker lamp, in front of tall windows onto a rain-wet garden", "Ivenory"),
 } satisfies Record<string, Photo>;
-
-/** Unsplash photographers to credit (our own renders have no credit). */
-export const PHOTO_CREDITS = [...new Set(Object.values(PHOTOS).map((p) => p.credit))].filter(Boolean);

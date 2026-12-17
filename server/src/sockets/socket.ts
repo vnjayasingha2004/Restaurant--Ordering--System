@@ -2,6 +2,9 @@
 import { Server } from "socket.io";
 import { Server as HttpServer } from "node:http";
 
+import { getOrderTracking } from "../modules/orders/orderTracking.service";
+import { updateRiderLocation } from "../modules/orders/orderLocation.service";
+
 interface ReservationCreatedPayload {
     reservationId: string;
     status: "confirmed";
@@ -15,6 +18,35 @@ type ReservationStatus =
     | "completed"
     | "cancelled"
     | "no_show";
+
+interface OrderCreatedPayload {
+    orderId: string;
+    orderNumber: string;
+    orderType: string;
+    totalAmount: number;
+    createdAt: string;
+}
+
+interface OrderStatusPayload {
+    orderId: string;
+    orderNumber: string;
+    orderType: string;
+    status: string;
+    changedAt: string;
+}
+
+interface RiderLocationPayload {
+    orderNumber: string;
+    lat: number;
+    lng: number;
+    updatedAt: string;
+}
+
+type JoinReply = (reply: {
+    success: boolean;
+    message?: string;
+    orderNumber?: string;
+}) => void;
 
 interface ServerToClientEvents {
     "reservation:created": (
@@ -31,14 +63,34 @@ interface ServerToClientEvents {
             status: ReservationStatus;
         }
     ) => void;
+
+    "order:created": (payload: OrderCreatedPayload) => void;
+
+    "order:status-updated": (payload: OrderStatusPayload) => void;
+
+    "order:rider-location": (payload: RiderLocationPayload) => void;
+
+    "tables:changed": () => void;
+
+    "menu:changed": (payload: { itemId: string }) => void;
 }
 
-interface ClientToServerEvents {}
+interface ClientToServerEvents {
+    "order:watch": (trackingToken: string, reply: JoinReply) => void;
+    "staff:join": (reply: JoinReply) => void;
+    "rider:join": (reply: JoinReply) => void;
+    "rider:location": (
+        location: { orderId: string; lat: number; lng: number },
+        reply: JoinReply
+    ) => void;
+}
+
 interface InterServerEvents {}
 
 interface SocketData {
     userId?: string;
     role?: "customer" | "staff" | "admin" | "courier";
+    lastLocationAt?: number;
 }
 
 type RestaurantSocketServer = Server<
@@ -67,6 +119,99 @@ export function initializeSocket(httpServer: HttpServer) {
     io.on("connection", (socket) => {
         console.log("Socket connected:", socket.id);
 
+        socket.on("order:watch", async (trackingToken, reply) => {
+            if (typeof reply !== "function") {
+                return;
+            }
+
+            try {
+                const order = await getOrderTracking(String(trackingToken));
+
+                await socket.join(`order:${order.orderNumber}`);
+
+                reply({
+                    success: true,
+                    orderNumber: order.orderNumber
+                });
+            } catch {
+                reply({
+                    success: false,
+                    message: "Order not found"
+                });
+            }
+        });
+
+        socket.on("staff:join", async (reply) => {
+            if (typeof reply !== "function") {
+                return;
+            }
+
+            const role = socket.data.role;
+
+            if (role !== "staff" && role !== "admin") {
+                reply({ success: false, message: "Permission denied" });
+                return;
+            }
+
+            await socket.join("staff");
+            reply({ success: true });
+        });
+
+        socket.on("rider:join", async (reply) => {
+            if (typeof reply !== "function") {
+                return;
+            }
+
+            if (socket.data.role !== "courier") {
+                reply({ success: false, message: "Permission denied" });
+                return;
+            }
+
+            await socket.join("riders");
+            reply({ success: true });
+        });
+
+        socket.on("rider:location", async (location, reply) => {
+            if (typeof reply !== "function") {
+                return;
+            }
+
+            const riderId = socket.data.userId;
+
+            if (socket.data.role !== "courier" || !riderId) {
+                reply({ success: false, message: "Permission denied" });
+                return;
+            }
+
+            const now = Date.now();
+
+            if (socket.data.lastLocationAt && now - socket.data.lastLocationAt < 2000) {
+                reply({ success: false, message: "Too many updates" });
+                return;
+            }
+
+            socket.data.lastLocationAt = now;
+
+            try {
+                const payload = await updateRiderLocation(
+                    String(location?.orderId),
+                    riderId,
+                    location?.lat,
+                    location?.lng
+                );
+
+                io?.to(["staff", `order:${payload.orderNumber}`])
+                    .emit("order:rider-location", payload);
+
+                reply({ success: true, orderNumber: payload.orderNumber });
+            } catch {
+                reply({
+                    success: false,
+                    message: "This order is not out for delivery with you"
+                });
+            }
+        });
+
         socket.on("disconnect", () => {
             console.log("Socket disconnected:", socket.id);
         });
@@ -79,6 +224,7 @@ export function notifyStaffReservationCreated(
     payload: ReservationCreatedPayload
 ) {
     io?.to("staff").emit("reservation:created", payload);
+    io?.emit("tables:changed");
 }
 
 export function notifyStaffReservationCancelled(
@@ -88,6 +234,7 @@ export function notifyStaffReservationCancelled(
         "reservation:cancelled",
         { reservationId }
     );
+    io?.emit("tables:changed");
 }
 
 export function notifyStaffReservationStatusUpdated(
@@ -98,4 +245,27 @@ export function notifyStaffReservationStatusUpdated(
         "reservation:status-updated",
         { reservationId, status }
     );
+    io?.emit("tables:changed");
+}
+
+export function notifyOrderCreated(payload: OrderCreatedPayload) {
+    io?.to("staff").emit("order:created", payload);
+}
+
+export function notifyOrderStatusUpdated(payload: OrderStatusPayload) {
+    const rooms = ["staff", `order:${payload.orderNumber}`];
+
+    if (payload.orderType === "delivery") {
+        rooms.push("riders");
+    }
+
+    io?.to(rooms).emit("order:status-updated", payload);
+}
+
+export function notifyTablesChanged() {
+    io?.emit("tables:changed");
+}
+
+export function notifyMenuChanged(itemId: string) {
+    io?.emit("menu:changed", { itemId });
 }

@@ -20,40 +20,40 @@ import { PHOTOS, type Photo } from "./photos";
 export type SpiceLevel = 0 | 1 | 2 | 3 | 4;
 
 export const SPICE_LEVELS: { level: SpiceLevel; name: string; note: string }[] = [
-  { level: 0, name: "No heat", note: "Sweet, mild, made for children and for finishing a meal" },
-  { level: 1, name: "Mild", note: "Warm spice, black pepper, no chilli bite" },
-  { level: 2, name: "Medium", note: "The everyday heat of a home kitchen" },
-  { level: 3, name: "Hot", note: "Roasted chilli you'll still feel after the next bite" },
-  { level: 4, name: "Extra hot", note: "Bird's eye and dried chilli. Keep a king coconut close" },
+  { level: 0, name: "No heat", note: "No chilli at all. Fine for children" },
+  { level: 1, name: "Mild", note: "Spiced, with black pepper but no chilli" },
+  { level: 2, name: "Medium", note: "About as hot as most Sri Lankan home cooking" },
+  { level: 3, name: "Hot", note: "Plenty of roasted chilli" },
+  { level: 4, name: "Extra hot", note: "Bird's eye chilli. Very hot, even by Sri Lankan standards" },
 ];
 
 /* ---------------------------------------------------------------- Story */
 
 /** ASSUMED: the room, the tasting menu, the cellar and the service promises. */
 export const STORY = {
-  title: "The view gets you through the door. The food is why you come back.",
+  title: "Sri Lankan food, cooked by the lake in Colombo.",
   paragraphs: [
-    "We're a few steps from the lake in Colombo, in a long room with tall windows on the water side. Ask for a window table around six and you'll watch the light go gold, then pink, then out, somewhere between the starter and dessert.",
-    "The kitchen is less romantic about it. Fish comes in from the morning market and is gone by night. Stocks simmer all day, the bread is baked here, and nothing is on the menu just to fill the page. If you can't choose, let the chef do it: seven courses, and a wine for each if you'd like.",
+    "We're a few steps from the lake in Colombo, in a long room with tall windows on the water side. Book a window table for around six and you'll see the sun go down over the water while you eat.",
+    "Our fish comes from the morning market, so some dishes change with what came in that day. We make our own stocks and bake our own bread. If you can't decide, the chef's tasting menu is seven courses, and we can pair a wine with each one.",
   ],
 } as const;
 
 export const PRINCIPLES: { title: string; text: string }[] = [
   {
     title: "Bought this morning",
-    text: "Fish, greens and fruit come from the market at dawn. What we don't sell, we don't keep.",
+    text: "We buy fish, vegetables and fruit at the market every morning, and we don't keep them overnight.",
   },
   {
     title: "Made from scratch",
-    text: "Stocks, sauces, bread and ice cream, all made in our kitchen. It takes longer. It tastes like it.",
+    text: "We make our own stocks, sauces, bread and ice cream instead of buying them in.",
   },
   {
     title: "Your table, all evening",
-    text: "We don't turn tables. Book at seven and it's yours until you're ready to go.",
+    text: "We only seat one booking per table each evening, so nobody will hurry you out.",
   },
   {
     title: "Tell us what you need",
-    text: "Allergies, a high chair, a quiet corner. Mention it when you book and it'll be sorted before you arrive.",
+    text: "If you have an allergy, or need a high chair or a quieter table, add it to your booking and we'll have it ready.",
   },
 ];
 
@@ -77,7 +77,7 @@ export const SERVICES: Service[] = [
     id: "breakfast",
     name: "Breakfast",
     hours: "8.00 – 11.00",
-    intro: "The kitchen opens soft: steam, coconut and sweet milk tea.",
+    intro: "Hoppers, kiribath and milk tea from eight o'clock.",
     dishes: [
       { name: "Coconut milk rice", note: "cut into diamonds, with a sharp onion and chilli relish" },
       { name: "Masala dosa", note: "a crisp crêpe around spiced potato, with sambar" },
@@ -89,7 +89,7 @@ export const SERVICES: Service[] = [
     id: "lunch",
     name: "Lunch",
     hours: "11.30 – 15.00",
-    intro: "Noon is rice and curry: a full table, chosen that morning.",
+    intro: "Rice and curry, with the curries picked from that morning's market.",
     dishes: [
       { name: "Red rice & five curries", note: "whatever the market gave us today" },
       { name: "Seer fish in coconut milk", note: "poached gently with green chilli and pandan" },
@@ -100,8 +100,8 @@ export const SERVICES: Service[] = [
   {
     id: "dinner",
     name: "Dinner",
-    hours: "17.00 – 22.00",
-    intro: "After dark the wok and the hopper pans come out.",
+    hours: "17.00 – midnight",
+    intro: "Kottu, hoppers and the wok dishes, until midnight.",
     dishes: [
       { name: "Devilled prawns", note: "wok-tossed with onion, peppers and a sweet-hot chilli sauce" },
       { name: "Dry-fried mutton", note: "with fennel, roasted spice and curry leaves" },
@@ -112,8 +112,8 @@ export const SERVICES: Service[] = [
   {
     id: "all_day",
     name: "All day",
-    hours: "8.00 – 22.00",
-    intro: "Between meals there's always the counter.",
+    hours: "8.00 – midnight",
+    intro: "Short eats, sweets and drinks, any time we're open.",
     dishes: [
       { name: "Prawn lentil fritters", note: "crisp, with a whole prawn pressed on top" },
       { name: "Fish cutlets", note: "spiced mackerel, crumbed and fried" },
@@ -174,7 +174,7 @@ export const SIGNATURES: Signature[] = [
     id: "seer-fish-white-curry",
     meal: "lunch",
     name: "Seer fish in coconut milk",
-    description: "Seer fish poached in thick coconut milk with green chilli, pandan and fenugreek. Gentle and golden.",
+    description: "Seer fish poached in thick coconut milk with green chilli, pandan and fenugreek. Mild.",
     price: 2250,
     spice: 1,
     vegetarian: false,
@@ -184,7 +184,7 @@ export const SIGNATURES: Signature[] = [
     id: "polos-curry",
     meal: "lunch",
     name: "Young jackfruit curry",
-    description: "Young jackfruit simmered for hours with roasted spices and coconut until it's as rich as meat. With red rice.",
+    description: "Young jackfruit simmered for hours with roasted spices and coconut. Served with red rice.",
     price: 1650,
     spice: 2,
     vegetarian: true,
@@ -218,22 +218,22 @@ export const OCCASIONS: Occasion[] = [
   {
     name: "The Boathouse",
     detail: "Up to 14 guests",
-    note: "A private room at the end of the terrace, windows on three sides and the lake below. For birthdays, business dinners and family gatherings.",
+    note: "A private room at the end of the terrace with windows on three sides, used for birthdays, business dinners and family get-togethers.",
   },
   {
     name: "The terrace",
     detail: "Up to 60 guests",
-    note: "The whole terrace for one evening, lake in front of you: engagements, launches and receptions, with a bar of your own.",
+    note: "The whole terrace for one evening, with its own bar. Good for engagements, launches and receptions.",
   },
   {
     name: "Celebrations",
     detail: "Any table",
-    note: "Tell us when you book. A candle on the dessert, a note from the kitchen, a bottle chilled and waiting.",
+    note: "If it's a birthday or an anniversary, tell us when you book and we'll put a candle on the dessert.",
   },
   {
     name: "Gift vouchers",
     detail: "From Rs. 10,000",
-    note: "An evening at Lakeside as a present: any amount, or the tasting menu for two with the wine pairing.",
+    note: "Any amount you like, or the tasting menu for two with the wine pairing.",
   },
 ];
 
@@ -244,8 +244,8 @@ export type Pizza = { name: string; note: string; price: number };
 /** ASSUMED: the oven, the dough and the timings. The pizzas and prices are
  *  the menu's own (services/mock/menuMock.ts), 10 inch. */
 export const OVEN = {
-  title: "Wood-fired pizza, ninety seconds from the flame.",
-  text: "The dough is flour, water, salt and yeast, and two days of patience. We stretch every base by hand, keep the toppings few (San Marzano tomatoes, fior di latte, good olive oil) and slide it onto the floor of the oven at 450°C. A minute and a half later it comes out charred at the edge, soft in the middle and too hot to wait for. Nobody waits.",
+  title: "Pizza from our wood-fired oven.",
+  text: "The dough is flour, water, salt and yeast, left to rise for two days. We stretch each base by hand, keep the toppings simple (San Marzano tomatoes, fior di latte, olive oil) and bake it on the oven floor at 450°C for about a minute and a half.",
   facts: [
     { value: "450°", label: "on the oven floor" },
     { value: "90 s", label: "from peel to plate" },
@@ -254,7 +254,7 @@ export const OVEN = {
 } as const;
 
 export const PIZZAS: Pizza[] = [
-  { name: "Margherita", note: "tomato, fior di latte, basil and olive oil; the oven does the rest", price: 2450 },
+  { name: "Margherita", note: "tomato, fior di latte, basil and olive oil", price: 2450 },
   { name: "Prawn, garlic & curry leaf", note: "lagoon prawns and lime on a thin coconut-milk béchamel", price: 3850 },
   { name: "Hot butter cuttlefish", note: "crisp cuttlefish, garlic butter, spring onion and chilli flakes", price: 3450 },
   { name: "Caramelised onion & three cheese", note: "sweet, spicy onions with mozzarella, cheddar and buffalo yoghurt", price: 2950 },
@@ -286,7 +286,7 @@ export const BAR: { group: string; items: BarItem[] }[] = [
     group: "Without alcohol",
     items: [
       { name: "King coconut", note: "chilled, cut open at the table", price: 450 },
-      { name: "House ginger beer", note: "brewed here, properly hot", price: 500 },
+      { name: "Fresh lime soda", note: "salted or sweet, you choose", price: 350 },
       { name: "Uva highland tea", note: "by the pot, with or without milk and sugar", price: 600 },
     ],
   },
@@ -299,9 +299,9 @@ export type DeliveryStep = { time: string; title: string; note: string };
 /** Display-only illustration of live tracking. Stage names are not yet a
  *  server contract (the orders module has no status field yet). */
 export const DELIVERY_STEPS: DeliveryStep[] = [
-  { time: "19.06", title: "Order received", note: "The kitchen has your ticket" },
-  { time: "19.08", title: "In the pot", note: "Curries are ladled, rice is steaming" },
-  { time: "19.24", title: "Packed", note: "Sealed hot, sauces packed separately" },
+  { time: "19.06", title: "Order received", note: "The kitchen has accepted it" },
+  { time: "19.08", title: "In the pot", note: "Your food is being cooked" },
+  { time: "19.24", title: "Packed", note: "Sauces packed in separate tubs" },
   { time: "19.27", title: "On the way", note: "With your rider, 3.2 km out" },
-  { time: "19.41", title: "At your door", note: "Enjoy. Tell us how it was" },
+  { time: "19.41", title: "At your door", note: "Delivered" },
 ];

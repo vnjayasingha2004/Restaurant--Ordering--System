@@ -12,6 +12,7 @@
 import { useCallback, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 
 import { CloseIcon } from "../../components/ui/icons";
+import { hasTallPhoto } from "../../data/menuPhotos";
 import { EASE, Flip, gsap } from "../../lib/gsap";
 import { matchesMedia, MEDIA } from "../../lib/media";
 import { estimateUnitPrice, formatLkr } from "../../lib/price";
@@ -149,7 +150,11 @@ export function ItemDialog({ item, flipState, onClosed, activePeriod }: ItemDial
         if (event.target === event.currentTarget) close();
       }}
     >
-      <div className="dish" data-has-photo={item.imageUrl ? "true" : undefined}>
+      <div
+        className="dish"
+        data-has-photo={item.imageUrl ? "true" : undefined}
+        data-tall={hasTallPhoto(item.id) ? "true" : undefined}
+      >
         <div className="dish__ground" aria-hidden="true" />
         {item.imageUrl && (
           <div className="dish__media">

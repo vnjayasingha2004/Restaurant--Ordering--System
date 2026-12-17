@@ -63,11 +63,11 @@ export function Delivery() {
       <div className="delivery__inner container">
         <div className="delivery__copy">
           <h2 id="delivery-title" className="delivery__title">
-            Carried to your door by our own riders.
+            Delivered by our own riders.
           </h2>
           <p className="delivery__text">
-            We don't hand your dinner to an app. It leaves the pass sealed hot, with the sauces packed apart so nothing
-            goes soft, and one of our riders brings it straight to you. You can follow every step.
+            Our riders deliver within 5 km of the restaurant. Curries and sauces go in separate tubs so the rice doesn't
+            go soggy, and you can follow your order on a map until it reaches you.
           </p>
           {/* ASSUMED service figures — confirm with the restaurant. */}
           <dl className="delivery__facts">
@@ -121,7 +121,7 @@ export function Delivery() {
               </ol>
             </div>
           </div>
-          <figcaption className="delivery__caption">What you see after ordering. An example order, for illustration.</figcaption>
+          <figcaption className="delivery__caption">An example of the tracking page you see after ordering.</figcaption>
         </figure>
       </div>
     </section>

@@ -7,6 +7,7 @@ import {
     type OrderStatus,
     type OrderType
 } from "./order.model";
+import { notifyOrderStatusUpdated } from "../../sockets/socket";
 
 const STATUS_TRANSITIONS: Record<
     OrderType,
@@ -140,6 +141,14 @@ export async function updateOrderStatus(
             "Order status changed. Please refresh and try again."
         );
     }
+
+    notifyOrderStatusUpdated({
+        orderId: String(updatedOrder._id),
+        orderNumber: updatedOrder.orderNumber,
+        orderType: updatedOrder.orderType,
+        status: updatedOrder.status,
+        changedAt: new Date().toISOString()
+    });
 
     return updatedOrder;
 }

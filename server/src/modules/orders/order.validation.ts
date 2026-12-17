@@ -51,7 +51,12 @@ const deliveryAddressSchema = z.object({
     deliveryInstructions: z.string()
         .trim()
         .max(500)
-        .optional()
+        .optional(),
+
+    location: z.object({
+        lat: z.number().min(-90).max(90),
+        lng: z.number().min(-180).max(180)
+    }).strict().optional()
 }).strict();
 
 export const createOrderSchema = z.object({

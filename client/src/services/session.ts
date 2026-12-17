@@ -7,7 +7,7 @@
 // the ordering UI needs to change.
 import { useEffect, useState } from "react";
 
-export type UserRole = "customer" | "staff" | "admin";
+export type UserRole = "customer" | "staff" | "admin" | "courier";
 
 export interface SessionUser {
   id: string;

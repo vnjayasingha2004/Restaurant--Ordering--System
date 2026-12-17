@@ -1,7 +1,7 @@
 // Ownership: Member 1 (project owner) — UI/UX.
 //
-// The menu once it has loaded: the service board with its meal tabs, the heat
-// key, then the listing (sticky category bar and sections), with the dish
+// The menu once it has loaded: the service board with its meal tabs, the
+// most-ordered dishes, the heat key, then the listing (sticky category bar and sections), with the dish
 // dialog and basket on top. The listing is keyed by meal, so choosing another
 // meal brings its dishes in fresh: each card's frame opens from the bottom
 // while the photo settles from a slight zoom.
@@ -16,6 +16,7 @@ import { CategoryNav } from "./CategoryNav";
 import { ItemDialog } from "./ItemDialog";
 import { MealBoard } from "./MealBoard";
 import { MenuSection, type OpenDish } from "./MenuSection";
+import { PopularStrip } from "./PopularStrip";
 
 type Selected = { item: MenuItem; flipState: Flip.FlipState | null };
 
@@ -120,6 +121,7 @@ export function MenuBody({ menu }: { menu: MenuResponse }) {
     <div className="menu-body">
       <div className="container">
         <MealBoard activePeriod={menu.activePeriod} nextPeriod={menu.nextPeriod} period={menu.period} />
+        <PopularStrip categories={menu.categories} onOpen={open} />
         <SpiceKey compact />
       </div>
 

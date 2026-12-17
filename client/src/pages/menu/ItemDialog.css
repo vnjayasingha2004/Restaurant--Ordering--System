@@ -82,6 +82,18 @@
   border-radius: var(--radius-s);
 }
 
+/* An upright drink photo keeps its shape on phones, centred instead of cut. */
+@media (max-width: 47.99rem) {
+  .dish[data-tall] .dish__media img {
+    width: auto;
+    max-width: 100%;
+    height: 42dvh;
+    max-height: none;
+    aspect-ratio: 4 / 5;
+    margin-inline: auto;
+  }
+}
+
 .dish__content {
   position: relative;
   display: grid;

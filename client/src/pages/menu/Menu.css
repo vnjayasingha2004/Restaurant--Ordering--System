@@ -309,6 +309,147 @@
   }
 }
 
+/* Under the heading: what the section is, and when it is cooked. */
+.menu-section__note {
+  max-width: 34ch;
+  color: var(--color-text-muted);
+}
+
+.menu-section__facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2xs) var(--space-s);
+  padding-top: var(--space-xs);
+  color: var(--color-text-muted);
+}
+
+.menu-section__facts span + span::before {
+  content: "";
+  display: inline-block;
+  width: 0.3rem;
+  height: 0.3rem;
+  margin-right: var(--space-s);
+  border-radius: 50%;
+  background: var(--wicker);
+  vertical-align: middle;
+}
+
+@media (min-width: 64rem) {
+  .menu-section__head {
+    align-items: flex-start;
+  }
+
+  .menu-section__note {
+    font-size: var(--text-l);
+  }
+}
+
+/* ------------------------------------------------------------ Most ordered */
+.popular {
+  display: grid;
+  gap: var(--space-m);
+  margin-top: var(--space-s);
+  padding: var(--space-m);
+  border-radius: var(--radius-s);
+  background: var(--garden-night);
+  color: var(--color-dark-text);
+}
+
+.popular__title {
+  font-size: var(--display-s);
+}
+
+.popular__note {
+  margin-top: var(--space-2xs);
+  font-size: var(--text-s);
+  color: var(--color-dark-muted);
+}
+
+.popular__list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-s);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.popular__dish {
+  display: grid;
+  grid-template-columns: 5.5rem minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-s);
+  width: 100%;
+  padding: var(--space-xs);
+  border: 1px solid var(--color-dark-line);
+  border-radius: var(--radius-s);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  transition: border-color var(--duration-ui) ease, background-color var(--duration-ui) ease;
+}
+
+.popular__photo {
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: var(--radius-s);
+  background: var(--garden);
+}
+
+.popular__photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.popular__text {
+  display: grid;
+  gap: 0.15rem;
+}
+
+.popular__rank {
+  color: var(--wicker-soft);
+}
+
+.popular__name {
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  line-height: 1.1;
+}
+
+.popular__price {
+  font-size: var(--text-s);
+  color: var(--color-dark-muted);
+}
+
+.popular__dish:focus-visible {
+  outline: 2px solid var(--wicker-soft);
+  outline-offset: 3px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .popular__dish:hover {
+    border-color: var(--wicker);
+    background: color-mix(in srgb, var(--wicker) 8%, transparent);
+  }
+}
+
+@media (min-width: 40rem) {
+  .popular__list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 64rem) {
+  .popular {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
+    align-items: center;
+    gap: var(--space-l);
+    padding: var(--space-l);
+  }
+}
+
 /* ------------------------------------------------------------ Cards */
 .menu-grid {
   display: grid;
@@ -344,11 +485,73 @@
   }
 }
 
+/* Drinks are photographed upright; on phones they keep that shape so the bottle isn't cut. */
+.menu-card[data-tall] .menu-card__media {
+  aspect-ratio: 4 / 5;
+}
+
 .menu-card__media img {
   width: 100%;
   height: 100%;
   object-fit: cover;
   transition: transform 0.8s var(--ease-out);
+}
+
+/* Best seller, the guest's usual or a house favourite. */
+.menu-card__badge {
+  position: absolute;
+  top: var(--space-s);
+  left: var(--space-s);
+  padding: 0.4rem 0.75rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--lime) 92%, transparent);
+  color: var(--garden);
+}
+
+.menu-row__badge {
+  flex: none;
+  color: var(--garden);
+}
+
+/* Three even columns on wide screens; the odd card out goes double width. */
+@media (min-width: 82rem) {
+  .menu-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    /* Later cards fill any gap left before a wide one. */
+    grid-auto-flow: row dense;
+  }
+
+  .menu-grid > [data-wide="half"] {
+    grid-column: span 2;
+  }
+
+  .menu-grid > [data-wide="half"] .menu-card__media {
+    aspect-ratio: 13 / 8;
+  }
+
+  .menu-grid > [data-wide] .menu-card__description {
+    max-width: 56ch;
+  }
+
+  /* A whole row: photo on the left, the words beside it. */
+  .menu-grid > [data-wide="full"] {
+    grid-column: 1 / -1;
+  }
+
+  .menu-grid > [data-wide="full"] .menu-card {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    grid-template-rows: auto;
+    align-items: end;
+    gap: var(--space-m);
+  }
+
+  .menu-grid > [data-wide="full"] .menu-card__media {
+    aspect-ratio: 16 / 9;
+  }
+
+  .menu-grid > [data-wide="full"] .menu-card__name {
+    font-size: var(--display-s);
+  }
 }
 
 .menu-card__ribbon {

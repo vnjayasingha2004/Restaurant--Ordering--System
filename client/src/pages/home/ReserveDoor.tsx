@@ -47,8 +47,8 @@ export function ReserveDoor() {
             Ask for a table by the window.
           </h2>
           <p className="reserve__text">
-            The best seats in the house look out over the lake, and at sunset they go first. Walk into the room in 3D
-            and choose the one you want, or pick it from a simple floor plan.
+            The window tables face the lake and are the first to go in the evening. You can pick your table in a 3D view
+            of the room, or from a floor plan.
           </p>
           <MagneticButton to="/reserve">
             Reserve a table

@@ -195,8 +195,8 @@ export function ReservePage() {
       <h1 className="reserve__title">{formTitle}</h1>
       <p className="reserve__lead">
         {is3D
-          ? "Tell us when, and how many of you. Then walk in and choose where you'd like to sit."
-          : "Tell us when, and how many of you. Then choose a table on the plan."}
+          ? "Pick a date, a time and how many of you are coming. Then walk into the room and choose your table."
+          : "Pick a date, a time and how many of you are coming. Then choose a table on the plan."}
       </p>
       <BookingForm
         key={request ? summaryOf(request) : "new"}

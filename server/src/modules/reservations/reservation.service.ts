@@ -9,7 +9,8 @@ import { ApiError } from "../../utils/ApiError";
 import {
     notifyStaffReservationCreated,
     notifyStaffReservationCancelled,
-    notifyStaffReservationStatusUpdated
+    notifyStaffReservationStatusUpdated,
+    notifyTablesChanged
 } from "../../sockets/socket";
 
 
@@ -470,6 +471,8 @@ export async function finishTableCleaning(tableId: string) {
             "Table is not currently being cleaned"
         );
     }
+
+    notifyTablesChanged();
 
     return table;
 }

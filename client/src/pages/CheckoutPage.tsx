@@ -1,0 +1,413 @@
+// Ownership: Member 1 (project owner) — UI/UX.
+//
+// Checkout. For delivery the pin comes first: dropping it (or "Use my
+// location") fills in the street and area, which the guest can still correct.
+// We only deliver within DELIVERY_RADIUS_KM of the kitchen, all inside Colombo,
+// so there is no district to fill in.
+import { useRef, useState, type FormEvent } from "react";
+import { Link, useNavigate } from "react-router-dom";
+
+import { PinPicker } from "../components/map/LiveMap";
+import { SplitReveal } from "../components/motion/SplitReveal";
+import { ArrowIcon } from "../components/ui/icons";
+import { BRAND } from "../config/brand";
+import { DELIVERY_RADIUS_KM, RESTAURANT_LOCATION } from "../config/restaurant";
+import { lookUpAddress } from "../lib/geocode";
+import { distanceInMetres } from "../lib/map";
+import { formatLkr } from "../lib/price";
+import { useCart } from "../providers/cart";
+import { describeFailure } from "../services/api";
+import { placeOrder } from "../services/orderService";
+import type { CheckoutDetails, LatLng } from "../types/order";
+import "./checkout/Checkout.css";
+
+type Form = {
+  orderType: "delivery" | "takeaway";
+  customerName: string;
+  customerPhone: string;
+  addressLine1: string;
+  city: string;
+  deliveryInstructions: string;
+  paymentMethod: "cash" | "card";
+  notes: string;
+};
+
+const START: Form = {
+  orderType: "delivery",
+  customerName: "",
+  customerPhone: "",
+  addressLine1: "",
+  city: "",
+  deliveryInstructions: "",
+  paymentMethod: "cash",
+  notes: "",
+};
+
+const OUTSIDE_AREA = `We only deliver within ${DELIVERY_RADIUS_KM} km of the restaurant, inside Colombo. Move the pin, or choose Collect it.`;
+
+const isOutsideArea = (pin: LatLng) => distanceInMetres(RESTAURANT_LOCATION, pin) > DELIVERY_RADIUS_KM * 1000;
+
+type Lookup = "idle" | "looking" | "found" | "missed";
+
+const LOOKUP_TEXT: Record<Lookup, string> = {
+  idle: "Drop a pin so your rider can find you. We'll fill in the address from it.",
+  looking: "Finding the street…",
+  found: "We filled in the address from the pin. Check it, and drag the pin if it's not quite right.",
+  missed: "We couldn't find a street name there. Please type it in below.",
+};
+
+function checkForm(form: Form, pin: LatLng | undefined): string | null {
+  if (form.customerName.trim().length < 2) return "Please add your name.";
+  if (!/^\+?[0-9\s-]{7,20}$/.test(form.customerPhone.trim())) return "Please add a phone number we can call.";
+  if (form.orderType === "delivery") {
+    if (!pin) return "Please drop a pin on the map so your rider can find you.";
+    if (isOutsideArea(pin)) return OUTSIDE_AREA;
+    if (form.addressLine1.trim().length < 3) return "Please add your street address.";
+    if (form.city.trim().length < 2) return "Please add your area or town.";
+  }
+  return null;
+}
+
+export function CheckoutPage() {
+  const navigate = useNavigate();
+  const { lines, count, estimate, toOrderDraft, clear } = useCart();
+  const [form, setForm] = useState<Form>(START);
+  const [pin, setPin] = useState<LatLng>();
+  const [locating, setLocating] = useState(false);
+  const [lookup, setLookup] = useState<Lookup>("idle");
+  const lookupRef = useRef<AbortController | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [sending, setSending] = useState(false);
+  const [checkoutKey] = useState(() => `checkout-${crypto.randomUUID()}`);
+
+  const update = <K extends keyof Form>(key: K, value: Form[K]) => setForm((current) => ({ ...current, [key]: value }));
+
+  // Called once per drop (a tap, the end of a drag, or "Use my location"), never mid-drag.
+  const choosePin = (at: LatLng) => {
+    setPin(at);
+    setError(isOutsideArea(at) ? OUTSIDE_AREA : null);
+
+    lookupRef.current?.abort();
+    const controller = new AbortController();
+    lookupRef.current = controller;
+    setLookup("looking");
+    lookUpAddress(at, controller.signal)
+      .then((found) => {
+        if (controller.signal.aborted) return;
+        if (!found) return setLookup("missed");
+        setForm((current) => ({
+          ...current,
+          addressLine1: found.street || current.addressLine1,
+          city: found.area || current.city,
+        }));
+        setLookup(found.street ? "found" : "missed");
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setLookup("missed");
+      });
+  };
+
+  const findMe = () => {
+    if (!("geolocation" in navigator)) {
+      setError("This browser can't share your location. Tap the map instead.");
+      return;
+    }
+    setLocating(true);
+    setError(null);
+
+    // GPS first. If that is slow or has no fix (common indoors and on laptops), try once more with Wi-Fi accuracy.
+    const ask = (precise: boolean) =>
+      navigator.geolocation.getCurrentPosition(
+        (position) => {
+          setLocating(false);
+          choosePin({ lat: position.coords.latitude, lng: position.coords.longitude });
+        },
+        (problem) => {
+          if (precise && problem.code !== problem.PERMISSION_DENIED) {
+            ask(false);
+            return;
+          }
+          setLocating(false);
+          setError(
+            problem.code === problem.PERMISSION_DENIED
+              ? "Location is blocked for this site. Allow it in your browser settings, or tap the map where we should bring it."
+              : "We couldn't find your location. Tap the map where we should bring it.",
+          );
+        },
+        precise ? { enableHighAccuracy: true, timeout: 10000 } : { enableHighAccuracy: false, timeout: 15000, maximumAge: 60000 },
+      );
+
+    ask(true);
+  };
+
+  const submit = async (event: FormEvent) => {
+    event.preventDefault();
+    const problem = checkForm(form, pin);
+    if (problem) {
+      setError(problem);
+      return;
+    }
+
+    const details: CheckoutDetails = {
+      customerName: form.customerName.trim(),
+      customerPhone: form.customerPhone.trim(),
+      orderType: form.orderType,
+      paymentMethod: form.paymentMethod,
+      notes: form.notes.trim() || undefined,
+      deliveryAddress:
+        form.orderType === "delivery"
+          ? {
+              addressLine1: form.addressLine1.trim(),
+              city: form.city.trim(),
+              district: "Colombo",
+              deliveryInstructions: form.deliveryInstructions.trim() || undefined,
+              location: pin,
+            }
+          : undefined,
+    };
+
+    setSending(true);
+    setError(null);
+    try {
+      const saved = await placeOrder(toOrderDraft(), details, checkoutKey);
+      clear();
+      navigate(`/track/${saved.orderNumber}`);
+    } catch (failure) {
+      const reason = describeFailure(failure);
+      setError(
+        reason.kind === "unreachable"
+          ? "We couldn't reach the kitchen. Check your connection and try again."
+          : reason.message,
+      );
+      setSending(false);
+    }
+  };
+
+  if (lines.length === 0) {
+    return (
+      <>
+        <title>{`Checkout · ${BRAND.name}`}</title>
+        <section className="checkout checkout--empty container">
+          <h1 className="checkout__title">Your basket is empty</h1>
+          <p className="checkout__lead">Pick a few dishes from tonight's menu first.</p>
+          <Link className="button" to="/menu">
+            See the menu <ArrowIcon className="button__arrow" />
+          </Link>
+        </section>
+      </>
+    );
+  }
+
+  const isDelivery = form.orderType === "delivery";
+
+  return (
+    <>
+      <title>{`Checkout · ${BRAND.name}`}</title>
+      <section className="checkout container">
+        <header className="checkout__head">
+          <p className="label checkout__eyebrow">Checkout</p>
+          <SplitReveal as="h1" by="words" immediate delay={0.1} className="checkout__title">
+            Your order details
+          </SplitReveal>
+        </header>
+
+        <form className="checkout__form" onSubmit={submit} noValidate>
+          <fieldset className="checkout__group">
+            <legend className="label checkout__legend">How would you like it?</legend>
+            <div className="checkout__choices">
+              <label className="checkout__choice">
+                <input
+                  type="radio"
+                  name="orderType"
+                  checked={isDelivery}
+                  onChange={() => update("orderType", "delivery")}
+                />
+                <span>
+                  <strong>Delivery</strong>
+                  <small>To your door, about 45 min</small>
+                </span>
+              </label>
+              <label className="checkout__choice">
+                <input
+                  type="radio"
+                  name="orderType"
+                  checked={!isDelivery}
+                  onChange={() => {
+                    update("orderType", "takeaway");
+                    setError(null);
+                  }}
+                />
+                <span>
+                  <strong>Collect it</strong>
+                  <small>From the counter, about 25 min</small>
+                </span>
+              </label>
+            </div>
+          </fieldset>
+
+          <fieldset className="checkout__group">
+            <legend className="label checkout__legend">Your details</legend>
+            <div className="checkout__row">
+              <label className="checkout__field">
+                <span className="label checkout__field-label">Name</span>
+                <input
+                  className="checkout__input"
+                  autoComplete="name"
+                  value={form.customerName}
+                  onChange={(event) => update("customerName", event.target.value)}
+                />
+              </label>
+              <label className="checkout__field">
+                <span className="label checkout__field-label">Phone</span>
+                <input
+                  className="checkout__input"
+                  type="tel"
+                  autoComplete="tel"
+                  placeholder="077 123 4567"
+                  value={form.customerPhone}
+                  onChange={(event) => update("customerPhone", event.target.value)}
+                />
+              </label>
+            </div>
+          </fieldset>
+
+          {isDelivery && (
+            <fieldset className="checkout__group">
+              <legend className="label checkout__legend">Where to?</legend>
+              <div className="checkout__pin">
+                <div className="checkout__pin-head">
+                  <p className="checkout__pin-text" aria-live="polite">
+                    {LOOKUP_TEXT[lookup]}
+                  </p>
+                  <button type="button" className="button button--ghost" onClick={findMe} disabled={locating}>
+                    {locating ? "Finding you…" : "Use my location"}
+                  </button>
+                </div>
+                <PinPicker
+                  value={pin}
+                  onChange={choosePin}
+                  area={{ center: RESTAURANT_LOCATION, radiusMetres: DELIVERY_RADIUS_KM * 1000 }}
+                />
+                <p className="checkout__area-note">The dotted circle is where we deliver, about {DELIVERY_RADIUS_KM} km around the restaurant.</p>
+              </div>
+
+              <label className="checkout__field">
+                <span className="label checkout__field-label">Street address</span>
+                <input
+                  className="checkout__input"
+                  autoComplete="address-line1"
+                  value={form.addressLine1}
+                  onChange={(event) => update("addressLine1", event.target.value)}
+                />
+              </label>
+              <label className="checkout__field">
+                <span className="label checkout__field-label">Area or town</span>
+                <input
+                  className="checkout__input"
+                  autoComplete="address-level2"
+                  placeholder="Kollupitiya, Colombo 03"
+                  value={form.city}
+                  onChange={(event) => update("city", event.target.value)}
+                />
+              </label>
+
+              <label className="checkout__field">
+                <span className="label checkout__field-label">
+                  For the rider <span className="checkout__optional">(optional)</span>
+                </span>
+                <input
+                  className="checkout__input"
+                  placeholder="Gate code, landmark, floor"
+                  value={form.deliveryInstructions}
+                  onChange={(event) => update("deliveryInstructions", event.target.value)}
+                />
+              </label>
+            </fieldset>
+          )}
+
+          <fieldset className="checkout__group">
+            <legend className="label checkout__legend">Paying</legend>
+            <div className="checkout__choices">
+              <label className="checkout__choice">
+                <input
+                  type="radio"
+                  name="payment"
+                  checked={form.paymentMethod === "cash"}
+                  onChange={() => update("paymentMethod", "cash")}
+                />
+                <span>
+                  <strong>Cash</strong>
+                  <small>{isDelivery ? "Pay the rider" : "Pay at the counter"}</small>
+                </span>
+              </label>
+              <label className="checkout__choice">
+                <input
+                  type="radio"
+                  name="payment"
+                  checked={form.paymentMethod === "card"}
+                  onChange={() => update("paymentMethod", "card")}
+                />
+                <span>
+                  <strong>Card</strong>
+                  <small>{isDelivery ? "Tap on the rider's machine" : "Tap at the counter"}</small>
+                </span>
+              </label>
+            </div>
+          </fieldset>
+
+          <label className="checkout__field">
+            <span className="label checkout__field-label">
+              For the kitchen <span className="checkout__optional">(optional)</span>
+            </span>
+            <textarea
+              className="checkout__input checkout__notes"
+              rows={2}
+              placeholder="Allergies, less spice, no onion"
+              value={form.notes}
+              onChange={(event) => update("notes", event.target.value)}
+            />
+          </label>
+
+          {error && (
+            <p className="checkout__error" role="alert">
+              {error}
+            </p>
+          )}
+
+          <button type="submit" className="button checkout__submit" disabled={sending}>
+            {sending ? "Sending to the kitchen…" : "Place order"}
+            {!sending && <ArrowIcon className="button__arrow" />}
+          </button>
+        </form>
+
+        <aside className="checkout__summary" data-surface="dark" aria-label="Your order">
+          <p className="label checkout__summary-title">Your order, {count === 1 ? "1 dish" : `${count} dishes`}</p>
+          <ul className="checkout__lines" role="list">
+            {lines.map((line) => (
+              <li key={line.key} className="checkout__line">
+                <span className="checkout__line-qty numerals">{line.quantity}×</span>
+                <span className="checkout__line-name">
+                  {line.name}
+                  {line.optionNames.length > 0 && <small>{line.optionNames.join(", ")}</small>}
+                </span>
+                <span className="numerals">{formatLkr(line.unitEstimate * line.quantity)}</span>
+              </li>
+            ))}
+          </ul>
+          <p className="checkout__total">
+            <span>Estimated total</span>
+            <span className="numerals">{formatLkr(estimate)}</span>
+          </p>
+          <p className="checkout__note">
+            {isDelivery
+              ? "Plus a delivery charge. The kitchen confirms the final price when it accepts your order."
+              : "The kitchen confirms the final price when it accepts your order."}
+          </p>
+          <Link className="checkout__back link-draw" to="/menu">
+            Change something
+          </Link>
+        </aside>
+      </section>
+    </>
+  );
+}

@@ -4,7 +4,7 @@ import { PageShell } from "./PageShell";
 
 export function NotFoundPage() {
   return (
-    <PageShell title="This plate is empty" lead="We couldn't find that page.">
+    <PageShell title="Page not found" lead="This page doesn't exist, or it has moved.">
       <div>
         <MagneticButton to="/">Back to home</MagneticButton>
       </div>

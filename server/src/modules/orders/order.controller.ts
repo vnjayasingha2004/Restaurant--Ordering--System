@@ -40,10 +40,14 @@ export const create = asyncHandler(async (req, res) => {
 
     const input = req.body as CreateOrderBody;
 
+    const customerId =
+        req.user?.role === "customer" ? req.user.id : null;
+
     const result = await createOrder(
         guestId,
         input,
-        idempotencyKey
+        idempotencyKey,
+        customerId
     );
 
     const { order, trackingToken } = result;
