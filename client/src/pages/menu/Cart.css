@@ -6,19 +6,29 @@
 
 /* ------------------------------------------------------------ Bar */
 .cart-bar {
-  position: fixed;
-  left: 50%;
+  /* Sticky, not fixed: it rides along the bottom of the screen while the menu
+     scrolls, then stops at the end of the menu so it never covers the footer. */
+  position: sticky;
   bottom: max(var(--space-s), env(safe-area-inset-bottom));
   z-index: 40;
   width: min(100% - 2 * var(--gutter), 26rem);
-  transform: translate(-50%, calc(100% + 2rem));
+  margin: var(--space-l) auto 0;
+  transform: translateY(calc(100% + 2rem));
+  opacity: 0;
+  visibility: hidden;
   /* Leaving: quick. */
-  transition: transform 0.25s var(--ease-out);
+  transition:
+    transform 0.25s var(--ease-out),
+    opacity 0.25s var(--ease-out),
+    visibility 0s linear 0.25s;
 }
 
 .cart-bar[data-visible] {
-  transform: translate(-50%, 0);
-  transition-duration: 0.5s;
+  transform: translateY(0);
+  opacity: 1;
+  visibility: visible;
+  transition-duration: 0.5s, 0.3s, 0s;
+  transition-delay: 0s;
 }
 
 .cart-bar__button {
@@ -234,16 +244,12 @@
 @media (prefers-reduced-motion: reduce) {
   .cart-bar,
   .cart-bar[data-visible] {
-    transition: opacity 0.2s ease;
-  }
-
-  .cart-bar {
-    opacity: 0;
-    transform: translate(-50%, 0);
+    transform: none;
+    transition: opacity 0.2s ease, visibility 0s linear 0.2s;
   }
 
   .cart-bar[data-visible] {
-    opacity: 1;
+    transition-delay: 0s;
   }
 }
 

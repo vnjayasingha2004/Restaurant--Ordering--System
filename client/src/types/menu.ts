@@ -58,6 +58,14 @@ export interface MenuItem {
   isFeatured: boolean;
   optionGroups: MenuOptionGroup[];
   mealPeriod: ServicePeriod;
+  /** Set by staff on the server. */
+  isHouseFavorite: boolean;
+  /** One of the ten dishes sold most this week (Colombo time, Monday to Sunday). */
+  isBestSellerThisWeek: boolean;
+  bestSellerRank: number | null;
+  /** This browser's guest id has ordered it at least twice (x-guest-id header). */
+  isMostOrderedByYou: boolean;
+  mostOrderedByYouRank: number | null;
 }
 
 export interface MenuCategory {

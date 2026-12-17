@@ -240,7 +240,7 @@ Rules for this site:
 - Write like a person: talk about the food (bought that morning, made from scratch) and the view
   (the light going at sunset), in short, plain sentences.
 - Every dish has an English name a first-time guest can read ("Coconut milk rice", "Milk tea",
-  "Chopped roti with chicken"); words diners already know stay (curry, dosa, biryani, hoppers).
+  "Flaky paratha & chicken curry"); words diners already know stay (curry, dosa, biryani, hoppers, kottu).
 - Each dish is named once on Home, with the same name as on the menu.
 
 The story, the rooms, the promises and the prices are ASSUMED (`src/data/home.ts`) and need the
@@ -266,12 +266,16 @@ The test for anything new: would it exist if a template hadn't put it there?
 
 ## Photography
 
-Placeholder photographs are licensed from Unsplash (credits in `src/data/photos.ts` and the
-footer) and saved in `src/assets/photos/`. They are stand-ins: swap them for the restaurant's own
+Placeholder photographs come from Unsplash (photographers in `src/data/photos.ts`) and are saved
+in `src/assets/photos/`. This is a student project that is not published, so the site itself
+shows no photo credits. They are stand-ins: swap them for the restaurant's own
 shoot, keeping the file names.
 
 Every menu dish has its own photo, chosen to show that dish (800 x 600 WebP in
 `src/assets/menu/<dish-id>.webp`, mapped in `src/data/menuPhotos.ts`). A few are close stand-ins
 where no free photo of the exact dish exists (kiribath, lamprais, wood apple juice, cream soda,
-the kottu variants, which share two photos). Replace a file with the restaurant's own shot of the
-dish, keeping its name.
+string hopper kottu). The kottu
+photos come from Wikimedia Commons (CC BY-SA 4.0): Kotthu.jpg by Hasindu pabasara, Kottu.jpg by
+Janice99999999999, Kottu_Roti_(mit_Meeresfrüchten).jpg by Dankesie, Chicken_Kottu.jpg by Dan arndt
+and Veg_Kothu_Parotta_served_in_Tamil_Nadu_(cropped).JPG by KARTY JazZ, cropped and resized. Replace a
+file with the restaurant's own shot of the dish, keeping its name.
