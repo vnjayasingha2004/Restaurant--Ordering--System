@@ -52,6 +52,18 @@ export async function getOrders(options: GetOrdersOptions = {}) {
         .lean();
 }
 
+export async function getCustomerOrders(customerId: string) {
+    if (!mongoose.isValidObjectId(customerId)) {
+        throw new ApiError(400, "Invalid customer ID");
+    }
+
+    return Order.find({ customerId })
+        .select(HIDDEN_FIELDS)
+        .sort({ createdAt: -1 })
+        .limit(50)
+        .lean();
+}
+
 export async function getOrderDetails(orderId: string) {
     if (!mongoose.isValidObjectId(orderId)) {
         throw new ApiError(400, "Invalid order ID");

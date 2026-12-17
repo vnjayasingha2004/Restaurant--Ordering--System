@@ -4,7 +4,7 @@ import { Router } from "express";
 import { create } from "./order.controller";
 import { trackOrder } from "./orderTracking.controller";
 import { updateStatus } from "./orderStatus.controller";
-import { getAll, getOne } from "./orderManagement.controller";
+import { getAll, getOne, getMyOrders } from "./orderManagement.controller";
 import { getMine, pickUp, deliver } from "./orderDelivery.controller";
 
 import { requireRole } from "../../middleware/requireRole";
@@ -25,6 +25,12 @@ router.post(
 router.get(
     "/track",
     trackOrder
+);
+
+router.get(
+    "/mine",
+    requireRole("customer"),
+    getMyOrders
 );
 
 router.get(

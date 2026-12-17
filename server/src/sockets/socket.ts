@@ -3,6 +3,7 @@ import { Server } from "socket.io";
 import { Server as HttpServer } from "node:http";
 
 import { getOrderTracking } from "../modules/orders/orderTracking.service";
+import { updateRiderLocation } from "../modules/orders/orderLocation.service";
 
 interface ReservationCreatedPayload {
     reservationId: string;
@@ -34,6 +35,13 @@ interface OrderStatusPayload {
     changedAt: string;
 }
 
+interface RiderLocationPayload {
+    orderNumber: string;
+    lat: number;
+    lng: number;
+    updatedAt: string;
+}
+
 type JoinReply = (reply: {
     success: boolean;
     message?: string;
@@ -60,6 +68,8 @@ interface ServerToClientEvents {
 
     "order:status-updated": (payload: OrderStatusPayload) => void;
 
+    "order:rider-location": (payload: RiderLocationPayload) => void;
+
     "tables:changed": () => void;
 
     "menu:changed": (payload: { itemId: string }) => void;
@@ -69,6 +79,10 @@ interface ClientToServerEvents {
     "order:watch": (trackingToken: string, reply: JoinReply) => void;
     "staff:join": (reply: JoinReply) => void;
     "rider:join": (reply: JoinReply) => void;
+    "rider:location": (
+        location: { orderId: string; lat: number; lng: number },
+        reply: JoinReply
+    ) => void;
 }
 
 interface InterServerEvents {}
@@ -76,6 +90,7 @@ interface InterServerEvents {}
 interface SocketData {
     userId?: string;
     role?: "customer" | "staff" | "admin" | "courier";
+    lastLocationAt?: number;
 }
 
 type RestaurantSocketServer = Server<
@@ -154,6 +169,47 @@ export function initializeSocket(httpServer: HttpServer) {
 
             await socket.join("riders");
             reply({ success: true });
+        });
+
+        socket.on("rider:location", async (location, reply) => {
+            if (typeof reply !== "function") {
+                return;
+            }
+
+            const riderId = socket.data.userId;
+
+            if (socket.data.role !== "courier" || !riderId) {
+                reply({ success: false, message: "Permission denied" });
+                return;
+            }
+
+            const now = Date.now();
+
+            if (socket.data.lastLocationAt && now - socket.data.lastLocationAt < 2000) {
+                reply({ success: false, message: "Too many updates" });
+                return;
+            }
+
+            socket.data.lastLocationAt = now;
+
+            try {
+                const payload = await updateRiderLocation(
+                    String(location?.orderId),
+                    riderId,
+                    location?.lat,
+                    location?.lng
+                );
+
+                io?.to(["staff", `order:${payload.orderNumber}`])
+                    .emit("order:rider-location", payload);
+
+                reply({ success: true, orderNumber: payload.orderNumber });
+            } catch {
+                reply({
+                    success: false,
+                    message: "This order is not out for delivery with you"
+                });
+            }
         });
 
         socket.on("disconnect", () => {

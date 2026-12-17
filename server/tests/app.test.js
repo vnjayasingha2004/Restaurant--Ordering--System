@@ -40,6 +40,7 @@ describe("Restaurant Ordering API", () => {
         ["GET", "/api/orders"],
         ["GET", "/api/orders/65f123456789012345678901"],
         ["PATCH", "/api/orders/65f123456789012345678901/status"],
+        ["GET", "/api/orders/mine"],
         ["GET", "/api/orders/deliveries"],
         ["PATCH", "/api/orders/65f123456789012345678901/pick-up"],
         ["PATCH", "/api/orders/65f123456789012345678901/deliver"],

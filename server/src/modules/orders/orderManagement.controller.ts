@@ -5,7 +5,11 @@ import {
     RequestHandler
 } from "express";
 
-import { getOrders, getOrderDetails } from "./orderManagement.service";
+import {
+    getOrders,
+    getOrderDetails,
+    getCustomerOrders
+} from "./orderManagement.service";
 
 import { ApiError } from "../../utils/ApiError";
 
@@ -41,6 +45,20 @@ export const getAll = asyncHandler(async (req, res) => {
     res.status(200).json({
         success: true,
         message: "Orders retrieved successfully",
+        data: orders
+    });
+});
+
+export const getMyOrders = asyncHandler(async (req, res) => {
+    if (!req.user) {
+        throw new ApiError(401, "Authentication required");
+    }
+
+    const orders = await getCustomerOrders(req.user.id);
+
+    res.status(200).json({
+        success: true,
+        message: "Your orders retrieved successfully",
         data: orders
     });
 });

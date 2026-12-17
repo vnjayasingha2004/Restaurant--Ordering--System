@@ -128,7 +128,8 @@ export async function markDelivered(orderId: string, courierId: string) {
         {
             $set: {
                 status: "delivered",
-                completedAt: now
+                completedAt: now,
+                riderLocation: null
             },
             $push: {
                 statusHistory: {

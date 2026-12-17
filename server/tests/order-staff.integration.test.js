@@ -26,7 +26,8 @@ const { updateOrderStatus } = require("../dist/modules/orders/orderStatus.servic
 
 const {
     getOrders,
-    getOrderDetails
+    getOrderDetails,
+    getCustomerOrders
 } = require("../dist/modules/orders/orderManagement.service");
 
 const {
@@ -45,7 +46,7 @@ function newRiderId() {
     return new mongoose.Types.ObjectId().toString();
 }
 
-async function placeOrder(orderType = "delivery") {
+async function placeOrder(orderType = "delivery", customerId = null) {
     const guestId = randomUUID();
 
     createdGuestIds.push(guestId);
@@ -68,7 +69,8 @@ async function placeOrder(orderType = "delivery") {
                 }
                 : {})
         },
-        `checkout-${randomUUID()}`
+        `checkout-${randomUUID()}`,
+        customerId
     );
 
     return order;
@@ -238,6 +240,36 @@ describe("Staff and Rider Order Tests", () => {
             pickUpOrder(order._id.toString(), newRiderId())
         ).rejects.toMatchObject({
             statusCode: 409
+        });
+    });
+
+    test("a signed in customer sees only their own orders", async () => {
+        const customerId = new mongoose.Types.ObjectId().toString();
+        const otherCustomerId = new mongoose.Types.ObjectId().toString();
+
+        const mine = await placeOrder("takeaway", customerId);
+        await placeOrder("takeaway", otherCustomerId);
+        await placeOrder("takeaway");
+
+        const orders = await getCustomerOrders(customerId);
+
+        expect(orders).toHaveLength(1);
+        expect(String(orders[0]._id)).toBe(String(mine._id));
+        expect(orders[0].guestId).toBeUndefined();
+        expect(orders[0].trackingTokenHash).toBeUndefined();
+    });
+
+    test("a guest order is not linked to any customer", async () => {
+        const order = await placeOrder("takeaway");
+
+        expect(order.customerId).toBeNull();
+    });
+
+    test("rejects an invalid customer id", async () => {
+        await expect(
+            getCustomerOrders("not-an-id")
+        ).rejects.toMatchObject({
+            statusCode: 400
         });
     });
 

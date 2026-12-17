@@ -20,7 +20,9 @@
 - `src/app.ts` sets up Express and mounts each module's routes under `/api`.
 - `src/modules/<name>/` holds one feature each: its model, service, controller,
   routes and validation.
-- `src/sockets/socket.ts` runs Socket.IO and sends live updates to staff.
+- `src/sockets/socket.ts` runs Socket.IO: live order updates for the kitchen
+  screen, the rider screen and the customer's tracking page, including the
+  rider's position while an order is out for delivery.
 - `src/middleware/` has request validation, role checks and the error handler.
 - Tests are in `server/tests`. They run against a separate test database.
 

@@ -13,6 +13,11 @@ type TrackingOrder = {
         quantity: number;
     }[];
     totalAmount: number;
+    riderLocation?: {
+        lat: number;
+        lng: number;
+        updatedAt: Date;
+    } | null;
     statusHistory: {
         status: string;
         changedAt: Date;
@@ -44,6 +49,7 @@ export async function getOrderTracking(
             "items.name",
             "items.quantity",
             "totalAmount",
+            "riderLocation",
             "statusHistory.status",
             "statusHistory.changedAt",
             "createdAt",
@@ -69,6 +75,11 @@ export async function getOrderTracking(
         })),
 
         totalAmount: order.totalAmount,
+
+        riderLocation:
+            order.status === "out_for_delivery" && order.riderLocation
+                ? order.riderLocation
+                : null,
 
         statusHistory: order.statusHistory.map(history => ({
             status: history.status,

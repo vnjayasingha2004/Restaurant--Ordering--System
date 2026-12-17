@@ -124,6 +124,47 @@ const orderItemSchema = new Schema({
     _id: false
 });
 
+const locationSchema = new Schema({
+    lat: {
+        type: Number,
+        required: true,
+        min: -90,
+        max: 90
+    },
+
+    lng: {
+        type: Number,
+        required: true,
+        min: -180,
+        max: 180
+    }
+}, {
+    _id: false
+});
+
+const riderLocationSchema = new Schema({
+    lat: {
+        type: Number,
+        required: true,
+        min: -90,
+        max: 90
+    },
+
+    lng: {
+        type: Number,
+        required: true,
+        min: -180,
+        max: 180
+    },
+
+    updatedAt: {
+        type: Date,
+        required: true
+    }
+}, {
+    _id: false
+});
+
 const deliveryAddressSchema = new Schema({
     addressLine1: {
         type: String,
@@ -164,6 +205,11 @@ const deliveryAddressSchema = new Schema({
         trim: true,
         default: "",
         maxlength: 500
+    },
+
+    location: {
+        type: locationSchema,
+        default: undefined
     }
 }, {
     _id: false
@@ -276,6 +322,11 @@ const orderSchema = new Schema({
     courierId: {
         type: Schema.Types.ObjectId,
         ref: "User",
+        default: null
+    },
+
+    riderLocation: {
+        type: riderLocationSchema,
         default: null
     },
 

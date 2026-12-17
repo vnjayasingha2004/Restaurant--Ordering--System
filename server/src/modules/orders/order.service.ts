@@ -10,6 +10,7 @@ import { ApiError } from "../../utils/ApiError";
 import { Category } from "../categories/category.model";
 import { MenuItem } from "../menu/menu.model";
 import { getOrderableMenuPeriods } from "../menu/mealSchedule";
+import { DELIVERY_RADIUS_KM, isInsideDeliveryArea } from "./deliveryArea";
 import { Order } from "./order.model";
 import { notifyOrderCreated } from "../../sockets/socket";
 
@@ -35,6 +36,10 @@ type CreateOrderInput = {
         district: string;
         postalCode?: string;
         deliveryInstructions?: string;
+        location?: {
+            lat: number;
+            lng: number;
+        };
     };
 
     notes?: string;
@@ -197,7 +202,8 @@ function validateSelectedOptions(
 export async function createOrder(
     guestId: string,
     input: CreateOrderInput,
-    idempotencyKey: string
+    idempotencyKey: string,
+    customerId: string | null = null
 ) {
     validateGuestId(guestId);
 
@@ -313,6 +319,16 @@ export async function createOrder(
         throw new ApiError(
             400,
             "Delivery address is only valid for delivery orders"
+        );
+    }
+
+    if (
+        input.deliveryAddress?.location &&
+        !isInsideDeliveryArea(input.deliveryAddress.location)
+    ) {
+        throw new ApiError(
+            400,
+            `We only deliver within ${DELIVERY_RADIUS_KM} km of the restaurant`
         );
     }
 
@@ -478,7 +494,7 @@ export async function createOrder(
     const orderData = {
         orderNumber: generateOrderNumber(),
 
-        customerId: null,
+        customerId,
         guestId,
 
         customerName: input.customerName.trim(),

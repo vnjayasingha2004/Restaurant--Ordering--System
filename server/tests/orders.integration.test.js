@@ -280,6 +280,31 @@ describe("Orders Integration Tests", () => {
         });
     });
 
+    test("rejects delivery pins outside the delivery area", async () => {
+        const { menuItem } = await createTestMenuItem();
+
+        const guestId = createGuestId();
+
+        await expect(
+            createOrder(
+                guestId,
+                createCheckoutInput(menuItem.itemId, {
+                    orderType: "delivery",
+                    deliveryAddress: {
+                        addressLine1: "12 Temple Road",
+                        city: "Kandy",
+                        district: "Kandy",
+                        location: { lat: 7.2906, lng: 80.6337 }
+                    }
+                }),
+                `checkout-${randomUUID()}`
+            )
+        ).rejects.toMatchObject({
+            statusCode: 400,
+            message: "We only deliver within 5 km of the restaurant"
+        });
+    });
+
     // 3. Menu availability
     test("rejects unavailable menu items", async () => {
         const { menuItem } = await createTestMenuItem();
