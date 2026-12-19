@@ -164,7 +164,7 @@
   border-radius: 999px;
 }
 
-@media (max-width: 63.99rem) {
+@media (max-width: 74.99rem) {
   .site-header__inner {
     grid-template-columns: 1fr auto;
   }
@@ -248,4 +248,14 @@
     text-transform: uppercase;
     margin-top: var(--space-xs);
   }
+}
+
+/* Bigger tap areas without changing how the links look. */
+.site-header__links a,
+.site-header__account,
+.site-header__toggle,
+.site-header__order {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
 }

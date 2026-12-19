@@ -86,3 +86,10 @@
   font-size: var(--text-xs);
   color: var(--color-dark-muted);
 }
+
+.site-footer__links a,
+.site-footer__phone {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+}

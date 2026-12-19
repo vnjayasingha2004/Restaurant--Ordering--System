@@ -281,8 +281,8 @@
 
 .menu-section__head {
   display: flex;
-  align-items: baseline;
-  gap: var(--space-s);
+  flex-direction: column;
+  gap: var(--space-xs);
   align-self: start;
 }
 
@@ -887,5 +887,16 @@
   .dish-add svg,
   .dish-add__check path {
     transition: none;
+  }
+}
+
+/* Small phones: the hours may wrap under the tab name instead of spilling out. */
+@media (max-width: 30rem) {
+  .board__tab-hours {
+    letter-spacing: 0.04em;
+  }
+
+  .board__tab-range {
+    white-space: normal;
   }
 }

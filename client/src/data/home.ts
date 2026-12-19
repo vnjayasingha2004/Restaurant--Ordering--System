@@ -100,8 +100,8 @@ export const SERVICES: Service[] = [
   {
     id: "dinner",
     name: "Dinner",
-    hours: "17.00 – midnight",
-    intro: "Kottu, hoppers and the wok dishes, until midnight.",
+    hours: "17.00 – 23.55",
+    intro: "Kottu, hoppers and the wok dishes, until 23.55.",
     dishes: [
       { name: "Devilled prawns", note: "wok-tossed with onion, peppers and a sweet-hot chilli sauce" },
       { name: "Dry-fried mutton", note: "with fennel, roasted spice and curry leaves" },
@@ -112,7 +112,7 @@ export const SERVICES: Service[] = [
   {
     id: "all_day",
     name: "All day",
-    hours: "8.00 – midnight",
+    hours: "8.00 – 23.55",
     intro: "Short eats, sweets and drinks, any time we're open.",
     dishes: [
       { name: "Prawn lentil fritters", note: "crisp, with a whole prawn pressed on top" },

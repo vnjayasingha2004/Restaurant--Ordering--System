@@ -5,7 +5,7 @@ import { Link } from "react-router-dom";
 import { LiveMap } from "../../components/map/LiveMap";
 import { SplitReveal } from "../../components/motion/SplitReveal";
 import { CheckIcon } from "../../components/ui/icons";
-import { RESTAURANT_ADDRESS, RESTAURANT_LOCATION } from "../../config/restaurant";
+import { RESTAURANT_ADDRESS, RESTAURANT_LOCATION, RESTAURANT_PHONE, RESTAURANT_PHONE_LINK } from "../../config/restaurant";
 import { EASE, gsap, useGSAP } from "../../lib/gsap";
 import { googleMapsLink, minutesLabel } from "../../lib/map";
 import { matchesMedia, MEDIA } from "../../lib/media";
@@ -177,6 +177,12 @@ export function TrackingView({ tracking, home, isPreview }: TrackingViewProps) {
             </a>
           </div>
         )}
+        <p className="order-track__call">
+          Late, or something not right?{" "}
+          <a className="link-draw numerals" href={RESTAURANT_PHONE_LINK}>
+            Call us on {RESTAURANT_PHONE}
+          </a>
+        </p>
       </div>
     </section>
   );

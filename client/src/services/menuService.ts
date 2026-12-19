@@ -12,7 +12,7 @@
 // the server clock is in another service. The real server has no such hook, so
 // that always uses the mock.
 import { api, describeFailure, type ApiEnvelope } from "./api";
-import { mockMenuResponse, mockPhoto } from "./mock/menuMock";
+import { menuPhoto } from "../data/menuPhotos";
 import { getGuestId } from "./orderService";
 import type { MealPeriod, MenuResponse } from "../types/menu";
 
@@ -45,7 +45,7 @@ async function fromApi(period: MealPeriod | undefined, signal?: AbortSignal): Pr
     ...menu,
     categories: menu.categories.map((category) => ({
       ...category,
-      items: category.items.map((item) => ({ ...item, imageUrl: item.imageUrl || mockPhoto(item.id) })),
+      items: category.items.map((item) => ({ ...item, imageUrl: item.imageUrl || menuPhoto(item.id) || "" })),
     })),
   };
 }
@@ -57,8 +57,12 @@ export async function getMenu({ period, signal, pageUrl }: GetMenuOptions = {}):
       return await fromApi(period, signal);
     } catch (error) {
       if (signal?.aborted || describeFailure(error).kind !== "unreachable") throw error;
+      // The built-in demo menu is for development only. On the live site a dead
+      // kitchen server shows "can't reach the kitchen", not a menu nobody can order from.
+      if (!import.meta.env.DEV) throw error;
     }
   }
+  const { mockMenuResponse } = await import("./mock/menuMock");
   return mockMenuResponse(new Date(), { requested: period, forceNow });
 }
 
@@ -66,5 +70,5 @@ export async function getMenu({ period, signal, pageUrl }: GetMenuOptions = {}):
 export const SERVICE_HOURS: Record<MealPeriod, { name: string; from: string; until: string }> = {
   breakfast: { name: "Breakfast", from: "8.00", until: "11.00" },
   lunch: { name: "Lunch", from: "11.30", until: "15.00" },
-  dinner: { name: "Dinner", from: "17.00", until: "midnight" },
+  dinner: { name: "Dinner", from: "17.00", until: "23.55" },
 };

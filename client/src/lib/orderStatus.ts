@@ -43,7 +43,7 @@ export const STATUS_DETAIL: Record<OrderStatus, string> = {
   ready: "Your server is bringing it over.",
   served: "Thank you for eating with us.",
   rejected: "Nothing has been charged. The kitchen may be too busy right now, so please try again a little later.",
-  cancelled: "Nothing has been charged. Ask us at the counter if this is a surprise.",
+  cancelled: "Nothing has been charged. If this is a surprise, give us a call.",
 };
 
 const STEPS: Record<OrderType, OrderStatus[]> = {

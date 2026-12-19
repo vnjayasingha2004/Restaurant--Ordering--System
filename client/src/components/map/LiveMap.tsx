@@ -154,10 +154,20 @@ export function PinPicker({ value, onChange, area }: PinPickerProps) {
     map.panTo(value);
   }, [value]);
 
+  // Without a mouse: move the map with the arrow keys, then drop the pin in the middle.
+  const pinAtCentre = () => {
+    const at = mapRef.current?.getCenter();
+    if (at) onChangeRef.current({ lat: at.lat, lng: at.lng });
+  };
+
   return (
-    <div className="live-map live-map--picker">
-      <div ref={elementRef} className="live-map__canvas" aria-label="Map: tap where we should deliver" />
+    <div className="live-map live-map--picker" role="group" aria-label="Delivery map">
+      <div ref={elementRef} className="live-map__canvas" />
+      <span className="live-map__crosshair" aria-hidden="true" />
       {!value && <p className="live-map__hint">Tap the map where we should bring it</p>}
+      <button type="button" className="live-map__centre link-draw" onClick={pinAtCentre}>
+        Put the pin in the middle of the map
+      </button>
     </div>
   );
 }

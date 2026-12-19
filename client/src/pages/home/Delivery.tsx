@@ -76,8 +76,8 @@ export function Delivery() {
               <dd>around the kitchen</dd>
             </div>
             <div>
-              <dt className="numerals">35 min</dt>
-              <dd>on average, door to door</dd>
+              <dt className="numerals">45 min</dt>
+              <dd>or less, door to door</dd>
             </div>
             <div>
               <dt>Live</dt>
