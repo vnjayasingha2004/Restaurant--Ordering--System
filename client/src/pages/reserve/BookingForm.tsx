@@ -6,6 +6,7 @@
 // each service ends).
 import { useId, useMemo, useState } from "react";
 
+import { RESTAURANT_PHONE, RESTAURANT_PHONE_LINK } from "../../config/restaurant";
 import { DURATIONS, type BookingRequest, type DurationMinutes } from "../../types/reservation";
 import { dateRange, durationLabel, MAX_GUESTS, slotsFor, timeLabel, type Slot } from "./booking";
 
@@ -121,7 +122,13 @@ export function BookingForm({ initial, submitLabel, onSubmit, onCancel }: Bookin
             </label>
           ))}
         </div>
-        <p className="booking__hint">Booking for more than six? Please call us and we'll set up the long table.</p>
+        <p className="booking__hint">
+          Tables from 18.00 to 22.30. Booking for more than six? Call us on{" "}
+          <a className="numerals" href={RESTAURANT_PHONE_LINK}>
+            {RESTAURANT_PHONE}
+          </a>{" "}
+          and we'll set up the long table.
+        </p>
       </fieldset>
 
       <div className="booking__actions">

@@ -1,4 +1,3 @@
-
 import mongoose, { Schema } from "mongoose";
 
 export const ORDER_TYPES = [
@@ -250,15 +249,12 @@ const orderSchema = new Schema({
         trim: true
     },
 
-    // Optional account link for future authentication.
     customerId: {
         type: Schema.Types.ObjectId,
         ref: "User",
         default: null
     },
 
-    // Anonymous customer identity for guest ordering.
-    // Generate using crypto.randomUUID() in the frontend.
     guestId: {
         type: String,
         trim: true,
@@ -282,8 +278,6 @@ const orderSchema = new Schema({
         maxlength: 20
     },
 
-    // Only the hash is stored in MongoDB.
-    // The original token is returned to the customer once.
     trackingTokenHash: {
         type: String,
         required: true,
@@ -307,7 +301,6 @@ const orderSchema = new Schema({
         required: true
     },
 
-    // Optional: dine-in customers can be walk-ins.
     reservationId: {
         type: Schema.Types.ObjectId,
         ref: "Reservation",
@@ -402,7 +395,6 @@ const orderSchema = new Schema({
     timestamps: true
 });
 
-// Validate customer identity and order-specific information.
 orderSchema.pre("validate", function () {
     if (!this.customerId && !this.guestId) {
         this.invalidate(
@@ -442,38 +434,32 @@ orderSchema.pre("validate", function () {
     }
 });
 
-// Customer account order history.
 orderSchema.index({
     customerId: 1,
     createdAt: -1
 });
 
-// Guest order history and personalized recommendations.
 orderSchema.index({
     guestId: 1,
     createdAt: -1
 });
 
-// Staff order management.
 orderSchema.index({
     status: 1,
     createdAt: -1
 });
 
-// Weekly best-seller calculations.
 orderSchema.index({
     "items.menuItemId": 1,
     status: 1,
     createdAt: -1
 });
 
-// Courier workload.
 orderSchema.index({
     courierId: 1,
     status: 1
 });
 
-// Prevent duplicate checkout submissions.
 orderSchema.index(
     { idempotencyKey: 1 },
     {

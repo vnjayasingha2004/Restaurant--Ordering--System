@@ -1,18 +1,15 @@
 // Ownership: Member 1 (project owner) — UI/UX.
 //
-// App root: smooth scrolling + router. Page changes are covered by the
+// App root: smooth scrolling + router. Only the home page is in the first
+// download; every other page loads when someone opens it. Page changes are covered by the
 // curtain in RootLayout (RouteCurtain), not by view transitions. The menu loader returns its promise
 // un-awaited, so the page (and its waiting state) appears at once.
 import { createBrowserRouter, RouterProvider } from "react-router-dom";
 
 import { RootLayout } from "./components/layout/RootLayout";
-import { AboutPage } from "./pages/AboutPage";
 import { HomePage } from "./pages/HomePage";
 import { menuLoader } from "./pages/menu/menuLoader";
-import { MenuPage } from "./pages/MenuPage";
 import { NotFoundPage } from "./pages/NotFoundPage";
-import { ReservePage } from "./pages/ReservePage";
-import { SignInPage } from "./pages/SignInPage";
 import { WorkLayout } from "./pages/work/WorkLayout";
 import { CartProvider } from "./providers/CartProvider";
 import { SmoothScroll } from "./providers/SmoothScroll";
@@ -25,13 +22,17 @@ const router = createBrowserRouter([
     element: <RootLayout />,
     children: [
       { index: true, element: <HomePage /> },
-      { path: "menu", element: <MenuPage />, loader: menuLoader },
-      { path: "reserve", element: <ReservePage /> },
+      {
+        path: "menu",
+        loader: menuLoader,
+        lazy: () => import("./pages/MenuPage").then((page) => ({ Component: page.MenuPage })),
+      },
+      { path: "reserve", lazy: () => import("./pages/ReservePage").then((page) => ({ Component: page.ReservePage })) },
       { path: "checkout", lazy: () => import("./pages/CheckoutPage").then((page) => ({ Component: page.CheckoutPage })) },
       { path: "track", lazy: trackingPage },
       { path: "track/:orderNumber", lazy: trackingPage },
-      { path: "about", element: <AboutPage /> },
-      { path: "sign-in", element: <SignInPage /> },
+      { path: "about", lazy: () => import("./pages/AboutPage").then((page) => ({ Component: page.AboutPage })) },
+      { path: "sign-in", lazy: () => import("./pages/SignInPage").then((page) => ({ Component: page.SignInPage })) },
       { path: "*", element: <NotFoundPage /> },
     ],
   },

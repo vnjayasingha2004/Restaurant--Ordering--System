@@ -80,7 +80,7 @@
 
 /* Reading mode (motion only, set in JS): the row in hand is full ink. */
 .occasions[data-reading] .occasions__row {
-  opacity: 0.38;
+  opacity: 0.7;
 }
 
 .occasions[data-reading] .occasions__row.is-current {

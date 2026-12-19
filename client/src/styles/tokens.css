@@ -67,3 +67,12 @@
   --z-cursor: 1000;
   --z-preloader: 1100;
 }
+
+/* On dark grounds every focus ring, including custom ones drawn on a child, is wicker. */
+[data-surface="dark"] {
+  --color-focus: var(--wicker);
+}
+
+[data-surface="light"] {
+  --color-focus: var(--garden);
+}

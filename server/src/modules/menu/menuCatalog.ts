@@ -1,10 +1,3 @@
-/**
- * Central menu catalog for the restaurant ordering API.
- *
- * Prices are stored in LKR.
- * The frontend can resolve images separately using each item's stable ID.
- */
-
 export type MealPeriod = "breakfast" | "lunch" | "dinner";
 export type ServicePeriod = MealPeriod | "all_day";
 
@@ -94,9 +87,6 @@ export const CATEGORIES: MenuCategory[] = [
   { id: "soft-drinks", name: "Soft drinks" },
 ];
 
-/* -------------------------------------------------------------------- */
-/* Shared option groups                                                  */
-
 const HEAT: MenuOptionGroup = {
   id: "heat",
   name: "Heat",
@@ -142,11 +132,7 @@ const LUNCH_RICE: MenuOptionGroup = {
   ],
 };
 
-/* -------------------------------------------------------------------- */
-/* Dishes                                                                */
-
 export const ITEMS: CatalogMenuItem[] = [
-  /* ---------- Lakeside signatures: breakfast */
   dish({
     id: "kiribath",
     mealPeriod: "breakfast",
@@ -204,7 +190,6 @@ export const ITEMS: CatalogMenuItem[] = [
     ...vegan,
   }),
 
-  /* ---------- The morning counter (breakfast) */
   dish({
     id: "masala-thosai",
     mealPeriod: "breakfast",
@@ -295,7 +280,6 @@ export const ITEMS: CatalogMenuItem[] = [
     preparationMinutes: 6,
   }),
 
-  /* ---------- Lakeside signatures: lunch */
   dish({
     id: "rice-and-five-curries",
     mealPeriod: "lunch",
@@ -373,7 +357,6 @@ export const ITEMS: CatalogMenuItem[] = [
     allergens: ["fish"],
   }),
 
-  /* ---------- Lunch packets (lunch) */
   dish({
     id: "chicken-packet",
     mealPeriod: "lunch",
@@ -420,7 +403,6 @@ export const ITEMS: CatalogMenuItem[] = [
     optionGroups: [LUNCH_RICE],
   }),
 
-  /* ---------- Biriyani (lunch) */
   dish({
     id: "chicken-biriyani",
     mealPeriod: "lunch",
@@ -451,7 +433,6 @@ export const ITEMS: CatalogMenuItem[] = [
     allergens: ["dairy", "tree_nuts"],
   }),
 
-  /* ---------- Lakeside signatures: dinner */
   dish({
     id: "egg-hoppers",
     mealPeriod: "dinner",
@@ -534,7 +515,6 @@ export const ITEMS: CatalogMenuItem[] = [
     preparationMinutes: 20,
   }),
 
-  /* ---------- Kottu & parata (dinner) */
   dish({
     id: "chicken-kottu",
     mealPeriod: "dinner",
@@ -607,7 +587,6 @@ export const ITEMS: CatalogMenuItem[] = [
     preparationMinutes: 12,
   }),
 
-  /* ---------- From the wok (dinner) */
   dish({
     id: "nasi-goreng",
     mealPeriod: "dinner",
@@ -660,7 +639,6 @@ export const ITEMS: CatalogMenuItem[] = [
     allergens: ["soy"],
   }),
 
-  /* ---------- From the wood oven (all day) */
   dish({
     id: "pizza-devilled-chicken",
     mealPeriod: "all_day",
@@ -759,7 +737,6 @@ export const ITEMS: CatalogMenuItem[] = [
     optionGroups: [PIZZA_SIZE, PIZZA_EXTRAS],
   }),
 
-  /* ---------- Short eats (all day): the bakery tray */
   dish({
     id: "fish-bun",
     mealPeriod: "all_day",
@@ -845,7 +822,6 @@ export const ITEMS: CatalogMenuItem[] = [
     preparationMinutes: 4,
   }),
 
-  /* ---------- Sweets (all day) */
   dish({
     id: "watalappan",
     mealPeriod: "all_day",
@@ -920,7 +896,6 @@ export const ITEMS: CatalogMenuItem[] = [
     preparationMinutes: 4,
   }),
 
-  /* ---------- Tea & coffee (all day) */
   dish({
     id: "uva-tea",
     mealPeriod: "all_day",
@@ -991,7 +966,6 @@ export const ITEMS: CatalogMenuItem[] = [
     preparationMinutes: 3,
   }),
 
-  /* ---------- Juices, coolers & faluda (all day) */
   dish({
     id: "king-coconut",
     mealPeriod: "all_day",
@@ -1073,7 +1047,6 @@ export const ITEMS: CatalogMenuItem[] = [
     allergens: ["dairy", "wheat"],
     preparationMinutes: 3,
   }),
-  /* Soft drinks: cold from the fridge, served with ice and lime on the side. */
   dish({
     id: "coca-cola",
     mealPeriod: "all_day",

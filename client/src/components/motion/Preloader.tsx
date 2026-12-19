@@ -1,11 +1,12 @@
 // Ownership: Member 1 (project owner) — UI/UX.
 //
-// Opening scene, on every full page load. On a dark ground the restaurant's
+// Opening scene, once per visit, on the home page only. On a dark ground the restaurant's
 // name is written by hand, slowly (Signature.tsx): "Lakeside", then
 // "Restaurant", then a swash. A quiet line says where we are. Then the scene
 // lifts away and the hero's arch opens.
 //   - First visit in a browser session: written slowly (about 3 s).
-//   - Any later load or reload: the same, quicker (about 1.6 s).
+//   - Never again in that session, and never on a deep link (/menu, /reserve,
+//     /checkout, /track): those people came to do something.
 // It also waits for the page's own assets (fonts, eager images, window load)
 // so the home page is ready behind it, never longer than MAX_WAIT_MS more.
 // Any click or key skips to the end. Skipped entirely with reduced motion.
@@ -131,7 +132,11 @@ function OpeningScene({ slow, onDone }: { slow: boolean; onDone: () => void }) {
 
 export function Preloader() {
   const [scene] = useState(() => {
-    const visible = typeof window !== "undefined" && !matchesMedia(MEDIA.reducedMotion);
+    const visible =
+      typeof window !== "undefined" &&
+      window.location.pathname === "/" &&
+      !hasSeen() &&
+      !matchesMedia(MEDIA.reducedMotion);
     setPreloaderActive(visible);
     if (!visible) markIntroDone();
     return visible ? { slow: !hasSeen() } : null;

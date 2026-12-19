@@ -104,3 +104,38 @@
   font-size: var(--text-xs);
   pointer-events: none;
 }
+
+/* Keyboard pinning: a crosshair while the map has focus, and a button to drop the pin there. */
+.live-map__crosshair {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 500;
+  width: 1.5rem;
+  height: 1.5rem;
+  border: 2px solid var(--garden);
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+}
+
+.live-map__canvas:focus-visible ~ .live-map__crosshair {
+  opacity: 1;
+}
+
+.live-map__centre {
+  position: absolute;
+  top: var(--space-xs);
+  right: var(--space-xs);
+  z-index: 500;
+  min-height: 2.75rem;
+  padding: 0 var(--space-s);
+  border: 0;
+  border-radius: var(--radius-s);
+  background: color-mix(in srgb, var(--lime) 94%, transparent);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--text-xs);
+  cursor: pointer;
+}

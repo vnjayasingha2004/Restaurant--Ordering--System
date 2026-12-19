@@ -43,6 +43,8 @@ export function reasonFor2D(): "no-webgl" | "reduced-motion" | "low-end" | null 
 export function preferredView(): ViewMode {
   const chosen = sessionStorage.getItem(VIEW_KEY);
   if (chosen === "3d" || chosen === "plan") return chosen;
+  // Phones open on the floor plan: quicker to load and easier to tap. The room is one button away.
+  if (matchesMedia("(max-width: 48rem)")) return "plan";
   return reasonFor2D() ? "plan" : "3d";
 }
 

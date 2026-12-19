@@ -1,4 +1,3 @@
-
 import mongoose from "mongoose";
 
 import { ApiError } from "../../utils/ApiError";
@@ -16,7 +15,6 @@ const STATUS_TRANSITIONS: Record<
     delivery: {
         pending: ["accepted", "rejected", "cancelled"],
         accepted: ["preparing", "cancelled"],
-        preparing: ["out_for_delivery"],
         out_for_delivery: ["delivered"]
     },
 
@@ -98,8 +96,6 @@ export async function updateOrderStatus(
         );
     }
 
-    // Only update if the order still has its original status.
-    // This prevents simultaneous requests from overwriting each other.
     const updatedOrder = await Order.findOneAndUpdate(
         {
             _id: orderId,

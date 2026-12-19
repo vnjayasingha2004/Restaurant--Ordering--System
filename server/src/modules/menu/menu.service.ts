@@ -1,4 +1,3 @@
-
 import { ApiError } from "../../utils/ApiError";
 import { Category } from "../categories/category.model";
 import { MenuItem as MenuItemModel } from "./menu.model";
@@ -266,7 +265,6 @@ export async function getMenu(
         })
         .lean() as unknown as StoredMenuItem[];
 
-    // Calculate weekly and personalized popularity.
     const [
         bestSellerRanks,
         personalizedRanks

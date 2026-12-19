@@ -1142,7 +1142,7 @@ const MEALS: MealPeriod[] = ["breakfast", "lunch", "dinner"];
 const SCHEDULE: Record<MealPeriod, [start: number, end: number]> = {
   breakfast: [8 * 60, 11 * 60],
   lunch: [11 * 60 + 30, 15 * 60],
-  dinner: [17 * 60, 24 * 60],
+  dinner: [17 * 60, 23 * 60 + 55],
 };
 
 function colomboMinutes(date: Date): number {

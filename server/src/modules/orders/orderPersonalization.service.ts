@@ -1,4 +1,3 @@
-
 import { ApiError } from "../../utils/ApiError";
 import { Order } from "./order.model";
 
@@ -52,7 +51,6 @@ export async function getMostOrderedByGuest(
             $unwind: "$items"
         },
 
-        // Count each food item once per completed order.
         {
             $group: {
                 _id: {
@@ -70,7 +68,6 @@ export async function getMostOrderedByGuest(
             }
         },
 
-        // Calculate how frequently each food was ordered.
         {
             $group: {
                 _id: "$_id.menuItemId",
@@ -89,7 +86,6 @@ export async function getMostOrderedByGuest(
             }
         },
 
-        // Avoid recommending something ordered only once.
         {
             $match: {
                 orderCount: {

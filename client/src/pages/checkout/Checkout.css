@@ -80,7 +80,7 @@
 .checkout__optional {
   text-transform: none;
   letter-spacing: 0;
-  color: color-mix(in srgb, currentColor 55%, transparent);
+  color: color-mix(in srgb, currentColor 75%, transparent);
 }
 
 .checkout__input {
@@ -98,7 +98,7 @@
 }
 
 .checkout__input::placeholder {
-  color: color-mix(in srgb, currentColor 40%, transparent);
+  color: color-mix(in srgb, currentColor 62%, transparent);
 }
 
 .checkout__input:focus-visible {

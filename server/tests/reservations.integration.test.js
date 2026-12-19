@@ -26,16 +26,27 @@ const {
 
 jest.setTimeout(30000);
 
-function getFutureTime() {
-    const date = new Date(Date.now() + 48 * 60 * 60 * 1000);
+function getFutureTime(daysAhead = 2, clock = "19:00") {
+    const day = new Date(Date.now() + daysAhead * 24 * 60 * 60 * 1000);
+    const date = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Colombo" }).format(day);
 
-    date.setMinutes(
-        Math.ceil(date.getMinutes() / 30) * 30,
-        0,
-        0
+    return new Date(`${date}T${clock}:00+05:30`);
+}
+
+async function bookStartingIn(table, customerId, minutes) {
+    const reservation = await createReservation(
+        customerId,
+        createBookingInput(table._id, getFutureTime(), 120)
     );
 
-    return date;
+    const startTime = new Date(Date.now() + minutes * 60 * 1000);
+
+    await Reservation.updateOne(
+        { _id: reservation._id },
+        { $set: { startTime } }
+    );
+
+    return reservation;
 }
 
 async function createTestTable(capacity = 4) {
@@ -171,7 +182,7 @@ describe("Reservation Integration Tests", () => {
         );
 
         const nextStartTime = new Date(
-            startTime.getTime() + 135 * 60 * 1000
+            startTime.getTime() + 150 * 60 * 1000
         );
 
         const reservation = await createReservation(
@@ -180,6 +191,27 @@ describe("Reservation Integration Tests", () => {
         );
 
         expect(reservation.status).toBe("confirmed");
+    });
+
+    test.each([
+        ["between lunch and dinner", getFutureTime(2, "16:00")],
+        ["off the half hour", getFutureTime(2, "19:10")],
+        ["at lunch time", getFutureTime(2, "12:30")],
+        ["after the last seating", getFutureTime(2, "23:00")],
+        ["more than 60 days ahead", getFutureTime(70)]
+    ])("rejects a booking %s", async (label, startTime) => {
+        const table = await createTestTable();
+
+        const customerId = new mongoose.Types.ObjectId().toString();
+
+        await expect(
+            createReservation(
+                customerId,
+                createBookingInput(table._id, startTime, 60)
+            )
+        ).rejects.toMatchObject({
+            statusCode: 400
+        });
     });
 
     test.each([60, 90, 120, 180, 240])(
@@ -347,12 +379,7 @@ test("allows check-in 10 minutes before reservation", async () => {
 
     const customerId = new mongoose.Types.ObjectId().toString();
 
-    const startTime = new Date(Date.now() + 10 * 60 * 1000);
-
-    const reservation = await createReservation(
-        customerId,
-        createBookingInput(table._id, startTime, 120)
-    );
+    const reservation = await bookStartingIn(table, customerId, 10);
 
     const result = await checkInReservation(
         reservation._id.toString()
@@ -370,12 +397,7 @@ test("rejects check-in more than 15 minutes early", async () => {
 
     const customerId = new mongoose.Types.ObjectId().toString();
 
-    const startTime = new Date(Date.now() + 16 * 60 * 1000);
-
-    const reservation = await createReservation(
-        customerId,
-        createBookingInput(table._id, startTime, 120)
-    );
+    const reservation = await bookStartingIn(table, customerId, 16);
 
     await expect(
         checkInReservation(reservation._id.toString())
@@ -393,7 +415,7 @@ test("rejects check-in more than 30 minutes late", async () => {
         customerId,
         createBookingInput(
             table._id,
-            new Date(Date.now() + 60 * 60 * 1000),
+            getFutureTime(),
             120
         )
     );
@@ -417,12 +439,7 @@ test("completes dining and releases table after cleaning", async () => {
 
     const customerId = new mongoose.Types.ObjectId().toString();
 
-    const startTime = new Date(Date.now() + 10 * 60 * 1000);
-
-    const reservation = await createReservation(
-        customerId,
-        createBookingInput(table._id, startTime, 120)
-    );
+    const reservation = await bookStartingIn(table, customerId, 10);
 
     await checkInReservation(reservation._id.toString());
 
@@ -448,12 +465,7 @@ test("prevents a second check-in for the same reservation", async () => {
 
     const customerId = new mongoose.Types.ObjectId().toString();
 
-    const startTime = new Date(Date.now() + 10 * 60 * 1000);
-
-    const reservation = await createReservation(
-        customerId,
-        createBookingInput(table._id, startTime, 120)
-    );
+    const reservation = await bookStartingIn(table, customerId, 10);
 
     await checkInReservation(reservation._id.toString());
 

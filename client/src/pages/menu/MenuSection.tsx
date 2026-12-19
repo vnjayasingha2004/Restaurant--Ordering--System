@@ -80,7 +80,7 @@ function popularityLabel(item: MenuItem): string | null {
   return null;
 }
 
-/** "Served all day" or "Dinner, 17.00 – midnight", from the dishes in the section. */
+/** "Served all day" or "Dinner, 17.00 – 23.55", from the dishes in the section. */
 function servedWhen(category: MenuCategory): string {
   const meal = category.items.map((item) => item.mealPeriod).find((period) => period !== "all_day");
   if (!meal) return "Served all day";

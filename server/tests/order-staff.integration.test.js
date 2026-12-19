@@ -64,7 +64,8 @@ async function placeOrder(orderType = "delivery", customerId = null) {
                     deliveryAddress: {
                         addressLine1: "12 Lake Road",
                         city: "Colombo",
-                        district: "Colombo"
+                        district: "Colombo",
+                        location: { lat: 6.9184, lng: 79.8545 }
                     }
                 }
                 : {})
