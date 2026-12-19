@@ -1,4 +1,3 @@
-
 import mongoose, { Types } from "mongoose";
 import { z } from "zod";
 
@@ -12,11 +11,38 @@ import {
     notifyStaffReservationStatusUpdated,
     notifyTablesChanged
 } from "../../sockets/socket";
-
+import { getSriLankanMinutes } from "../menu/mealSchedule";
 
 const CLEANING_BUFFER_MINUTES = 15;
 
 const allowedDurations = [60, 90, 120, 180, 240];
+
+const BOOK_AHEAD_DAYS = 60;
+const SLOT_MINUTES = 30;
+const FIRST_SEATING = 18 * 60;
+const LAST_SEATING = 22 * 60 + 30;
+
+function checkBookingTime(startTime: Date) {
+    const latest = Date.now() + BOOK_AHEAD_DAYS * 24 * 60 * 60 * 1000;
+
+    if (startTime.getTime() > latest) {
+        throw new ApiError(400, `Tables can be booked up to ${BOOK_AHEAD_DAYS} days ahead`);
+    }
+
+    const minutes = getSriLankanMinutes(startTime);
+    const onTheHalfHour =
+        startTime.getUTCSeconds() === 0 &&
+        startTime.getUTCMilliseconds() === 0 &&
+        minutes % SLOT_MINUTES === 0;
+
+    const inSeatingHours =
+        minutes >= FIRST_SEATING &&
+        minutes <= LAST_SEATING;
+
+    if (!onTheHalfHour || !inSeatingHours) {
+        throw new ApiError(400, "Tables can be booked from 18.00 to 22.30");
+    }
+}
 
 export async function getAvailableTables(input: {
     startTime: string;
@@ -28,6 +54,8 @@ export async function getAvailableTables(input: {
     if (Number.isNaN(startTime.getTime()) || startTime <= new Date()) {
         throw new ApiError(400, "Invalid reservation time");
     }
+
+    checkBookingTime(startTime);
 
     if (!allowedDurations.includes(input.durationMinutes)) {
         throw new ApiError(400, "Invalid reservation duration");
@@ -63,7 +91,6 @@ export async function getAvailableTables(input: {
         .sort({ tableNumber: 1 });
 }
 
-
 export async function createReservation(
     customerId: string,
     input: z.infer<typeof createReservationSchema>
@@ -84,6 +111,8 @@ export async function createReservation(
     if (startTime <= new Date()) {
         throw new ApiError(400, "Cannot reserve a table in the past");
     }
+
+    checkBookingTime(startTime);
 
     const endTime = new Date(
         startTime.getTime() + data.durationMinutes * 60 * 1000
@@ -191,8 +220,6 @@ export async function createReservation(
     return createdReservation;
 }
 
-//cancel
-
 export async function cancelReservation(
     reservationId: string,
     customerId: string
@@ -276,9 +303,6 @@ return cancelledReservation;
         await session.endSession();
     }
 }
-
-//staff
-
 
 export async function checkInReservation(reservationId: string) {
     if (!Types.ObjectId.isValid(reservationId)) {
@@ -368,10 +392,6 @@ export async function checkInReservation(reservationId: string) {
     }
 }
 
-
-//reserve done
-
-
 export async function completeReservation(reservationId: string) {
     if (!Types.ObjectId.isValid(reservationId)) {
         throw new ApiError(400, "Invalid reservation ID");
@@ -442,9 +462,6 @@ export async function completeReservation(reservationId: string) {
     }
 }
 
-
-//clean
-
 export async function finishTableCleaning(tableId: string) {
     if (!Types.ObjectId.isValid(tableId)) {
         throw new ApiError(400, "Invalid table ID");
@@ -476,7 +493,6 @@ export async function finishTableCleaning(tableId: string) {
 
     return table;
 }
-
 
 export async function getCustomerReservations(customerId: string) {
     if (!Types.ObjectId.isValid(customerId)) {

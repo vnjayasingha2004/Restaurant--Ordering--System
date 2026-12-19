@@ -1,4 +1,3 @@
-
 export const RESTAURANT_TIME_ZONE = "Asia/Colombo";
 
 export type MealPeriod =
@@ -10,7 +9,7 @@ export type MenuPeriod = MealPeriod | "all_day";
 
 export const RESTAURANT_HOURS = {
     openMinute: 8 * 60,
-    closeMinute: 24 * 60
+    closeMinute: 23 * 60 + 55
 };
 
 export const MEAL_SCHEDULE: Record<
@@ -32,7 +31,7 @@ export const MEAL_SCHEDULE: Record<
 
     dinner: {
         startMinute: 17 * 60,
-        endMinute: 24 * 60
+        endMinute: 23 * 60 + 55
     }
 };
 
@@ -116,7 +115,6 @@ export function getOrderableMenuPeriods(
     return [currentPeriod, "all_day"];
 }
 
-// Backward-compatible name for existing service usage.
 export function getMenuPeriodsForTime(
     date: Date = new Date()
 ): MenuPeriod[] {

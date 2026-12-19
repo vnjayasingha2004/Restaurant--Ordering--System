@@ -1,4 +1,3 @@
-
 import {
     Request,
     Response,
@@ -24,7 +23,6 @@ function asyncHandler(
 }
 
 export const updateStatus = asyncHandler(async (req, res) => {
-    // Only authenticated staff and administrators can update orders.
     if (!req.user) {
         throw new ApiError(401, "Authentication required");
     }

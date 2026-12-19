@@ -90,7 +90,7 @@ interface InterServerEvents {}
 interface SocketData {
     userId?: string;
     role?: "customer" | "staff" | "admin" | "courier";
-    lastLocationAt?: number;
+    lastLocationAt?: Record<string, number>;
 }
 
 type RestaurantSocketServer = Server<
@@ -184,13 +184,15 @@ export function initializeSocket(httpServer: HttpServer) {
             }
 
             const now = Date.now();
+            const orderKey = String(location?.orderId);
+            const sentAt = socket.data.lastLocationAt ?? {};
 
-            if (socket.data.lastLocationAt && now - socket.data.lastLocationAt < 2000) {
+            if (sentAt[orderKey] && now - sentAt[orderKey] < 2000) {
                 reply({ success: false, message: "Too many updates" });
                 return;
             }
 
-            socket.data.lastLocationAt = now;
+            socket.data.lastLocationAt = { ...sentAt, [orderKey]: now };
 
             try {
                 const payload = await updateRiderLocation(

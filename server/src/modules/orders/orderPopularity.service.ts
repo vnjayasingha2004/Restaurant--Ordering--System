@@ -1,4 +1,3 @@
-
 import { Order } from "./order.model";
 import { RESTAURANT_TIME_ZONE } from "../menu/mealSchedule";
 
@@ -29,7 +28,6 @@ function getSriLankanWeekRange(now: Date) {
         parts.find(part => part.type === "day")?.value
     );
 
-    // Find Monday of the current Sri Lankan week.
     const localDate = new Date(
         Date.UTC(year, month - 1, day)
     );
@@ -41,7 +39,6 @@ function getSriLankanWeekRange(now: Date) {
         Date.UTC(year, month - 1, day - daysSinceMonday)
     );
 
-    // Sri Lanka uses UTC+5:30.
     const sriLankaOffset = 330 * 60 * 1000;
 
     const startAt = new Date(
@@ -95,7 +92,6 @@ export async function getWeeklyBestSellers(
             $unwind: "$items"
         },
 
-        // Combine duplicate food lines within each order.
         {
             $group: {
                 _id: {
@@ -113,7 +109,6 @@ export async function getWeeklyBestSellers(
             }
         },
 
-        // Calculate total quantities and order count.
         {
             $group: {
                 _id: "$_id.menuItemId",

@@ -102,6 +102,18 @@ export const createOrderSchema = z.object({
     }
 
     if (
+        data.orderType === "delivery" &&
+        data.deliveryAddress &&
+        !data.deliveryAddress.location
+    ) {
+        ctx.addIssue({
+            code: "custom",
+            path: ["deliveryAddress", "location"],
+            message: "Put a pin on the map for the delivery"
+        });
+    }
+
+    if (
         data.orderType !== "delivery" &&
         data.deliveryAddress
     ) {

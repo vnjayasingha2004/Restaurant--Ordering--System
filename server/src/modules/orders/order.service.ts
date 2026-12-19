@@ -1,4 +1,3 @@
-
 import mongoose from "mongoose";
 import {
     createHash,
@@ -231,7 +230,6 @@ export async function createOrder(
         );
     }
 
-    // Scope the key to this guest.
     const scopedKey = `${guestId}:${key}`;
 
     const trackingToken = generateTrackingToken(
@@ -243,7 +241,6 @@ export async function createOrder(
         trackingToken
     );
 
-    // Return the original order when checkout is retried.
     const existingOrder = await Order.findOne({
         guestId,
         idempotencyKey: scopedKey
@@ -323,6 +320,13 @@ export async function createOrder(
     }
 
     if (
+        input.orderType === "delivery" &&
+        !input.deliveryAddress?.location
+    ) {
+        throw new ApiError(400, "Put a pin on the map for the delivery");
+    }
+
+    if (
         input.deliveryAddress?.location &&
         !isInsideDeliveryArea(input.deliveryAddress.location)
     ) {
@@ -350,7 +354,6 @@ export async function createOrder(
         )
     ];
 
-    // Retrieve trusted prices and availability from MongoDB.
     const storedItems = await MenuItem.find({
         itemId: {
             $in: requestedIds
@@ -376,7 +379,6 @@ export async function createOrder(
         );
     }
 
-    // Ensure every dish belongs to an active category.
     const activeCategories = await Category.find({
         _id: {
             $in: storedItems.map(item => item.categoryId)
@@ -549,7 +551,6 @@ export async function createOrder(
             code?: number;
         };
 
-        // Handle simultaneous duplicate checkout requests.
         if (mongoError.code === 11000) {
             const existing = await Order.findOne({
                 guestId,

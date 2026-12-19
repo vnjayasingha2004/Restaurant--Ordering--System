@@ -133,6 +133,13 @@ describe("Reservation notification integration", () => {
         });
     }
 
+    function dinnerTime() {
+        const day = new Date(Date.now() + 2 * 24 * 60 * 60 * 1000);
+        const date = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Colombo" }).format(day);
+
+        return new Date(`${date}T19:00:00+05:30`);
+    }
+
     function createBookingInput(tableId, startTime) {
         return {
             tableId: tableId.toString(),
@@ -147,9 +154,7 @@ describe("Reservation notification integration", () => {
 
         const customerId = new mongoose.Types.ObjectId().toString();
 
-        const startTime = new Date(
-            Date.now() + 48 * 60 * 60 * 1000
-        );
+        const startTime = dinnerTime();
 
         const notification = new Promise((resolve) => {
             client.once("reservation:created", resolve);
@@ -175,9 +180,7 @@ describe("Reservation notification integration", () => {
 
         const customerId = new mongoose.Types.ObjectId().toString();
 
-        const startTime = new Date(
-            Date.now() + 48 * 60 * 60 * 1000
-        );
+        const startTime = dinnerTime();
 
         const reservation = await createReservation(
             customerId,
@@ -205,13 +208,14 @@ describe("Reservation notification integration", () => {
 
         const customerId = new mongoose.Types.ObjectId().toString();
 
-        const startTime = new Date(
-            Date.now() + 10 * 60 * 1000
-        );
-
         const reservation = await createReservation(
             customerId,
-            createBookingInput(table._id, startTime)
+            createBookingInput(table._id, dinnerTime())
+        );
+
+        await Reservation.updateOne(
+            { _id: reservation._id },
+            { $set: { startTime: new Date(Date.now() + 10 * 60 * 1000) } }
         );
 
         const seatedNotification = new Promise((resolve) => {

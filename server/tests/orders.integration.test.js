@@ -4,7 +4,6 @@ require("dotenv").config();
 const mongoose = require("mongoose");
 const { randomUUID } = require("node:crypto");
 
-// Keep checkout tests independent of the actual time of day.
 jest.mock("../dist/modules/menu/mealSchedule", () => {
     const actual = jest.requireActual(
         "../dist/modules/menu/mealSchedule"

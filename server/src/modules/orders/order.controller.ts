@@ -1,4 +1,3 @@
-
 import {
     Request,
     Response,
@@ -52,8 +51,6 @@ export const create = asyncHandler(async (req, res) => {
 
     const { order, trackingToken } = result;
 
-    // Only return safe order information.
-    // Never expose the tracking token hash.
     const safeOrder = {
         id: order._id,
         orderNumber: order.orderNumber,

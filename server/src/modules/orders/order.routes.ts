@@ -1,4 +1,3 @@
-
 import { Router } from "express";
 
 import { create } from "./order.controller";
@@ -9,19 +8,19 @@ import { getMine, pickUp, deliver } from "./orderDelivery.controller";
 
 import { requireRole } from "../../middleware/requireRole";
 import { validate } from "../../middleware/validate";
+import { rateLimit } from "../../middleware/rateLimit";
 import { createOrderSchema } from "./order.validation";
 import { updateOrderStatusSchema } from "./orderStatus.validation";
 
 const router = Router();
 
-// Guest checkout
 router.post(
     "/",
+    rateLimit(10, 15),
     validate(createOrderSchema),
     create
 );
 
-// Secure order tracking
 router.get(
     "/track",
     trackOrder

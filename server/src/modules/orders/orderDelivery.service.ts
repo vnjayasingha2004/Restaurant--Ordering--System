@@ -4,6 +4,18 @@ import { ApiError } from "../../utils/ApiError";
 import { Order } from "./order.model";
 import { notifyOrderStatusUpdated } from "../../sockets/socket";
 
+const WAITING_FIELDS = [
+    "orderNumber",
+    "items.name",
+    "items.quantity",
+    "deliveryAddress.city",
+    "deliveryAddress.location",
+    "totalAmount",
+    "paymentMethod",
+    "status",
+    "createdAt"
+].join(" ");
+
 const RIDER_FIELDS = [
     "orderNumber",
     "customerName",
@@ -55,7 +67,7 @@ export async function getDeliveries(courierId: string) {
             status: "preparing",
             courierId: null
         })
-            .select(RIDER_FIELDS)
+            .select(WAITING_FIELDS)
             .sort({ createdAt: 1 })
             .lean(),
 

@@ -24,7 +24,7 @@ export const createReservationSchema = z.object({
         z.literal(240)
     ]),
 
-    guestCount: z.number().int().min(1).max(50),
+    guestCount: z.number().int().min(1).max(6),
 
     notes: z.string().trim().max(500).optional()
 });
