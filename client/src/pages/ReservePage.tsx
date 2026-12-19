@@ -19,7 +19,7 @@ import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from "react
 import { useNavigate, useSearchParams } from "react-router-dom";
 
 import { matchesMedia, MEDIA } from "../lib/media";
-import { signInHref } from "../services/session";
+import { signInHref, useSession } from "../services/session";
 import { createReservation, getAvailability, type Availability } from "../services/reservationService";
 import type { ApiFailure } from "../services/api";
 import type { BookingRequest } from "../types/reservation";
@@ -64,6 +64,7 @@ export function ReservePage() {
   const [struggling, setStruggling] = useState(false);
   const [refresh, setRefresh] = useState(0);
   const is3D = view === "3d";
+  const session = useSession();
 
   // ---------------------------------------------------------- Availability
   // Each answer is kept with the question it answers, so a new question shows
@@ -109,6 +110,11 @@ export function ReservePage() {
           : seatedAt
             ? "seat"
             : "room";
+
+  // The 3D room fills the window: keep it lined up with the top at every step.
+  useEffect(() => {
+    if (is3D) window.scrollTo(0, 0);
+  }, [is3D, phase]);
 
   const onArrived = useCallback(() => setArrived(true), []);
 
@@ -189,6 +195,7 @@ export function ReservePage() {
   const returnPath = request ? `/reserve?${searchFromRequest(request, seatedAt ?? undefined)}` : "/reserve";
   const reason = reasonFor2D();
   const formTitle = asking && request ? "Change your booking" : "A table with a view";
+  const signedOut = session.status === "signed-out";
 
   const ask = (
     <div className="reserve__ask" data-mode={view}>
@@ -198,6 +205,9 @@ export function ReservePage() {
           ? "Pick a date, a time and how many of you are coming. Then walk into the room and choose your table."
           : "Pick a date, a time and how many of you are coming. Then choose a table on the plan."}
       </p>
+      {signedOut && (
+        <p className="reserve__note">You can look around now. To confirm a booking you'll need to sign in.</p>
+      )}
       <BookingForm
         key={request ? summaryOf(request) : "new"}
         initial={request ?? defaultRequest()}

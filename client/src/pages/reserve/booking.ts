@@ -3,14 +3,14 @@
 // Booking request helpers: Colombo dates and times, the seating slots, the
 // request <-> URL round trip, and display labels. The restaurant keeps
 // Colombo time (+05:30, no daylight saving), whatever the diner's clock says.
-import { SERVICE_HOURS } from "../../services/menuService";
 import { DURATIONS, type BookingRequest, type DurationMinutes } from "../../types/reservation";
 
 const TIMEZONE = "Asia/Colombo";
 const OFFSET = "+05:30";
 export const MAX_GUESTS = 6; // the largest table seats six
 export const BOOK_AHEAD_DAYS = 60;
-const LAST_SEATING_BEFORE_CLOSE = 60; // minutes
+const FIRST_SEATING = 18 * 60; // 18.00
+const LAST_SEATING = 22 * 60 + 30; // 22.30
 const SLOT_STEP = 30;
 const MIN_NOTICE = 30; // minutes from now
 
@@ -38,27 +38,21 @@ function addDays(date: string, days: number): string {
   return colomboDate(d);
 }
 
-const toMinutes = (dotted: string) => {
-  const [h, m] = dotted.split(".").map(Number);
-  return h * 60 + m;
-};
 const toClock = (minutes: number) =>
   `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
 
 export type Slot = { time: string; service: string };
 
-/** Seating times for a date: every half hour of each service, last one an hour before close. */
+/** Seating times for a date: every half hour from the first to the last evening seating. */
 export function slotsFor(date: string, now = new Date()): Slot[] {
   const today = colomboDate(now);
   const earliest = date === today ? colomboMinutes(now) + MIN_NOTICE : -1;
   if (date < today) return [];
-  return Object.values(SERVICE_HOURS).flatMap(({ name, from, until }) => {
-    const slots: Slot[] = [];
-    for (let m = toMinutes(from); m <= toMinutes(until) - LAST_SEATING_BEFORE_CLOSE; m += SLOT_STEP) {
-      if (m >= earliest) slots.push({ time: toClock(m), service: name });
-    }
-    return slots;
-  });
+  const slots: Slot[] = [];
+  for (let m = FIRST_SEATING; m <= LAST_SEATING; m += SLOT_STEP) {
+    if (m >= earliest) slots.push({ time: toClock(m), service: "Dinner" });
+  }
+  return slots;
 }
 
 export function dateRange(now = new Date()): { min: string; max: string } {

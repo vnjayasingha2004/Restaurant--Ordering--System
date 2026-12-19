@@ -77,7 +77,7 @@ const LAKE = { color: "#0b1a24", emissive: "#04090d" };
 
 const WICKER = new Color("#c7a465");
 const CANDLE = new Color("#ff8a3d");
-const LIGHT = { candle: 1.1, candleBooked: 4.5, pendant: 5, canopy: 3, sconce: 3.5 };
+const LIGHT = { candle: 1.1, candleBooked: 4.5, pendant: 5, canopy: 3, sconce: 3.5, oven: 3 };
 
 type Pose = { position: Vector3; quaternion: Quaternion };
 
@@ -125,9 +125,13 @@ function ownMaterial(root: Object3D | undefined): MeshStandardMaterial | null {
 }
 
 function useRestaurant() {
-  const gltf = useGLTF(modelUrl(), DRACO_PATH);
-  return useMemo(() => {
-    const scene = gltf.scene;
+  // Pick the model once, so turning a tablet or resizing the window doesn't fetch the other one.
+  const [url] = useState(modelUrl);
+  const gltf = useGLTF(url, DRACO_PATH);
+  const restaurant = useMemo(() => {
+    // useGLTF caches one scene for the whole app. Work on a copy, so coming back
+    // to the page starts with the doors shut and the tables in their own colours.
+    const scene = gltf.scene.clone(true);
     const tables = new Map<string, TableParts>();
     for (const plan of FLOOR_PLAN.tables) {
       const top = ownMaterial(scene.getObjectByName(`Table_${plan.tableNumber}`));
@@ -154,6 +158,9 @@ function useRestaurant() {
       } else if (name.includes("sconce")) {
         child.intensity = LIGHT.sconce;
         lights.outside.push(child);
+      } else if (name.includes("Oven")) {
+        // The fire in the wood-fired oven, seen through the kitchen pass.
+        child.intensity = LIGHT.oven;
       }
     });
     // Floor shadows baked in Cycles (export script): drawn unlit, just above the boards.
@@ -195,6 +202,20 @@ function useRestaurant() {
     };
     return { scene, tables, lights, doors, poses };
   }, [gltf]);
+
+  useEffect(
+    () => () => {
+      for (const table of restaurant.tables.values()) {
+        table.top?.dispose();
+        table.glass?.dispose();
+      }
+      const shadow = restaurant.scene.getObjectByName("FloorShadow");
+      if (shadow instanceof Mesh) (shadow.material as MeshBasicMaterial).dispose();
+    },
+    [restaurant],
+  );
+
+  return restaurant;
 }
 
 type Restaurant = ReturnType<typeof useRestaurant>;
@@ -360,7 +381,7 @@ function CameraRig({
     const camera = get().camera as PerspectiveCamera;
     camera.fov = fovFor(size.width / size.height);
     camera.near = 0.05;
-    camera.far = 80;
+    camera.far = 160;
     camera.updateProjectionMatrix();
     invalidate();
   }, [get, size, invalidate]);
@@ -582,7 +603,7 @@ export function WalkIn(props: WalkInProps) {
         dpr={[1, Math.min(dpr, 2)]}
         performance={{ min: 0.6 }}
         gl={{ antialias: true, powerPreference: "high-performance" }}
-        camera={{ fov: 56, near: 0.05, far: 80 }}
+        camera={{ fov: 56, near: 0.05, far: 160 }}
         onCreated={({ gl }) => {
           gl.toneMapping = AgXToneMapping;
           gl.toneMappingExposure = 0.9;

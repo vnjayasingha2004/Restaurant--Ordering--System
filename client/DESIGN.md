@@ -195,9 +195,19 @@ It is used when there is no WebGL, when the device asks for reduced motion, on l
 Booking never needs the 3D room.
 
 **The model.** `public/models/lakeside.glb` (desktop, about 4 MB) and `lakeside-mobile.glb`
-(phones, about 1.1 MB, without bevels or the far street). They are exported from the Blender file
-by an export script, which also writes `src/pages/reserve/floorPlan.json` (the plan, tables and
-camera views) and bakes the floor shadows in Cycles. Re-run it after changing the .blend.
+(phones, about 1.3 MB, without bevels or the far street, with half-size textures). They are
+exported from the Blender file by an export script, which also writes
+`src/pages/reserve/floorPlan.json` (the plan, tables and camera views) and bakes the floor
+shadows in Cycles. Re-run it after changing the .blend.
+
+The room shows what the home page talks about: the wood-fired oven behind a kitchen pass in the
+back wall, the bar, two signature dishes framed on the wall, and through the lake windows the
+terrace (string lights and bistro tables on the boardwalk), a rowing boat at the jetty, the far
+shore of Beira Lake and the sunset sky, which wraps all the way round. Out of the front windows
+is the street: street lamps, coconut palms in the park and a row of
+two- to four-storey shophouses with lit windows and rooftop water tanks. Wood, velvet, plaster,
+terrazzo, brick and tile use Poly Haven textures (CC0), tinted to the palette above and saved as
+WebP inside the model.
 
 The Blender scripts (the export, and the render of the lake-view still) are Python, which the
 module brief does not allow in the system, so they are kept outside this repository, next to the

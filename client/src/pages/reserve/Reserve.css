@@ -384,7 +384,7 @@
 .booking__hint {
   margin: 0;
   font-size: var(--text-xs);
-  color: color-mix(in srgb, currentColor 62%, transparent);
+  color: color-mix(in srgb, currentColor 82%, transparent);
 }
 
 .booking__actions {
@@ -821,9 +821,17 @@
 }
 
 /* The drawing. Lengths are metres (the SVG's units). */
+.plan-wrap {
+  display: grid;
+  gap: var(--space-s);
+}
+
 .plan {
   position: relative;
   width: 100%;
+  overflow: hidden;
+  border-radius: var(--radius-s);
+  box-shadow: 0 18px 40px -24px color-mix(in srgb, var(--timber) 55%, transparent);
 }
 
 .plan__drawing {
@@ -831,53 +839,177 @@
   inset: 0;
   width: 100%;
   height: 100%;
-  overflow: visible;
 }
 
-.plan__room {
-  fill: var(--linen);
-  stroke: var(--timber-soft);
-  stroke-width: 0.06;
+.plan__board {
+  fill: #d9b98c;
 }
 
-.plan__windows {
-  stroke: var(--wicker);
-  stroke-width: 0.14;
+.plan__seam {
+  fill: none;
+  stroke: #b8935f;
+  stroke-width: 0.012;
+}
+
+.plan__ripple {
+  fill: none;
+  stroke: color-mix(in srgb, #ffffff 35%, transparent);
+  stroke-width: 0.03;
   stroke-linecap: round;
 }
 
-.plan__bar {
-  fill: color-mix(in srgb, var(--timber) 16%, transparent);
-  stroke: var(--timber-soft);
+.plan__kitchen {
+  fill: #3a2c22;
+}
+
+.plan__oven {
+  fill: #8c4a2f;
+  stroke: #c7a465;
   stroke-width: 0.03;
 }
 
-.plan__doorway {
-  stroke: var(--linen);
-  stroke-width: 0.12;
+.plan__street {
+  fill: #cfc6b6;
+}
+
+.plan__kerb {
+  stroke: #a99f8f;
+  stroke-width: 0.05;
+}
+
+.plan__wall {
+  fill: none;
+  stroke: var(--timber);
+  stroke-width: 0.16;
+  stroke-linejoin: round;
+}
+
+.plan__window {
+  stroke: #9cc4cf;
+  stroke-width: 0.2;
+}
+
+.plan__pass {
+  stroke: var(--wicker);
+  stroke-width: 0.06;
+}
+
+.plan__door {
+  stroke: var(--garden);
+  stroke-width: 0.06;
 }
 
 .plan__swing {
   fill: none;
   stroke: var(--timber-soft);
-  stroke-width: 0.025;
+  stroke-width: 0.02;
   stroke-dasharray: 0.08 0.06;
 }
 
-.plan__chair {
-  fill: color-mix(in srgb, var(--timber) 22%, transparent);
+.plan__shelf {
+  fill: #4a3628;
+}
+
+.plan__bar {
+  fill: #3b2a1f;
+}
+
+.plan__rail {
+  stroke: var(--wicker);
+  stroke-width: 0.05;
+  stroke-linecap: round;
+}
+
+.plan__stool {
+  fill: #6b4b35;
+  stroke: var(--wicker);
+  stroke-width: 0.025;
+}
+
+.plan__plant circle:first-child {
+  fill: #4f7a4f;
+}
+
+.plan__plant circle:last-child {
+  fill: #2f5a35;
+}
+
+.plan__chair,
+.plan__booth {
+  fill: color-mix(in srgb, var(--timber) 30%, #d9b98c);
+}
+
+.plan__booth {
+  fill: #7a3b2e;
 }
 
 .plan__set[data-free] .plan__chair {
-  fill: color-mix(in srgb, var(--garden) 40%, transparent);
+  fill: var(--garden);
+}
+
+.plan__set[data-free] .plan__booth {
+  fill: #9a4a39;
 }
 
 .plan__caption {
   font-family: var(--font-text);
-  font-size: 0.22px;
-  letter-spacing: 0.04em;
+  font-size: 0.24px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
+  fill: var(--wicker-soft);
+}
+
+.plan__caption--on-dark {
+  fill: var(--wicker);
+}
+
+.plan__caption--quiet {
   fill: var(--timber-soft);
+  font-weight: 500;
+}
+
+.plan__caption--lake {
+  fill: color-mix(in srgb, #ffffff 75%, transparent);
+  font-size: 0.3px;
+  letter-spacing: 0.2em;
+}
+
+.plan__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs) var(--space-m);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+  color: var(--color-text-muted);
+}
+
+.plan__legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+}
+
+.plan__legend li::before {
+  width: 0.9rem;
+  height: 0.9rem;
+  border-radius: 50%;
+  content: "";
+}
+
+.plan__legend [data-key="free"]::before {
+  background: var(--garden);
+  box-shadow: 0 0 0 3px color-mix(in srgb, #f2c46d 45%, transparent);
+}
+
+.plan__legend [data-key="taken"]::before {
+  border: 1px dashed var(--timber-soft);
+  background: #e9dcc4;
+}
+
+.plan__legend [data-key="yours"]::before {
+  background: var(--wicker);
 }
 
 .plan__tables {
@@ -896,15 +1028,17 @@
 }
 
 .plan__table {
+  position: relative;
   display: grid;
-  place-items: center;
+  place-content: center;
+  gap: 0.1rem;
   width: 100%;
   min-width: 2.5rem;
   height: 100%;
   min-height: 2.5rem;
-  border: 1px dashed color-mix(in srgb, var(--timber) 40%, transparent);
+  border: 1px dashed color-mix(in srgb, var(--timber) 45%, transparent);
   border-radius: 50%;
-  background: var(--lime);
+  background: #e9dcc4;
   color: var(--timber-soft);
   font: inherit;
   cursor: not-allowed;
@@ -921,8 +1055,27 @@
 .plan__table[data-free] {
   border: 1px solid var(--garden);
   background: var(--garden);
+  box-shadow: 0 4px 10px -4px color-mix(in srgb, var(--timber) 70%, transparent);
   color: var(--lime);
   cursor: pointer;
+}
+
+/* A lit candle on every free table. */
+.plan__table[data-free]::after {
+  position: absolute;
+  top: 14%;
+  right: 14%;
+  width: 0.4rem;
+  height: 0.4rem;
+  border-radius: 50%;
+  background: #f2c46d;
+  box-shadow: 0 0 6px 2px color-mix(in srgb, #f2c46d 70%, transparent);
+  content: "";
+}
+
+.plan__table[data-shape="rect"][data-free]::after {
+  top: 18%;
+  right: 8%;
 }
 
 .plan__table[aria-pressed="true"] {
@@ -945,6 +1098,21 @@
 .plan__number {
   font-size: var(--text-s);
   font-weight: 600;
+  line-height: 1;
+}
+
+.plan__seats {
+  font-size: 0.625rem;
+  line-height: 1;
+  opacity: 0.75;
+}
+
+.plan__seats::after {
+  content: " seats";
+}
+
+.plan__table[data-shape="round"] .plan__seats {
+  display: none;
 }
 
 /* ------------------------------------------------------------ Small screens */
@@ -1007,12 +1175,18 @@
     display: none;
   }
 
-  .reserve__room {
-    overflow-x: auto;
+  .plan__caption {
+    font-size: 0.42px;
+    letter-spacing: 0.03em;
   }
 
-  .reserve__room .plan {
-    min-width: 36rem;
+  .plan__caption--quiet,
+  .plan__caption--lake {
+    font-size: 0.4px;
+  }
+
+  .plan__seats {
+    display: none;
   }
 }
 
@@ -1041,4 +1215,20 @@
   from {
     opacity: 0;
   }
+}
+
+/* While the 3D room is open it is the whole page: no scrolling, no footer. */
+html:has(.reserve--3d) {
+  overflow: hidden;
+}
+
+body:has(.reserve--3d) .site-footer {
+  display: none;
+}
+
+.reserve__note {
+  max-width: 40rem;
+  padding: var(--space-xs) var(--space-s);
+  border-left: 2px solid var(--wicker);
+  font-size: var(--text-s);
 }
