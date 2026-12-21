@@ -303,3 +303,31 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+.checkout__field-error {
+  font-size: var(--text-s);
+  color: var(--chilli);
+}
+
+.checkout__input[aria-invalid="true"] {
+  border-bottom-color: var(--chilli);
+}
+
+.checkout__pin {
+  outline: none;
+}
+
+.checkout__pin[data-invalid] .checkout__pin-text {
+  color: var(--chilli);
+}
+
+.checkout__pin:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 4px;
+}
+
+.checkout__privacy {
+  margin: 0;
+  font-size: var(--text-s);
+  color: var(--color-text-muted);
+}

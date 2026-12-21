@@ -1,7 +1,36 @@
 /* Ownership: Member 1 (project owner) — UI/UX. */
 .bar {
+  --color-text-muted: var(--color-dark-muted);
+  --color-line: var(--color-dark-line);
+  position: relative;
+  isolation: isolate;
   padding-block: var(--space-2xl);
-  background: var(--color-bg);
+  background: #120d09;
+  color: var(--color-dark-text);
+  overflow: clip;
+}
+
+.bar__backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+
+.bar__backdrop img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 40%;
+}
+
+/* Darkest behind the drinks list, so the bottles glow at the edges only. */
+.bar__backdrop::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, rgb(18 13 9 / 0.62) 0%, rgb(18 13 9 / 0.86) 45%, rgb(18 13 9 / 0.92) 100%),
+    linear-gradient(180deg, rgb(18 13 9 / 0.5) 0%, transparent 30%, transparent 70%, rgb(18 13 9 / 0.7) 100%);
 }
 
 .bar__inner {
@@ -38,59 +67,77 @@
   color: var(--color-text-muted);
 }
 
-.bar__groups {
-  display: grid;
-  gap: var(--space-xl);
+.bar__eyebrow {
+  margin: 0;
+  color: var(--wicker);
 }
 
-.bar__group-title {
-  padding-bottom: var(--space-s);
-  border-bottom: 1px solid var(--color-line);
-  color: var(--timber-soft);
-}
-
-.bar__list {
+/* The cabinet: each bottle in its own lit glass case. */
+.cabinet {
   display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+  gap: var(--space-s);
+  margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.bar__row {
+.cabinet__piece {
+  position: relative;
   display: grid;
-  gap: 0.3rem;
-  padding-block: var(--space-m);
-  border-bottom: 1px solid var(--color-line);
+  align-content: start;
+  gap: var(--space-2xs);
+  padding: var(--space-m);
+  border: 1px solid color-mix(in srgb, var(--wicker) 35%, transparent);
+  border-radius: var(--radius-s);
+  background:
+    linear-gradient(180deg, rgb(199 164 101 / 0.16) 0%, transparent 45%),
+    rgb(18 13 9 / 0.55);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
 }
 
-.bar__line {
-  display: flex;
-  align-items: baseline;
-  gap: var(--space-s);
+.cabinet__piece p,
+.cabinet__piece h3 {
+  margin: 0;
 }
 
-.bar__name {
+.cabinet__mark {
   font-family: var(--font-display);
-  font-size: var(--display-s);
-  line-height: 1.1;
+  font-size: clamp(2.2rem, 1.8rem + 1.4vw, 3rem);
+  line-height: 1;
+  color: var(--wicker-soft);
 }
 
-.bar__leader {
-  flex: 1;
-  min-width: 2rem;
-  height: 0;
-  border-bottom: 1.5px dotted color-mix(in srgb, var(--timber) 45%, transparent);
-  transform-origin: left center;
-  translate: 0 -0.3em;
-}
-
-.bar__price {
+.cabinet__name {
+  margin-top: var(--space-xs) !important;
   font-size: var(--text-l);
-  font-weight: 500;
-  white-space: nowrap;
+  line-height: 1.2;
 }
 
-.bar__note {
-  max-width: 44ch;
+.cabinet__from {
+  color: var(--wicker);
+}
+
+.cabinet__note {
+  margin-top: var(--space-2xs) !important;
   font-size: var(--text-s);
   color: var(--color-text-muted);
+}
+
+/* Into the full collection: the same amber as the reserve door. */
+.bar .bar__more {
+  justify-self: start;
+  border-color: #f0b46a;
+  background: #f0b46a;
+  color: var(--timber);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .bar .bar__more:hover {
+    border-color: #f6c88c;
+    background: #f6c88c;
+    color: var(--timber);
+  }
 }

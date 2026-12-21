@@ -252,10 +252,15 @@
 
 /* Bigger tap areas without changing how the links look. */
 .site-header__links a,
+.site-header__account:not(.site-header__account--compact),
+.site-header__order {
+  display: inline-flex;
+}
+
+.site-header__links a,
 .site-header__account,
 .site-header__toggle,
 .site-header__order {
-  display: inline-flex;
   min-height: 2.75rem;
   align-items: center;
 }

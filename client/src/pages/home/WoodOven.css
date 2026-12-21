@@ -83,29 +83,6 @@
   color: var(--color-dark-muted);
 }
 
-.oven__facts {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--space-s);
-  padding-block: var(--space-s);
-  border-block: 1px solid var(--color-dark-line);
-}
-
-.oven__fact-value {
-  font-family: var(--font-display);
-  font-size: var(--display-s);
-  line-height: 1;
-  color: var(--wicker-soft);
-}
-
-.oven__fact-label {
-  margin-top: var(--space-2xs);
-  font-size: var(--text-xs);
-  letter-spacing: var(--tracking-label);
-  text-transform: uppercase;
-  color: var(--color-dark-muted);
-}
-
 .oven__menu {
   display: grid;
   gap: var(--space-m);
@@ -127,27 +104,10 @@
   border-bottom: 1px solid var(--color-dark-line);
 }
 
-.oven__line {
-  display: flex;
-  align-items: baseline;
-  gap: var(--space-xs);
-}
-
 .oven__name {
   font-family: var(--font-display);
   font-size: clamp(1.3rem, 1.15rem + 0.5vw, 1.6rem);
   line-height: 1.1;
-}
-
-.oven__leader {
-  flex: 1;
-  min-width: var(--space-m);
-  border-bottom: 1px dotted color-mix(in srgb, var(--wicker) 50%, transparent);
-  transform: translateY(-0.25em);
-}
-
-.oven__price {
-  font-weight: 600;
 }
 
 .oven__note {
@@ -155,9 +115,37 @@
   color: var(--color-dark-muted);
 }
 
+/* The way to the rest: one line in the display face, underlined on hover. */
 .oven__more {
-  font-size: var(--text-s);
+  font-family: var(--font-display);
+  font-size: clamp(1.4rem, 1.2rem + 0.8vw, 1.9rem);
   color: var(--wicker-soft);
+  text-decoration: none;
+}
+
+/* ------------------------------------------------------------ Figures */
+.oven__facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-s);
+  margin: 0;
+  padding-block: var(--space-s);
+  border-block: 1px solid var(--color-dark-line);
+}
+
+.oven__fact-value {
+  font-family: var(--font-display);
+  font-size: var(--display-m);
+  line-height: 1;
+  color: var(--wicker-soft);
+}
+
+.oven__fact-label {
+  margin: var(--space-2xs) 0 0;
+  font-size: var(--text-xs);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--color-dark-muted);
 }
 
 @media (prefers-reduced-motion: reduce) {

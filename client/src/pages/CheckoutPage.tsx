@@ -56,17 +56,36 @@ const LOOKUP_TEXT: Record<Lookup, string> = {
   missed: "We couldn't find a street name there. Please type it in below.",
 };
 
-function checkForm(form: Form, pin: LatLng | undefined): string | null {
-  if (form.customerName.trim().length < 2) return "Please add your name.";
-  if (!/^\+?[0-9\s-]{7,20}$/.test(form.customerPhone.trim())) return "Please add a phone number we can call.";
+type Field = "customerName" | "customerPhone" | "pin" | "addressLine1" | "city";
+type FieldErrors = Partial<Record<Field, string>>;
+
+// In page order, so the first problem is the one we move to.
+const FIELD_ORDER: Field[] = ["customerName", "customerPhone", "pin", "addressLine1", "city"];
+
+function checkForm(form: Form, pin: LatLng | undefined): FieldErrors {
+  const errors: FieldErrors = {};
+  if (form.customerName.trim().length < 2) errors.customerName = "Please add your name.";
+  if (!/^\+?[0-9\s-]{7,20}$/.test(form.customerPhone.trim())) errors.customerPhone = "Please add a phone number we can call.";
   if (form.orderType === "delivery") {
-    if (!pin) return "Please drop a pin on the map so your rider can find you.";
-    if (isOutsideArea(pin)) return OUTSIDE_AREA;
-    if (form.addressLine1.trim().length < 3) return "Please add your street address.";
-    if (form.city.trim().length < 2) return "Please add your area or town.";
+    if (!pin) errors.pin = "Please drop a pin on the map so your rider can find you.";
+    else if (isOutsideArea(pin)) errors.pin = OUTSIDE_AREA;
+    if (form.addressLine1.trim().length < 3) errors.addressLine1 = "Please add your street address.";
+    if (form.city.trim().length < 2) errors.city = "Please add your area or town.";
   }
-  return null;
+  return errors;
 }
+
+function FieldError({ field, errors }: { field: Field; errors: FieldErrors }) {
+  if (!errors[field]) return null;
+  return (
+    <span id={`${field}-error`} className="checkout__field-error">
+      {errors[field]}
+    </span>
+  );
+}
+
+const invalidProps = (field: Field, errors: FieldErrors) =>
+  errors[field] ? { "aria-invalid": true, "aria-describedby": `${field}-error` } : {};
 
 export function CheckoutPage() {
   const navigate = useNavigate();
@@ -77,15 +96,28 @@ export function CheckoutPage() {
   const [lookup, setLookup] = useState<Lookup>("idle");
   const lookupRef = useRef<AbortController | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [sending, setSending] = useState(false);
   const [checkoutKey] = useState(() => `checkout-${crypto.randomUUID()}`);
 
-  const update = <K extends keyof Form>(key: K, value: Form[K]) => setForm((current) => ({ ...current, [key]: value }));
+  const clearError = (...fields: Field[]) =>
+    setFieldErrors((current) => {
+      const next = { ...current };
+      fields.forEach((field) => delete next[field]);
+      return next;
+    });
+
+  const update = <K extends keyof Form>(key: K, value: Form[K]) => {
+    setForm((current) => ({ ...current, [key]: value }));
+    if (FIELD_ORDER.includes(key as Field)) clearError(key as Field);
+  };
 
   // Called once per drop (a tap, the end of a drag, or "Use my location"), never mid-drag.
   const choosePin = (at: LatLng) => {
     setPin(at);
-    setError(isOutsideArea(at) ? OUTSIDE_AREA : null);
+    setError(null);
+    if (isOutsideArea(at)) setFieldErrors((current) => ({ ...current, pin: OUTSIDE_AREA }));
+    else clearError("pin");
 
     lookupRef.current?.abort();
     const controller = new AbortController();
@@ -100,6 +132,8 @@ export function CheckoutPage() {
           addressLine1: found.street || current.addressLine1,
           city: found.area || current.city,
         }));
+        if (found.street) clearError("addressLine1");
+        if (found.area) clearError("city");
         setLookup(found.street ? "found" : "missed");
       })
       .catch(() => {
@@ -142,9 +176,12 @@ export function CheckoutPage() {
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
-    const problem = checkForm(form, pin);
-    if (problem) {
-      setError(problem);
+    const problems = checkForm(form, pin);
+    setFieldErrors(problems);
+    const first = FIELD_ORDER.find((field) => problems[field]);
+    if (first) {
+      setError(null);
+      document.getElementById(`checkout-${first}`)?.focus();
       return;
     }
 
@@ -235,6 +272,7 @@ export function CheckoutPage() {
                   onChange={() => {
                     update("orderType", "takeaway");
                     setError(null);
+                    clearError("pin", "addressLine1", "city");
                   }}
                 />
                 <span>
@@ -251,22 +289,28 @@ export function CheckoutPage() {
               <label className="checkout__field">
                 <span className="label checkout__field-label">Name</span>
                 <input
+                  id="checkout-customerName"
                   className="checkout__input"
+                  {...invalidProps("customerName", fieldErrors)}
                   autoComplete="name"
                   value={form.customerName}
                   onChange={(event) => update("customerName", event.target.value)}
                 />
+                <FieldError field="customerName" errors={fieldErrors} />
               </label>
               <label className="checkout__field">
                 <span className="label checkout__field-label">Phone</span>
                 <input
+                  id="checkout-customerPhone"
                   className="checkout__input"
+                  {...invalidProps("customerPhone", fieldErrors)}
                   type="tel"
                   autoComplete="tel"
                   placeholder="077 123 4567"
                   value={form.customerPhone}
                   onChange={(event) => update("customerPhone", event.target.value)}
                 />
+                <FieldError field="customerPhone" errors={fieldErrors} />
               </label>
             </div>
           </fieldset>
@@ -274,7 +318,13 @@ export function CheckoutPage() {
           {isDelivery && (
             <fieldset className="checkout__group">
               <legend className="label checkout__legend">Where to?</legend>
-              <div className="checkout__pin">
+              <div
+                id="checkout-pin"
+                className="checkout__pin"
+                tabIndex={-1}
+                data-invalid={fieldErrors.pin ? "true" : undefined}
+                aria-describedby={fieldErrors.pin ? "pin-error" : undefined}
+              >
                 <div className="checkout__pin-head">
                   <p className="checkout__pin-text" aria-live="polite">
                     {LOOKUP_TEXT[lookup]}
@@ -288,27 +338,34 @@ export function CheckoutPage() {
                   onChange={choosePin}
                   area={{ center: RESTAURANT_LOCATION, radiusMetres: DELIVERY_RADIUS_KM * 1000 }}
                 />
+                <FieldError field="pin" errors={fieldErrors} />
                 <p className="checkout__area-note">The dotted circle is where we deliver, about {DELIVERY_RADIUS_KM} km around the restaurant.</p>
               </div>
 
               <label className="checkout__field">
                 <span className="label checkout__field-label">Street address</span>
                 <input
+                  id="checkout-addressLine1"
                   className="checkout__input"
+                  {...invalidProps("addressLine1", fieldErrors)}
                   autoComplete="address-line1"
                   value={form.addressLine1}
                   onChange={(event) => update("addressLine1", event.target.value)}
                 />
+                <FieldError field="addressLine1" errors={fieldErrors} />
               </label>
               <label className="checkout__field">
                 <span className="label checkout__field-label">Area or town</span>
                 <input
+                  id="checkout-city"
                   className="checkout__input"
+                  {...invalidProps("city", fieldErrors)}
                   autoComplete="address-level2"
                   placeholder="Kollupitiya, Colombo 03"
                   value={form.city}
                   onChange={(event) => update("city", event.target.value)}
                 />
+                <FieldError field="city" errors={fieldErrors} />
               </label>
 
               <label className="checkout__field">
@@ -378,6 +435,12 @@ export function CheckoutPage() {
             {sending ? "Sending to the kitchen…" : "Place order"}
             {!sending && <ArrowIcon className="button__arrow" />}
           </button>
+          <p className="checkout__privacy">
+            We use your name, phone and address only to make and bring this order.{" "}
+            <Link className="link-draw" to="/privacy">
+              How we look after them
+            </Link>
+          </p>
         </form>
 
         <aside className="checkout__summary" data-surface="dark" aria-label="Your order">

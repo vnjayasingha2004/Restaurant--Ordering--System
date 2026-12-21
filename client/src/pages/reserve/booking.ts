@@ -32,7 +32,7 @@ function colomboMinutes(at: Date): number {
   return hours * 60 + minutes;
 }
 
-function addDays(date: string, days: number): string {
+export function addDays(date: string, days: number): string {
   const d = new Date(`${date}T12:00:00${OFFSET}`);
   d.setUTCDate(d.getUTCDate() + days);
   return colomboDate(d);
@@ -120,6 +120,11 @@ export function longDateLabel(date: string): string {
 
 /** "19:00" -> "19.00", the house style for times. */
 export const timeLabel = (time: string) => time.replace(":", ".");
+
+/** The Colombo clock time of a saved booking, "19.00". */
+export function clockLabel(iso: string): string {
+  return timeLabel(toClock(colomboMinutes(new Date(iso))));
+}
 
 export function durationLabel(minutes: DurationMinutes): string {
   const hours = minutes / 60;

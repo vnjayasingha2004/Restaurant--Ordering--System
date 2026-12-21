@@ -1,0 +1,99 @@
+/* Ownership: Member 1 (project owner) — UI/UX. */
+.info {
+  display: grid;
+  gap: var(--space-xl);
+  padding-block: var(--space-2xl);
+}
+
+.info__head {
+  display: grid;
+  gap: var(--space-s);
+  max-width: 46rem;
+}
+
+.info__eyebrow {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.info__title {
+  margin: 0;
+  font-size: var(--display-l);
+  line-height: 1;
+}
+
+.info__lead {
+  margin: 0;
+  max-width: 46ch;
+  font-size: var(--text-l);
+  color: var(--color-text-muted);
+}
+
+.info__split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--space-xl);
+  align-items: start;
+}
+
+.info__text {
+  display: grid;
+  gap: var(--space-s);
+  max-width: 62ch;
+}
+
+.info__text p,
+.info__section p {
+  margin: 0;
+}
+
+.info__photo {
+  width: 100%;
+  height: auto;
+  max-height: 34rem;
+  object-fit: cover;
+  border-radius: var(--radius-s);
+}
+
+.info__section {
+  display: grid;
+  gap: var(--space-s);
+  max-width: 62ch;
+}
+
+.info__narrow {
+  gap: var(--space-xs);
+}
+
+.info__heading {
+  margin: 0;
+  font-size: var(--display-s);
+  line-height: 1.1;
+}
+
+.info__list {
+  display: grid;
+  gap: var(--space-m);
+  margin: 0;
+}
+
+.info__list dt {
+  font-weight: 600;
+}
+
+.info__list dd {
+  margin: var(--space-2xs) 0 0;
+  color: var(--color-text-muted);
+}
+
+.info__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+}
+
+@media (max-width: 48rem) {
+  .info__split {
+    grid-template-columns: 1fr;
+  }
+}

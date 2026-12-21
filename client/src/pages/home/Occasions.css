@@ -86,3 +86,23 @@
 .occasions[data-reading] .occasions__row.is-current {
   opacity: 1;
 }
+
+.occasions__enquire {
+  display: grid;
+  gap: var(--space-2xs);
+  margin: 0;
+  padding-top: var(--space-s);
+  border-top: 1px solid var(--color-line);
+}
+
+.occasions__enquire .label {
+  color: var(--color-text-muted);
+}
+
+.occasions__phone {
+  justify-self: start;
+  font-family: var(--font-display);
+  font-size: var(--display-s);
+  color: inherit;
+  text-decoration: none;
+}

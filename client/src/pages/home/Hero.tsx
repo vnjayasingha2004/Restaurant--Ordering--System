@@ -1,22 +1,21 @@
 // Ownership: Member 1 (project owner) — UI/UX.
 //
-// The page's one authored entrance. The type is the design: a huge "Lakeside"
-// stands behind the bowl, and the chillies and herbs come up through the
-// letters. That depth is two copies of the same photograph: the full one at the
-// back, the word over it, then a second copy cut to the bowl's outline
-// (src/assets/hero-bowl-mask.svg) on top. "Stay for the sunset" is written
-// across the front in the same script as the restaurant's signature.
+// The page's one authored entrance: eight seconds at a window table as the sky
+// over Beira Lake turns from blue to gold. The clip plays once and stops on its
+// last frame, so the page settles on the gold. "Lakeside" sits in the dark of
+// the table edge with "Stay for the sunset" written across it in the same
+// script as the restaurant's signature.
 //
-// Entrance: the dish is first seen through the arched doorway the preloader
-// drew, which opens to full bleed; the letters rise out from behind the bowl
-// and come into focus; then the script line is written in. Plays once per
-// session. Afterwards: scroll and pointer move the word and the bowl at
-// different speeds, so they read as separate planes.
+// Entrance: the view is first seen through the arched doorway the preloader
+// drew, which opens to full bleed as the clip starts; the letters rise into
+// place and the script line is written in.
+//
+// Phones, reduced motion and Save-Data get the last frame as a still photo
+// instead of the video (no 2 MB download, no movement).
 import { useRef, useState } from "react";
 import { preload } from "react-dom";
-import { Link } from "react-router-dom";
 
-import { MagneticButton } from "../../components/motion/MagneticButton";
+import duskVideo from "../../assets/video/hero-dusk.mp4";
 import { Photo } from "../../components/ui/Photo";
 import { PHOTOS } from "../../data/photos";
 import { archClipPath, FULL_CLIP, getArchRect } from "../../lib/arch";
@@ -24,30 +23,49 @@ import { EASE, gsap, MOTION_CONDITIONS, SplitText, useGSAP, type MotionCondition
 import { whenIntroDone } from "../../lib/intro";
 import "./Hero.css";
 
-const HERO = PHOTOS.heroDarkBowl;
-const HERO_SIZES = "100vw";
-/** Must match --focus-x / --focus-y in Hero.css (the mask and type use them too). */
-const HERO_FOCUS = "50% 64%";
+const POSTER = PHOTOS.heroDuskStart;
+const STILL = PHOTOS.heroDuskEnd;
+/** The 16:9 frame is cropped to cover, so on a tall phone it renders far wider than the screen. */
+const HERO_SIZES = "max(100vw, 178vh)";
+const VIDEO_QUERY = "(min-width: 48rem) and (prefers-reduced-motion: no-preference)";
 const FINE_POINTER = "(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)";
 let playedThisSession = false;
 
+type NetworkInfo = { saveData?: boolean };
+
+function canPlayVideo() {
+  if (typeof window === "undefined") return false;
+  const connection = (navigator as Navigator & { connection?: NetworkInfo }).connection;
+  if (connection?.saveData) return false;
+  return window.matchMedia(VIDEO_QUERY).matches;
+}
+
 export function Hero() {
   const rootRef = useRef<HTMLElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
   const [playIntro] = useState(() => !playedThisSession);
+  const [withVideo] = useState(canPlayVideo);
 
-  // LCP: start fetching the hero photograph as early as React can.
-  preload(HERO.src, { as: "image", imageSrcSet: HERO.srcSet, imageSizes: HERO_SIZES, fetchPriority: "high" });
+  // LCP: the first frame (or the still) is fetched as early as React can.
+  const first = withVideo ? POSTER : STILL;
+  preload(first.src, { as: "image", imageSrcSet: first.srcSet, imageSizes: HERO_SIZES, fetchPriority: "high" });
 
   useGSAP(
     () => {
       const root = rootRef.current;
       const media = root?.querySelector<HTMLElement>(".hero__media");
-      const photos = root?.querySelectorAll<HTMLImageElement>(".hero__photo");
+      const view = root?.querySelector<HTMLElement>(".hero__view");
       const word = root?.querySelector<HTMLElement>(".hero__word-art");
       const wordParts = root?.querySelectorAll<HTMLElement>(".hero__word-part");
       const script = root?.querySelector<HTMLElement>(".hero__script");
-      const aside = root?.querySelectorAll(".hero__reveal");
-      if (!root || !media || !photos?.length || !word || !wordParts?.length || !script || !aside) return;
+      if (!root || !media || !view || !word || !wordParts?.length || !script) return;
+
+      const startVideo = () => {
+        const video = videoRef.current;
+        if (!video) return;
+        // If the browser blocks autoplay, the poster simply stays.
+        video.play().catch(() => {});
+      };
 
       const mm = gsap.matchMedia();
       mm.add(MOTION_CONDITIONS, (context) => {
@@ -56,7 +74,8 @@ export function Hero() {
         if (reduce || !playIntro) {
           playedThisSession = true;
           gsap.set(root, { attr: { "data-intro": "done" } });
-          gsap.fromTo([word, script, ...aside], { autoAlpha: 0 }, { autoAlpha: 1, duration: reduce ? 0.4 : 0.6, stagger: 0.05 });
+          gsap.fromTo([word, script], { autoAlpha: 0 }, { autoAlpha: 1, duration: reduce ? 0.4 : 0.6, stagger: 0.05 });
+          if (!reduce) startVideo();
           return;
         }
 
@@ -66,15 +85,14 @@ export function Hero() {
         // The heading already carries the full name for screen readers.
         const split = SplitText.create(wordParts, { type: "chars", aria: "none" });
         gsap.set(media, { clipPath: archClipPath(arch, rect.width, rect.height) });
-        gsap.set(photos, { scale: 1.18 });
-        // Letters wait below their line, behind the bowl, out of focus.
+        gsap.set(view, { scale: 1.18 });
         gsap.set(split.chars, { yPercent: 55, autoAlpha: 0, filter: "blur(14px)" });
         gsap.set(script, { clipPath: "inset(-30% 100% -30% -6%)" });
-        gsap.set(aside, { autoAlpha: 0, y: 14 });
         gsap.set([word, script], { autoAlpha: 1 });
 
         const timeline = gsap.timeline({
           paused: true,
+          onStart: startVideo,
           onComplete: () => {
             playedThisSession = true;
             root.setAttribute("data-intro", "done");
@@ -85,24 +103,23 @@ export function Hero() {
         });
         timeline
           .to(media, { clipPath: FULL_CLIP, duration: 1.35, ease: EASE.inOut })
-          .to(photos, { scale: 1, duration: 2, ease: EASE.settle }, 0)
+          .to(view, { scale: 1, duration: 2.4, ease: EASE.settle }, 0)
           .to(
             split.chars,
             { yPercent: 0, autoAlpha: 1, filter: "blur(0px)", duration: 1.1, ease: EASE.out, stagger: 0.045 },
-            0.6,
+            0.9,
           )
           // The pen writes the line left to right, like the signature.
-          .to(script, { clipPath: "inset(-30% 0% -30% -6%)", duration: 1.2, ease: EASE.inOut }, 1.15)
-          .to(aside, { autoAlpha: 1, y: 0, duration: 0.7, ease: EASE.out, stagger: 0.08 }, 1.4);
+          .to(script, { clipPath: "inset(-30% 0% -30% -6%)", duration: 1.2, ease: EASE.inOut }, 1.5);
 
         whenIntroDone().then(() => timeline.play());
         return () => split.revert();
       });
 
-      // Depth on scroll: the photograph drifts down, the word lifts away faster.
+      // Depth on scroll: the view drifts down, the word lifts away faster.
       mm.add(MOTION_CONDITIONS.motion, () => {
         const scrub = { trigger: root, start: "top top", end: "bottom top", scrub: true };
-        gsap.to(photos, { yPercent: 8, ease: "none", scrollTrigger: scrub });
+        gsap.to(view, { yPercent: 8, ease: "none", scrollTrigger: scrub });
         gsap.to(word, { yPercent: -35, ease: "none", scrollTrigger: { ...scrub } });
         gsap.to(script, { yPercent: -60, ease: "none", scrollTrigger: { ...scrub } });
       });
@@ -142,7 +159,24 @@ export function Hero() {
   return (
     <section ref={rootRef} className="hero" data-surface="dark" data-intro={playIntro ? "pending" : "done"} aria-labelledby="hero-title">
       <div className="hero__media" data-cursor="view">
-        <Photo photo={HERO} sizes={HERO_SIZES} priority focus={HERO_FOCUS} className="hero__photo" />
+        {withVideo ? (
+          <video
+            ref={videoRef}
+            className="hero__view"
+            src={duskVideo}
+            poster={POSTER.src}
+            width={POSTER.width}
+            height={POSTER.height}
+            muted
+            playsInline
+            preload="auto"
+            aria-hidden="true"
+            tabIndex={-1}
+          />
+        ) : (
+          <Photo photo={STILL} sizes={HERO_SIZES} priority className="hero__view" />
+        )}
+        <div className="hero__veil" aria-hidden="true" />
         <div className="hero__stage">
           <h1 id="hero-title" className="hero__word">
             <span className="hero__word-art" aria-hidden="true">
@@ -151,23 +185,9 @@ export function Hero() {
             </span>
             <span className="visually-hidden">Lakeside Restaurant. Come for dinner, stay for the sunset.</span>
           </h1>
-        </div>
-        <Photo photo={HERO} sizes={HERO_SIZES} priority focus={HERO_FOCUS} decorative className="hero__photo hero__photo--front" />
-        <p className="hero__script" aria-hidden="true">
-          Stay for the sunset
-        </p>
-      </div>
-      <div className="hero__veil" aria-hidden="true" />
-
-      <div className="hero__content container">
-        <p className="hero__lede hero__reveal">Sri Lankan cooking beside the lake in Colombo, from breakfast to late supper.</p>
-        <div className="hero__actions hero__reveal">
-          <MagneticButton to="/menu" arrow>
-            Order now
-          </MagneticButton>
-          <Link to="/reserve" className="hero__link link-draw">
-            Reserve a table
-          </Link>
+          <p className="hero__script" aria-hidden="true">
+            Stay for the sunset
+          </p>
         </div>
       </div>
     </section>

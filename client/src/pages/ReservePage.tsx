@@ -15,9 +15,13 @@
 //
 // The request (date, time, guests, duration, chosen table) lives in the URL,
 // so refreshing, going back, and the sign-in round trip all return here.
+// A bottle chosen on the cellar page rides along as ?bottle=<id> and is sent
+// with the booking.
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 
+import { CloseIcon } from "../components/ui/icons";
+import { bottleById, bottleLabel } from "../data/cellar";
 import { matchesMedia, MEDIA } from "../lib/media";
 import { signInHref, useSession } from "../services/session";
 import { createReservation, getAvailability, type Availability } from "../services/reservationService";
@@ -65,6 +69,13 @@ export function ReservePage() {
   const [refresh, setRefresh] = useState(0);
   const is3D = view === "3d";
   const session = useSession();
+  const bottle = bottleById(params.get("bottle"));
+
+  const searchWithBottle = (next: BookingRequest, table?: string) => {
+    const search = searchFromRequest(next, table);
+    if (bottle) search.set("bottle", bottle.id);
+    return search;
+  };
 
   // ---------------------------------------------------------- Availability
   // Each answer is kept with the question it answers, so a new question shows
@@ -120,7 +131,7 @@ export function ReservePage() {
 
   // ---------------------------------------------------------- Actions
   const writeUrl = (next: BookingRequest, table: string | null) => {
-    setParams(searchFromRequest(next, table ?? undefined), { replace: true, preventScrollReset: true });
+    setParams(searchWithBottle(next, table ?? undefined), { replace: true, preventScrollReset: true });
   };
 
   const submitRequest = (next: BookingRequest) => {
@@ -153,6 +164,7 @@ export function ReservePage() {
       durationMinutes: request.durationMinutes,
       guestCount: request.guestCount,
       ...(notes ? { notes } : {}),
+      ...(bottle ? { cellarPick: bottleLabel(bottle) } : {}),
     });
     if (result.ok) {
       setConfirm({ kind: "booked", reservation: result.reservation });
@@ -161,6 +173,12 @@ export function ReservePage() {
       // Someone else may have taken it: look at the room again.
       if (result.failure.kind === "rejected") refetch();
     }
+  };
+
+  const removeBottle = () => {
+    const next = new URLSearchParams(params);
+    next.delete("bottle");
+    setParams(next, { replace: true, preventScrollReset: true });
   };
 
   const goHome = () => {
@@ -192,7 +210,7 @@ export function ReservePage() {
   const panelFolded = foldedAt !== null && foldedAt === seatedAt;
   const inside = phase === "room" || phase === "seat" || phase === "booked";
   const freeCount = free?.size ?? 0;
-  const returnPath = request ? `/reserve?${searchFromRequest(request, seatedAt ?? undefined)}` : "/reserve";
+  const returnPath = request ? `/reserve?${searchWithBottle(request, seatedAt ?? undefined)}` : "/reserve";
   const reason = reasonFor2D();
   const formTitle = asking && request ? "Change your booking" : "A table with a view";
   const signedOut = session.status === "signed-out";
@@ -205,6 +223,23 @@ export function ReservePage() {
           ? "Pick a date, a time and how many of you are coming. Then walk into the room and choose your table."
           : "Pick a date, a time and how many of you are coming. Then choose a table on the plan."}
       </p>
+      {bottle && (
+        <div className="reserve__bottle">
+          <p className="label">Waiting at your table</p>
+          <span className="bottle-chip">
+            <span className="bottle-chip__name">{bottleLabel(bottle)}</span>
+            <button
+              type="button"
+              className="bottle-chip__remove"
+              aria-label={`Remove ${bottleLabel(bottle)}`}
+              title="Remove"
+              onClick={removeBottle}
+            >
+              <CloseIcon width={14} height={14} />
+            </button>
+          </span>
+        </div>
+      )}
       {signedOut && (
         <p className="reserve__note">You can look around now. To confirm a booking you'll need to sign in.</p>
       )}
@@ -264,6 +299,8 @@ export function ReservePage() {
       table={chosen}
       status={confirm}
       signInHref={signInHref(returnPath)}
+      bottle={bottle ? bottleLabel(bottle) : undefined}
+      onRemoveBottle={removeBottle}
       onConfirm={confirmBooking}
       onBack={standUp}
       onChange={() => setAsking(true)}

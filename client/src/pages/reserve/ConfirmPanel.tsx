@@ -4,12 +4,13 @@
 // and the confirm button. The POST needs a signed-in customer; until sign-in
 // exists (Member 2) the server says 401 and this panel says so plainly.
 // Nothing is ever shown as booked unless the server booked it.
+// A bottle reserved from the cellar page is listed with the booking facts.
 // Over the 3D room the panel can be folded down to its title line, so it
 // stops covering the view; the rest stays one tap away.
 import { useEffect, useId, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 
-import { ChevronIcon } from "../../components/ui/icons";
+import { ChevronIcon, CloseIcon } from "../../components/ui/icons";
 import type { ApiFailure } from "../../services/api";
 import type { BookingRequest, Reservation } from "../../types/reservation";
 import { durationLabel, guestsLabel, longDateLabel, timeLabel } from "./booking";
@@ -28,6 +29,9 @@ type ConfirmPanelProps = {
   table: PlanTable;
   status: ConfirmStatus;
   signInHref: string;
+  /** A cellar bottle to have waiting at the table, if one was chosen. */
+  bottle?: string;
+  onRemoveBottle?: () => void;
   onConfirm: (notes: string) => void;
   onBack: () => void;
   onChange: () => void;
@@ -43,6 +47,8 @@ export function ConfirmPanel({
   table,
   status,
   signInHref,
+  bottle,
+  onRemoveBottle,
   onConfirm,
   onBack,
   onChange,
@@ -96,12 +102,16 @@ export function ConfirmPanel({
               <p className="confirm__lead">
                 {tableName(table.tableNumber)}, {longDateLabel(request.date)} at{" "}
                 <span className="numerals">{timeLabel(request.time)}</span>, {guestsLabel(request.guestCount)} for{" "}
-                {durationLabel(request.durationMinutes)}. We'll light the candle before you arrive.
+                {durationLabel(request.durationMinutes)}. We'll light the candle before you arrive
+                {bottle ? <>, and your {bottle} will be ready at the table.</> : "."}
               </p>
               <div className="confirm__actions">
                 <button type="button" className="button" onClick={onHome}>
                   Back to home
                 </button>
+                <Link className="button button--ghost" to="/bookings">
+                  My bookings
+                </Link>
               </div>
             </div>
           </div>
@@ -138,6 +148,27 @@ export function ConfirmPanel({
                   <dt className="label">For</dt>
                   <dd>{durationLabel(request.durationMinutes)}</dd>
                 </div>
+                {bottle && (
+                  <div className="confirm__bottle">
+                    <dt className="label">Waiting at the table</dt>
+                    <dd>
+                      <span className="bottle-chip">
+                        <span className="bottle-chip__name">{bottle}</span>
+                        {onRemoveBottle && (
+                          <button
+                            type="button"
+                            className="bottle-chip__remove"
+                            aria-label={`Remove ${bottle}`}
+                            title="Remove"
+                            onClick={onRemoveBottle}
+                          >
+                            <CloseIcon width={14} height={14} />
+                          </button>
+                        )}
+                      </span>
+                    </dd>
+                  </div>
+                )}
               </dl>
               <button type="button" className="confirm__change link-draw" onClick={onChange}>
                 Change date, time or guests
