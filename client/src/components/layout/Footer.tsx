@@ -48,6 +48,11 @@ export function Footer() {
                   </Link>
                 </li>
               ))}
+              <li>
+                <Link to="/bookings" className="link-draw">
+                  My bookings
+                </Link>
+              </li>
             </ul>
           </nav>
 
@@ -67,6 +72,11 @@ export function Footer() {
         <div className="site-footer__base">
           <p>
             © {YEAR} {BRAND.name}
+          </p>
+          <p className="site-footer__small">
+            <Link to="/privacy" className="link-draw">
+              Privacy
+            </Link>
           </p>
         </div>
       </div>

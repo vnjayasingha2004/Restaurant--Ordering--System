@@ -14,6 +14,7 @@
 }
 
 html {
+  overflow-x: clip;
   color-scheme: light;
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;

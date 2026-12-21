@@ -3,7 +3,6 @@
 // Six signature dishes, as an editorial list
 // (diners read menus top to bottom). With a mouse, the dish's photograph follows the
 // pointer and leans with its speed; on touch, a row opens to show the photo.
-// Prices are plain numerals on this browsing surface (see DESIGN.md).
 import { useId, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 
@@ -14,7 +13,6 @@ import { EASE, gsap, MOTION_CONDITIONS, useGSAP } from "../../lib/gsap";
 import { MEDIA, useHasFinePointer } from "../../lib/media";
 import "./Signatures.css";
 
-const formatPrice = new Intl.NumberFormat("en-LK", { maximumFractionDigits: 0 }).format;
 
 function Marks({ dish }: { dish: Signature }) {
   const spice = SPICE_LEVELS[dish.spice];
@@ -39,7 +37,6 @@ function RowBody({ dish }: { dish: Signature }) {
       </span>
       <span className="sig__description">{dish.description}</span>
       <Marks dish={dish} />
-      <span className="sig__price numerals">{formatPrice(dish.price)}</span>
     </>
   );
 }
@@ -196,7 +193,6 @@ export function Signatures() {
           <h2 id="sig-title" className="sig__title">
             Six dishes we are known for
           </h2>
-          <p className="sig__note">Prices in rupees, service included.</p>
         </div>
         {finePointer ? <PointerList /> : <TouchList />}
       </div>

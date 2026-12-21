@@ -392,3 +392,12 @@
   align-items: center;
   color: var(--color-text);
 }
+
+.order-track__reason {
+  margin: 0;
+  max-width: 40ch;
+  padding: var(--space-xs) var(--space-s);
+  border-left: 3px solid var(--chilli);
+  background: color-mix(in srgb, var(--chilli) 8%, transparent);
+  font-size: var(--text-l);
+}

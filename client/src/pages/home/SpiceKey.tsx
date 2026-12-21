@@ -56,7 +56,7 @@ export function SpiceKey({ compact = false }: { compact?: boolean }) {
       </div>
       <dl className="spice__levels">
         {SPICE_LEVELS.map((level) => (
-          <div key={level.level} className="spice__level">
+          <div key={level.level} className="spice__level" data-slide={compact ? undefined : "right"}>
             <dt>
               <span className="spice__icons" aria-hidden="true">
                 {level.level === 0 ? (

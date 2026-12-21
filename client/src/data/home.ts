@@ -48,8 +48,8 @@ export const PRINCIPLES: { title: string; text: string }[] = [
     text: "We make our own stocks, sauces, bread and ice cream instead of buying them in.",
   },
   {
-    title: "Your table, all evening",
-    text: "We only seat one booking per table each evening, so nobody will hurry you out.",
+    title: "Your table, for as long as you booked",
+    text: "You choose how long to stay when you book, up to three hours, and the table is yours for all of it. Nobody will hurry you out.",
   },
   {
     title: "Tell us what you need",
@@ -206,46 +206,40 @@ export const signatureHref = (dish: Signature) => `/menu${dish.meal ? `?meal=${d
 
 /* ---------------------------------------------------------------- Occasions */
 
-export type Occasion = { name: string; detail: string; note: string };
+export type Occasion = { name: string; guests: string; note: string };
 
-/** ASSUMED: the rooms, their sizes and the voucher amounts. */
+/** ASSUMED: the rooms and how many they hold. Prices stay with the events team. */
 export const OCCASIONS: Occasion[] = [
   {
     name: "The chef's table",
-    detail: "2 – 6 guests",
-    note: "Six seats at the pass. The chef cooks the tasting menu in front of you and talks you through every course.",
+    guests: "Up to 6 guests",
+    note: "Six seats at the pass, close enough to feel the heat. The chef cooks in front of you and brings each course to the table.",
   },
   {
     name: "The Boathouse",
-    detail: "Up to 14 guests",
-    note: "A private room at the end of the terrace with windows on three sides, used for birthdays, business dinners and family get-togethers.",
+    guests: "Up to 14 guests",
+    note: "Our private room at the end of the terrace, with water on three sides and a door you can close.",
   },
   {
     name: "The terrace",
-    detail: "Up to 60 guests",
-    note: "The whole terrace for one evening, with its own bar. Good for engagements, launches and receptions.",
-  },
-  {
-    name: "Celebrations",
-    detail: "Any table",
-    note: "If it's a birthday or an anniversary, tell us when you book and we'll put a candle on the dessert.",
+    guests: "Up to 60 guests",
+    note: "The whole terrace and its bar for one evening. Engagements, launches, the birthday that needs a crowd.",
   },
   {
     name: "Gift vouchers",
-    detail: "From Rs. 10,000",
-    note: "Any amount you like, or the tasting menu for two with the wine pairing.",
+    guests: "Any amount",
+    note: "A dinner by the lake for someone else. We post it, or hand it over at the door.",
   },
 ];
 
 /* ---------------------------------------------------------------- Wood oven */
 
-export type Pizza = { name: string; note: string; price: number };
+export type Pizza = { name: string; note: string };
 
-/** ASSUMED: the oven, the dough and the timings. The pizzas and prices are
- *  the menu's own (services/mock/menuMock.ts), 10 inch. */
+/** ASSUMED: the oven copy. The pizzas are the menu's own (services/mock/menuMock.ts). */
 export const OVEN = {
-  title: "Pizza from our wood-fired oven.",
-  text: "The dough is flour, water, salt and yeast, left to rise for two days. We stretch each base by hand, keep the toppings simple (San Marzano tomatoes, fior di latte, olive oil) and bake it on the oven floor at 450°C for about a minute and a half.",
+  title: "The oven never goes out.",
+  text: "It is lit before the first guest arrives and burns until the last one leaves. Blistered crust, soft middle, a breath of smoke. Some of the pizzas are from Naples. Some could only come from Colombo.",
   facts: [
     { value: "450°", label: "on the oven floor" },
     { value: "90 s", label: "from peel to plate" },
@@ -254,54 +248,56 @@ export const OVEN = {
 } as const;
 
 export const PIZZAS: Pizza[] = [
-  { name: "Margherita", note: "tomato, fior di latte, basil and olive oil", price: 2450 },
-  { name: "Prawn, garlic & curry leaf", note: "lagoon prawns and lime on a thin coconut-milk béchamel", price: 3850 },
-  { name: "Hot butter cuttlefish", note: "crisp cuttlefish, garlic butter, spring onion and chilli flakes", price: 3450 },
-  { name: "Caramelised onion & three cheese", note: "sweet, spicy onions with mozzarella, cheddar and buffalo yoghurt", price: 2950 },
+  { name: "Margherita", note: "Tomato, fior di latte, basil" },
+  { name: "Prawn, garlic & curry leaf", note: "Lagoon prawns and lime" },
+  { name: "Hot butter cuttlefish", note: "The bar snack, on a pizza" },
+  { name: "Caramelised onion & three cheese", note: "Sweet, sharp and spicy" },
 ];
 
 /* ---------------------------------------------------------------- Bar */
 
-export type BarItem = { name: string; note: string; price: number };
+export type CellarPiece = { name: string; mark: string; from: string; note: string };
 
-/** ASSUMED drinks list, wines and prices. */
-export const BAR: { group: string; items: BarItem[] }[] = [
-  {
-    group: "Cocktails",
-    items: [
-      { name: "Lakeside sour", note: "aged arrack, lime, palm syrup, egg white", price: 1800 },
-      { name: "Cinnamon old fashioned", note: "bourbon, cinnamon syrup, orange bitters, one large cube", price: 2200 },
-      { name: "Terrace spritz", note: "Aperol, prosecco, soda and a slice of blood orange", price: 1950 },
-    ],
-  },
-  {
-    group: "Wine by the glass",
-    items: [
-      { name: "Champagne, brut", note: "non-vintage, crisp and fine, for the first toast", price: 4200 },
-      { name: "Sancerre", note: "Loire sauvignon blanc: flinty, lemon, made for the fish", price: 3600 },
-      { name: "Pinot noir, Central Otago", note: "cherry and spice, light enough for the terrace", price: 3900 },
-    ],
-  },
-  {
-    group: "Without alcohol",
-    items: [
-      { name: "King coconut", note: "chilled, cut open at the table", price: 450 },
-      { name: "Fresh lime soda", note: "salted or sweet, you choose", price: 350 },
-      { name: "Uva highland tea", note: "by the pot, with or without milk and sugar", price: 600 },
-    ],
-  },
-];
-
-/* ---------------------------------------------------------------- Delivery */
-
-export type DeliveryStep = { time: string; title: string; note: string };
-
-/** Display-only illustration of live tracking. Stage names are not yet a
- *  server contract (the orders module has no status field yet). */
-export const DELIVERY_STEPS: DeliveryStep[] = [
-  { time: "19.06", title: "Order received", note: "The kitchen has accepted it" },
-  { time: "19.08", title: "In the pot", note: "Your food is being cooked" },
-  { time: "19.24", title: "Packed", note: "Sauces packed in separate tubs" },
-  { time: "19.27", title: "On the way", note: "With your rider, 3.2 km out" },
-  { time: "19.41", title: "At your door", note: "Delivered" },
-];
+/** ASSUMED: the cellar and the bottles in it. */
+export const CELLAR = {
+  title: "The cellar.",
+  text: "A hundred and twenty wines, a shelf of old arrack and a few bottles we only open for the right table. Ask to see the cabinet.",
+  pieces: [
+    {
+      name: "Coconut arrack",
+      mark: "12 yrs",
+      from: "Halmilla casks, Southern Province",
+      note: "Our house spirit. Neat, over one large cube, or in the Lakeside sour.",
+    },
+    {
+      name: "Barolo",
+      mark: "2016",
+      from: "Piedmont",
+      note: "Six cases, laid down the year we opened.",
+    },
+    {
+      name: "Grower Champagne",
+      mark: "Brut",
+      from: "Côte des Blancs",
+      note: "From small family houses, not the big names.",
+    },
+    {
+      name: "Speyside single malt",
+      mark: "18 yrs",
+      from: "Scotland",
+      note: "One bottle at a time, poured by the glass.",
+    },
+    {
+      name: "Sauternes",
+      mark: "2009",
+      from: "Bordeaux",
+      note: "Golden, and made for watalappan.",
+    },
+    {
+      name: "Uva highland tea",
+      mark: "1st flush",
+      from: "Uva, Sri Lanka",
+      note: "For the table that isn't drinking. Brewed in a pot, served in glass.",
+    },
+  ] satisfies CellarPiece[],
+} as const;

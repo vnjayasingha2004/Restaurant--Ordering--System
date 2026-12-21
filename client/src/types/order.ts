@@ -46,6 +46,8 @@ export interface TrackingOrder {
   totalAmount: number;
   riderLocation: (LatLng & { updatedAt: string }) | null;
   statusHistory: { status: OrderStatus; changedAt: string }[];
+  /** Why the kitchen turned the order down, when it did. */
+  rejectionReason?: string | null;
   createdAt: string;
   updatedAt: string;
 }

@@ -93,3 +93,7 @@
   min-height: 2.75rem;
   align-items: center;
 }
+
+.site-footer__base a {
+  color: inherit;
+}

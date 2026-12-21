@@ -1,57 +1,36 @@
 // Ownership: Member 1 (project owner) — UI/UX.
 //
-// Delivery. Instead of a drawn map, the section shows the thing customers
-// actually get: the live order card. As you scroll past, the order moves
-// through its stages (received → in the pot → packed → on the way → at your
-// door) and the progress line fills. It previews the Track order page.
-// Reduced motion / no JS: a still card resting on "On the way".
-import { useRef, type CSSProperties } from "react";
+// Delivery: one of our riders on the road, the three facts people ask about,
+// and the way to order. The photo opens out from the arch as it scrolls in
+// (motion only); without motion it is simply there.
+import { useRef } from "react";
+import { Link } from "react-router-dom";
 
-import { DELIVERY_STEPS } from "../../data/home";
-import { gsap, MOTION_CONDITIONS, ScrollTrigger, useGSAP } from "../../lib/gsap";
+import { Photo } from "../../components/ui/Photo";
+import { ArrowIcon } from "../../components/ui/icons";
+import { PHOTOS } from "../../data/photos";
+import { EASE, gsap, MOTION_CONDITIONS, useGSAP } from "../../lib/gsap";
 import "./Delivery.css";
-
-/** The stage shown when nothing is animating. */
-const RESTING_STEP = 3;
-
-type StepState = "done" | "current" | "next";
-
-function stateOf(index: number, current: number): StepState {
-  if (index < current) return "done";
-  return index === current ? "current" : "next";
-}
 
 export function Delivery() {
   const rootRef = useRef<HTMLElement>(null);
 
   useGSAP(
     () => {
-      const root = rootRef.current;
-      const card = root?.querySelector<HTMLElement>(".track");
-      if (!root || !card) return;
-      const steps = gsap.utils.toArray<HTMLElement>(".track__step", root);
-      const status = card.querySelector<HTMLElement>(".track__status");
-      const last = steps.length - 1;
-
-      const show = (current: number) => {
-        steps.forEach((step, index) => (step.dataset.state = stateOf(index, current)));
-        card.style.setProperty("--done", String(current / last));
-        if (status) status.textContent = DELIVERY_STEPS[current].title;
-      };
-
       const mm = gsap.matchMedia();
       mm.add(MOTION_CONDITIONS.motion, () => {
-        show(0);
-        const trigger = ScrollTrigger.create({
-          trigger: card,
-          start: "top 75%",
-          end: "bottom 35%",
-          onUpdate: (self) => show(Math.min(last, Math.floor(self.progress * steps.length))),
+        gsap.from(".delivery__photo", {
+          clipPath: "inset(12% 10% 0 10% round 999px 999px 0 0)",
+          duration: 1.2,
+          ease: EASE.out,
+          scrollTrigger: { trigger: ".delivery__photo", start: "top 80%", once: true },
         });
-        return () => {
-          trigger.kill();
-          show(RESTING_STEP);
-        };
+        gsap.from(".delivery__photo img", {
+          scale: 1.12,
+          duration: 1.6,
+          ease: EASE.out,
+          scrollTrigger: { trigger: ".delivery__photo", start: "top 80%", once: true },
+        });
       });
       return () => mm.revert();
     },
@@ -61,68 +40,38 @@ export function Delivery() {
   return (
     <section ref={rootRef} className="delivery" data-surface="light" aria-labelledby="delivery-title">
       <div className="delivery__inner container">
-        <div className="delivery__copy">
+        <div className="delivery__copy" data-slide="left">
           <h2 id="delivery-title" className="delivery__title">
             Delivered by our own riders.
           </h2>
           <p className="delivery__text">
-            Our riders deliver within 5 km of the restaurant. Curries and sauces go in separate tubs so the rice doesn't
-            go soggy, and you can follow your order on a map until it reaches you.
+            Our own riders bring dinner to your door across Colombo and the nearby suburbs. It leaves the pass the moment
+            it's ready, curries packed apart from the rice, still hot when you open it.
           </p>
-          {/* ASSUMED service figures — confirm with the restaurant. */}
           <dl className="delivery__facts">
             <div>
-              <dt className="numerals">5 km</dt>
-              <dd>around the kitchen</dd>
+              <dt>Colombo</dt>
+              <dd>and the nearby suburbs</dd>
             </div>
             <div>
-              <dt className="numerals">45 min</dt>
-              <dd>or less, door to door</dd>
+              <dt>Fast</dt>
+              <dd>straight from the pass to you</dd>
             </div>
             <div>
               <dt>Live</dt>
               <dd>tracking on every order</dd>
             </div>
           </dl>
+          <div>
+            <Link className="button" to="/menu">
+              Order for delivery <ArrowIcon className="button__arrow" />
+            </Link>
+          </div>
         </div>
 
-        <figure className="delivery__demo">
-          <div className="track" style={{ "--done": RESTING_STEP / (DELIVERY_STEPS.length - 1) } as CSSProperties}>
-            <div className="track__top">
-              <span className="track__order label">Order LK-2418</span>
-              <span className="track__live label">
-                <span className="track__pulse" aria-hidden="true" />
-                Live
-              </span>
-            </div>
-
-            <div className="track__eta">
-              <span className="track__status" aria-live="off">
-                {DELIVERY_STEPS[RESTING_STEP].title}
-              </span>
-              <span className="track__arrive">
-                Arriving at <span className="numerals">{DELIVERY_STEPS[DELIVERY_STEPS.length - 1].time}</span>
-              </span>
-            </div>
-
-            <div className="track__body">
-              <span className="track__rail" aria-hidden="true">
-                <span className="track__fill" />
-              </span>
-              <ol className="track__steps">
-              {DELIVERY_STEPS.map((step, index) => (
-                <li key={step.title} className="track__step" data-state={stateOf(index, RESTING_STEP)}>
-                  <span className="track__dot" aria-hidden="true" />
-                  <span className="track__time numerals">{step.time}</span>
-                  <span className="track__title">{step.title}</span>
-                  <span className="track__note">{step.note}</span>
-                </li>
-              ))}
-              </ol>
-            </div>
-          </div>
-          <figcaption className="delivery__caption">An example of the tracking page you see after ordering.</figcaption>
-        </figure>
+        <div className="delivery__photo">
+          <Photo photo={PHOTOS.deliveryRider} sizes="(min-width: 64rem) 55vw, 92vw" focus="45% 55%" />
+        </div>
       </div>
     </section>
   );

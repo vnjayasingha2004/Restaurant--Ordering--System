@@ -37,6 +37,8 @@ export interface CreateReservationBody {
   durationMinutes: DurationMinutes;
   guestCount: number;
   notes?: string;
+  /** A bottle from the cellar collection to have waiting, e.g. "Barolo 2016". */
+  cellarPick?: string;
 }
 
 export interface Reservation {
@@ -48,5 +50,6 @@ export interface Reservation {
   durationMinutes: DurationMinutes;
   guestCount: number;
   notes?: string;
+  cellarPick?: string;
   status: string;
 }

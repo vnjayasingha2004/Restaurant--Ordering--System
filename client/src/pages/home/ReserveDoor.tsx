@@ -43,12 +43,13 @@ export function ReserveDoor() {
     <section ref={rootRef} className="reserve" data-surface="dark" aria-labelledby="reserve-title">
       <div className="reserve__inner container">
         <div className="reserve__copy">
+          <p className="reserve__eyebrow label">Tables from 18.00</p>
           <h2 id="reserve-title" className="reserve__title">
-            Ask for a table by the window.
+            Watch the lake go gold.
           </h2>
           <p className="reserve__text">
-            The window tables face the lake and are the first to go in the evening. You can pick your table in a 3D view
-            of the room, or from a floor plan.
+            Around half past six the sun drops behind the water and the room turns amber. Book early and the best seat
+            in the house is yours.
           </p>
           <MagneticButton to="/reserve">
             Reserve a table

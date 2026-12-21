@@ -1,28 +1,34 @@
 // Ownership: Member 1 (project owner) — UI/UX.
 //
-// Live table updates for the reservation page: NOT CONNECTED YET.
-//
-// The server already emits reservation:created / reservation:cancelled, but
-// only to the "staff" Socket.IO room, and those events carry customer data.
-// Showing customers a table being taken while they look at the room needs a
-// NEW public, anonymised event on the server, for example:
-//
-//   io.emit("tables:availability-changed", { tableNumber: "T04", startTime, blockedUntil })
-//
-// That is a server change and needs the project owner's approval, so this hook
-// does nothing for now. When the event exists: connect with socket.io-client,
-// and when a change overlaps the diner's slot call onChange() so the page
-// refetches availability (it already knows how).
-//
-// TODO(Member 1): wire up once the public event is agreed.
+// Live table updates for the reservation page. The server sends a bare
+// "tables:changed" to everyone whenever a booking is made, cancelled or moved,
+// or a table changes state. It carries no booking details, so the page just
+// asks for availability again. Bursts (a busy minute) are folded into one
+// request.
 import { useEffect } from "react";
 
+import { getLiveSocket } from "../../services/liveUpdates";
 import type { BookingRequest } from "../../types/reservation";
 
+const WAIT_MS = 600;
+
 export function useTableAvailabilityUpdates(request: BookingRequest | null, onChange: () => void) {
+  const watching = request !== null;
+
   useEffect(() => {
-    if (!request) return;
-    // Intentionally empty: see the note above.
-    void onChange;
-  }, [request, onChange]);
+    if (!watching) return;
+    const socket = getLiveSocket();
+    let timer: number | undefined;
+
+    const onTablesChanged = () => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(onChange, WAIT_MS);
+    };
+
+    socket.on("tables:changed", onTablesChanged);
+    return () => {
+      window.clearTimeout(timer);
+      socket.off("tables:changed", onTablesChanged);
+    };
+  }, [watching, onChange]);
 }

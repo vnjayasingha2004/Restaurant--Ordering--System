@@ -82,6 +82,9 @@ export function TrackingView({ tracking, home, isPreview }: TrackingViewProps) {
           <SplitReveal key={order.status} as="h1" by="words" immediate className="order-track__title">
             {STATUS_HEADLINE[order.status]}
           </SplitReveal>
+          {order.status === "rejected" && order.rejectionReason && (
+            <p className="order-track__reason">{order.rejectionReason}</p>
+          )}
           <p className="order-track__lead">{STATUS_DETAIL[order.status]}</p>
         </div>
 

@@ -9,6 +9,7 @@
 // toggling on scroll; with reduced motion every row stays at full ink.
 import { useRef } from "react";
 
+import { RESTAURANT_PHONE, RESTAURANT_PHONE_LINK } from "../../config/restaurant";
 import { OCCASIONS } from "../../data/home";
 import { gsap, MOTION_CONDITIONS, ScrollTrigger, useGSAP } from "../../lib/gsap";
 import "./Occasions.css";
@@ -50,16 +51,22 @@ export function Occasions() {
             Private dining and events.
           </h2>
           <p className="occasions__text">
-            You can book the chef's table, the private room or the whole terrace. Ask us about it when you book a
-            table.
+            A birthday, a proposal, a table of clients you need to impress, or the whole family in one room. Tell us
+            the day and how many, and our events team will plan the rest with you.
+          </p>
+          <p className="occasions__enquire">
+            <span className="label">Events team</span>
+            <a className="occasions__phone numerals link-draw" href={RESTAURANT_PHONE_LINK}>
+              {RESTAURANT_PHONE}
+            </a>
           </p>
         </div>
 
         <ul className="occasions__list">
-          {OCCASIONS.map((item) => (
-            <li key={item.name} className="occasions__row">
+          {OCCASIONS.map((item, index) => (
+            <li key={item.name} className="occasions__row" data-slide={index % 2 === 0 ? "left" : "right"}>
               <h3 className="occasions__name">{item.name}</h3>
-              <p className="occasions__place label">{item.detail}</p>
+              <p className="occasions__place label">{item.guests}</p>
               <p className="occasions__note">{item.note}</p>
             </li>
           ))}

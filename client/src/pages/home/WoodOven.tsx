@@ -4,8 +4,9 @@
 // framed by the site's arch. The one idea: the oven door opens as you scroll
 // in. The arch widens from a narrow slot to its full width while the picture
 // settles from a slight zoom, scrubbed by the scroll. The fire's glow then
-// breathes gently around the frame. The oven's figures roll up into place
-// like a phone's time picker (RollingNumber).
+// breathes gently around the frame.
+// The three figures roll into place like a phone's time picker
+// (RollingNumber). The list ends with one plain line into the menu.
 // Reduced motion: the arch is open from the start; the pizzas simply fade in.
 import { useRef } from "react";
 import { Link } from "react-router-dom";
@@ -16,8 +17,6 @@ import { OVEN, PIZZAS } from "../../data/home";
 import { PHOTOS } from "../../data/photos";
 import { EASE, gsap, MOTION_CONDITIONS, useGSAP } from "../../lib/gsap";
 import "./WoodOven.css";
-
-const formatPrice = new Intl.NumberFormat("en-LK", { maximumFractionDigits: 0 }).format;
 
 export function WoodOven() {
   const rootRef = useRef<HTMLElement>(null);
@@ -61,7 +60,7 @@ export function WoodOven() {
           </div>
         </figure>
 
-        <div className="oven__copy">
+        <div className="oven__copy" data-slide="right">
           <h2 id="oven-title" className="oven__title">
             {OVEN.title}
           </h2>
@@ -82,17 +81,13 @@ export function WoodOven() {
             <ul className="oven__pizzas" role="list">
               {PIZZAS.map((pizza) => (
                 <li key={pizza.name} className="oven__pizza">
-                  <span className="oven__line">
-                    <span className="oven__name">{pizza.name}</span>
-                    <span className="oven__leader" aria-hidden="true" />
-                    <span className="oven__price numerals">{formatPrice(pizza.price)}</span>
-                  </span>
+                  <span className="oven__name">{pizza.name}</span>
                   <span className="oven__note">{pizza.note}</span>
                 </li>
               ))}
             </ul>
             <Link to="/menu#menu-wood-oven" className="oven__more link-draw">
-              All eight wood-fired pizzas, served all day
+              And four more on the menu.
             </Link>
           </div>
         </div>

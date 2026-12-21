@@ -42,7 +42,7 @@ export const STATUS_DETAIL: Record<OrderStatus, string> = {
   collected: "Thank you for ordering with us.",
   ready: "Your server is bringing it over.",
   served: "Thank you for eating with us.",
-  rejected: "Nothing has been charged. The kitchen may be too busy right now, so please try again a little later.",
+  rejected: "Nothing has been charged. Sorry about this. Please try again a little later, or call us.",
   cancelled: "Nothing has been charged. If this is a surprise, give us a call.",
 };
 

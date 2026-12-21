@@ -32,6 +32,8 @@ const router = createBrowserRouter([
       { path: "track", lazy: trackingPage },
       { path: "track/:orderNumber", lazy: trackingPage },
       { path: "about", lazy: () => import("./pages/AboutPage").then((page) => ({ Component: page.AboutPage })) },
+      { path: "cellar", lazy: () => import("./pages/CellarPage").then((page) => ({ Component: page.CellarPage })) },
+      { path: "privacy", lazy: () => import("./pages/PrivacyPage").then((page) => ({ Component: page.PrivacyPage })) },
       { path: "sign-in", lazy: () => import("./pages/SignInPage").then((page) => ({ Component: page.SignInPage })) },
       { path: "*", element: <NotFoundPage /> },
     ],

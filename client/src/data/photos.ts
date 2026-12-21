@@ -5,6 +5,10 @@
 // src/assets/photos/ with the restaurant's own shoot, keeping the names.
 import allDayWattalappam from "../assets/photos/allday-wattalappam.webp";
 import allDayWattalappam800 from "../assets/photos/allday-wattalappam-800.webp";
+import barBackShelf from "../assets/photos/bar-back-shelf.webp";
+import barBackShelf800 from "../assets/photos/bar-back-shelf-800.webp";
+import deliveryRider from "../assets/photos/delivery-rider-night.webp";
+import deliveryRider800 from "../assets/photos/delivery-rider-night-800.webp";
 import breakfastHoppers from "../assets/photos/breakfast-hoppers.webp";
 import breakfastHoppers800 from "../assets/photos/breakfast-hoppers-800.webp";
 import breakfastSpread from "../assets/photos/breakfast-spread.webp";
@@ -23,6 +27,10 @@ import dishYellowRice from "../assets/photos/dish-yellow-rice-curry.webp";
 import dishYellowRice800 from "../assets/photos/dish-yellow-rice-curry-800.webp";
 import heroDarkBowl from "../assets/photos/hero-dark-bowl.webp";
 import heroDarkBowl800 from "../assets/photos/hero-dark-bowl-800.webp";
+import heroDuskEnd from "../assets/photos/hero-dusk-end.webp";
+import heroDuskEnd800 from "../assets/photos/hero-dusk-end-800.webp";
+import heroDuskStart from "../assets/photos/hero-dusk-start.webp";
+import heroDuskStart800 from "../assets/photos/hero-dusk-start-800.webp";
 import kitchenClayPot from "../assets/photos/kitchen-clay-pot.webp";
 import kitchenClayPot800 from "../assets/photos/kitchen-clay-pot-800.webp";
 import kitchenCook from "../assets/photos/kitchen-cook.webp";
@@ -54,6 +62,8 @@ function photo(large: string, small: string, largeWidth: number, width: number, 
 
 export const PHOTOS = {
   heroDarkBowl: photo(heroDarkBowl, heroDarkBowl800, 2400, 2400, 3600, "A dark lacquered bowl of shredded curry with egg, tomato, red chilli and herbs on a timber table", "abror alifiano"),
+  heroDuskStart: photo(heroDuskStart, heroDuskStart800, 1920, 1920, 1080, "A candlelit window table with two cups, looking out over Beira Lake to palms and lit apartment towers at dusk", ""),
+  heroDuskEnd: photo(heroDuskEnd, heroDuskEnd800, 1920, 1920, 1080, "A candlelit window table looking out over Beira Lake as the sky over the far shore turns pink and gold", ""),
   breakfastHoppers: photo(breakfastHoppers, breakfastHoppers800, 1600, 1600, 2133, "Two crisp-edged hoppers on a leaf-lined basket above yellow rice, lotus-root curry and gotukola sambol", "Zoshua Colah"),
   lunchRiceAndCurry: photo(lunchRiceAndCurry, lunchRiceAndCurry800, 1600, 1600, 1200, "Rice and curry served on a banana leaf, seen from above", "Zoshua Colah"),
   dinnerDarkBowl: photo(dinnerDarkBowl, dinnerDarkBowl800, 1600, 1600, 1067, "Close view of a curry bowl with egg and sliced red chilli in low evening light", "abror alifiano"),
@@ -71,4 +81,6 @@ export const PHOTOS = {
   /** Rendered in Blender from our own 3D room, so it matches the walk-in. */
   lakeView: photo(reserveLakeView, reserveLakeView800, 1200, 1200, 1760, "A table for two by the tall windows at dusk, a candle lit, the lake and a jetty outside", ""),
   diningRoom: photo(placeDiningRoom, placeDiningRoom800, 1600, 1600, 2400, "A dark timber dining table under a wicker lamp, in front of tall windows onto a rain-wet garden", "Ivenory"),
+  barShelf: photo(barBackShelf, barBackShelf800, 1600, 1600, 1061, "A long back bar lit warm from below, its shelves full of spirit bottles", "Edgar Chaparro"),
+  deliveryRider: photo(deliveryRider, deliveryRider800, 1600, 1600, 1140, "A rider with a delivery box on a red scooter, moving fast along a lit city street at night", "Rowan Freeman"),
 } satisfies Record<string, Photo>;

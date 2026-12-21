@@ -2,6 +2,7 @@
 //
 // Home. Structure and reasoning: client/DESIGN.md ("Page structure: Home").
 import { BRAND } from "../config/brand";
+import { useSlideIn } from "../lib/useSlideIn";
 import { BarBoard } from "./home/BarBoard";
 import { DayChapters } from "./home/DayChapters";
 import { Delivery } from "./home/Delivery";
@@ -14,6 +15,8 @@ import { SpiceKey } from "./home/SpiceKey";
 import { Story } from "./home/Story";
 
 export function HomePage() {
+  useSlideIn();
+
   return (
     <>
       <title>{`${BRAND.name} · By the lake, Colombo`}</title>
