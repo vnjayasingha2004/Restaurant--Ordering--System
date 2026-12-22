@@ -4,6 +4,8 @@ import { Server as HttpServer } from "node:http";
 
 import { getOrderTracking } from "../modules/orders/orderTracking.service";
 import { updateRiderLocation } from "../modules/orders/orderLocation.service";
+import { getSessionUser } from "../modules/users/auth.service";
+import { readCookie, SESSION_COOKIE } from "../utils/cookies";
 
 interface ReservationCreatedPayload {
     reservationId: string;
@@ -114,6 +116,25 @@ export function initializeSocket(httpServer: HttpServer) {
         allowRequest: (req, callback) => {
             callback(null, req.headers.origin === clientUrl);
         }
+    });
+
+    io.use((socket, next) => {
+        const token = readCookie(socket.request.headers.cookie, SESSION_COOKIE);
+
+        if (!token) {
+            return next();
+        }
+
+        getSessionUser(token)
+            .then((user) => {
+                if (user) {
+                    socket.data.role = user.role;
+                    socket.data.userId = user.id;
+                }
+
+                next();
+            })
+            .catch(() => next());
     });
 
     io.on("connection", (socket) => {

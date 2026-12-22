@@ -1,6 +1,10 @@
 import { RequestHandler } from "express";
 
-export function rateLimit(max: number, windowMinutes: number): RequestHandler {
+export function rateLimit(
+    max: number,
+    windowMinutes: number,
+    message = "Too many orders from this connection. Please try again later."
+): RequestHandler {
     const windowMs = windowMinutes * 60 * 1000;
     const hits = new Map<string, number[]>();
 
@@ -14,7 +18,7 @@ export function rateLimit(max: number, windowMinutes: number): RequestHandler {
             res.setHeader("Retry-After", Math.ceil(windowMs / 1000));
             return res.status(429).json({
                 success: false,
-                message: "Too many orders from this connection. Please try again later."
+                message
             });
         }
 

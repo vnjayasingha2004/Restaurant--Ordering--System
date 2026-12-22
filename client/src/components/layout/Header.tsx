@@ -49,7 +49,11 @@ function AccountLink({ className, rolling = false }: { className: string; rollin
   const { pathname, search } = useLocation();
   if (session.status === "signed-in") {
     const first = session.user.name.split(" ")[0];
-    return <span className={className}>{`Hi, ${first}`}</span>;
+    return (
+      <Link to={SIGN_IN_PATH} className={className} aria-label={`Your account, signed in as ${first}`}>
+        {`Hi, ${first}`}
+      </Link>
+    );
   }
   const onSignIn = pathname === SIGN_IN_PATH;
   const label = "Sign in";

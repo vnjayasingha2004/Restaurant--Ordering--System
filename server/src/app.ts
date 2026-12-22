@@ -4,6 +4,8 @@ import cors from "cors";
 import mongoose from "mongoose";
 
 import { errorHandler } from "./middleware/errorHandler";
+import { loadUser } from "./middleware/loadUser";
+import authRoutes from "./modules/users/auth.routes";
 import reservationRoutes from "./modules/reservations/reservation.routes";
 import tableRoutes from "./modules/tables/table.routes";
 import orderRoutes from "./modules/orders/order.routes";
@@ -21,11 +23,30 @@ app.use((req, res, next) => {
     next();
 });
 
+const clientUrl = process.env.CLIENT_URL || "http://localhost:5173";
+
 app.use(cors({
-    origin: process.env.CLIENT_URL || "http://localhost:5173"
+    origin: clientUrl,
+    credentials: true
 }));
 
+app.use((req, res, next) => {
+    const origin = req.headers.origin;
+    const safe = req.method === "GET" || req.method === "HEAD" || req.method === "OPTIONS";
+
+    if (!safe && origin && origin !== clientUrl) {
+        return res.status(403).json({
+            success: false,
+            message: "Request blocked"
+        });
+    }
+
+    next();
+});
+
 app.use(express.json());
+
+app.use(loadUser);
 
 app.get("/api/health", (req, res) => {
     const connected = mongoose.connection.readyState === 1;
@@ -37,6 +58,7 @@ app.get("/api/health", (req, res) => {
     });
 });
 
+app.use("/api/auth", authRoutes);
 app.use("/api/reservations", reservationRoutes);
 app.use("/api/tables", tableRoutes);
 app.use("/api/orders", orderRoutes);
