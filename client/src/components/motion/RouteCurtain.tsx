@@ -22,7 +22,10 @@ import "./RouteCurtain.css";
 import { Signature, type SignatureHandle } from "./Signature";
 
 /** Seconds to write the name between pages: quick, but still read as writing. */
-const WRITE = 1.25;
+const WRITE = 1;
+
+/** If the next page never arrives, lift the curtain anyway. */
+const GIVE_UP_MS = 8000;
 
 function Curtain({ arrived, onDone }: { arrived: boolean; onDone: () => void }) {
   const rootRef = useRef<HTMLDivElement>(null);
@@ -103,8 +106,22 @@ export function RouteCurtain() {
   const navigate = useNavigate();
   // The first page is opened by the opening scene, not by this curtain.
   const [settled, setSettled] = useState(pathname);
-  /** Where a click is taking us, from the click until the curtain lifts. */
+  /** Where a click is taking us, until that page (or another) is there. */
   const [heading, setHeading] = useState<string | null>(null);
+  const [covering, setCovering] = useState(false);
+
+  // Any page change ends the wait, also when Back was pressed on the way.
+  const [lastPath, setLastPath] = useState(pathname);
+  if (lastPath !== pathname) {
+    setLastPath(pathname);
+    setHeading(null);
+  }
+
+  useEffect(() => {
+    if (heading === null) return;
+    const timer = window.setTimeout(() => setHeading(null), GIVE_UP_MS);
+    return () => window.clearTimeout(timer);
+  }, [heading]);
 
   useEffect(() => {
     if (matchesMedia(MEDIA.reducedMotion)) return;
@@ -115,20 +132,21 @@ export function RouteCurtain() {
       // (rAF runs before the paint, the timeout after it).
       event.preventDefault();
       setHeading(url.pathname);
+      setCovering(true);
       requestAnimationFrame(() => setTimeout(() => navigate(`${url.pathname}${url.search}${url.hash}`), 0));
     };
     window.addEventListener("click", onClick, true);
     return () => window.removeEventListener("click", onClick, true);
   }, [navigate]);
 
-  const showing = heading !== null || pathname !== settled;
+  const showing = covering || pathname !== settled;
   if (!showing || matchesMedia(MEDIA.reducedMotion)) return null;
   return (
     <Curtain
-      arrived={heading === null || heading === pathname}
+      arrived={heading === null}
       onDone={() => {
         setSettled(pathname);
-        setHeading(null);
+        setCovering(false);
       }}
     />
   );
