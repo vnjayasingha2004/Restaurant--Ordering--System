@@ -6,7 +6,7 @@
 // signed-in screen. ?next= sends people straight back to where they were.
 import { isAxiosError } from "axios";
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 
 import { BRAND } from "../config/brand";
 import { RESTAURANT_PHONE, RESTAURANT_PHONE_LINK } from "../config/restaurant";
@@ -110,7 +110,7 @@ function PasswordField({ id, label, value, onChange, autoComplete }: PasswordFie
           pattern={hint ? PASSWORD_PATTERN : undefined}
           title={hint ? PASSWORD_HINT : undefined}
           aria-describedby={hint ? `${id}-hint` : undefined}
-          placeholder={!isNew ? "Enter your password" : isRepeat ? "Repeat your password" : "At least 8 characters"}
+          placeholder={!isNew ? "Enter your password" : isRepeat ? "Repeat your password" : "Choose a password"}
           value={value}
           onChange={(event) => onChange(event.target.value)}
           required
@@ -185,7 +185,7 @@ export function SignInPage() {
   const [password, setPassword] = useState("");
   const [remember, setRemember] = useState(false);
 
-  const [person, setPerson] = useState({ firstName: "", lastName: "", phone: "", username: "", email: "" });
+  const [person, setPerson] = useState({ firstName: "", lastName: "", phone: "", email: "" });
   const [newPassword, setNewPassword] = useState("");
   const [confirm, setConfirm] = useState("");
 
@@ -377,6 +377,7 @@ export function SignInPage() {
 
   const profile = shownUser ? PROFILES[shownUser.role] : null;
   const compact = activeScreen !== "login";
+  const forTeam = next !== null && /^\/(staff|admin|rider)\b/.test(next);
 
   const field = (key: keyof typeof person) => ({
     value: person[key],
@@ -430,6 +431,14 @@ export function SignInPage() {
             Create account
           </button>
         </p>
+        {!forTeam && (
+          <p className="last last--guest">
+            You can order without one, too.
+            <Link className="link" to="/menu">
+              See the menu
+            </Link>
+          </p>
+        )}
         {pendingEmail && (
           <p className="last">
             <button type="button" className="link" onClick={() => go("verify")}>
@@ -454,22 +463,10 @@ export function SignInPage() {
               <input autoComplete="family-name" maxLength={80} required {...field("lastName")} />
             </label>
           </div>
-          <div className="pair">
-            <label>
-              Telephone
-              <input type="tel" autoComplete="tel" placeholder="077 123 4567" maxLength={25} required {...field("phone")} />
-            </label>
-            <label>
-              Username
-              <input
-                autoComplete="username"
-                pattern="[A-Za-z0-9_]{3,32}"
-                title="3–32 letters, digits or underscores"
-                required
-                {...field("username")}
-              />
-            </label>
-          </div>
+          <label>
+            Telephone
+            <input type="tel" autoComplete="tel" placeholder="077 123 4567" maxLength={25} required {...field("phone")} />
+          </label>
           <label>
             Email address
             <input type="email" autoComplete="email" maxLength={254} required {...field("email")} />
@@ -663,7 +660,7 @@ export function SignInPage() {
               Trouble signing in? Call {RESTAURANT_PHONE}
             </a>
           )}
-          <span>We never share your details.</span>
+          <Link to="/privacy">How we use your details</Link>
         </footer>
       </div>
 

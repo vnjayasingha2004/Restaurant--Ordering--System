@@ -230,6 +230,32 @@ describe("Auth Integration Tests", () => {
         expect(again.status).toBe(409);
     });
 
+    test("Makes a username when a customer doesn't choose one", async () => {
+        const { username, ...person } = newPerson();
+
+        const visitor = { "X-Forwarded-For": "203.0.113.78" };
+
+        const first = await request(app)
+            .post("/api/auth/register")
+            .set(visitor)
+            .send(person);
+
+        expect(first.status).toBe(201);
+
+        const saved = await User.findOne({ email: person.email });
+
+        expect(saved.username).toMatch(/^[a-z0-9]+_[0-9a-f]{8}$/);
+        expect(saved.username).not.toBe(username);
+
+        const again = await request(app)
+            .post("/api/auth/register")
+            .set(visitor)
+            .send(person);
+
+        expect(again.status).toBe(409);
+        expect(again.body.message).toMatch(/^That email already has an account/);
+    });
+
     test("Rejects weak passwords and bad usernames", async () => {
         const person = newPerson();
 
@@ -281,7 +307,7 @@ describe("Auth Integration Tests", () => {
             .send({ identifier: `nobody@${DOMAIN}`, password: PASSWORD });
 
         expect(unknown.status).toBe(401);
-        expect(unknown.body.message).toBe("Check your email or username and password.");
+        expect(unknown.body.message).toMatch(/^Check your email or username and password\./);
 
         const forgot = await request(app)
             .post("/api/auth/forgot")

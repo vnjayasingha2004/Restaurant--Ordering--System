@@ -208,8 +208,8 @@
 
 .signin input[type="checkbox"] {
   margin: 0;
-  width: 17px;
-  height: 17px;
+  width: 20px;
+  height: 20px;
   accent-color: var(--garden);
   cursor: pointer;
 }
@@ -621,4 +621,25 @@
   font-size: 0.8125rem;
   line-height: 1.45;
   color: var(--muted);
+}
+
+.signin .last--guest {
+  margin-top: 14px;
+}
+
+/* A bigger area to tap, without moving anything around it. */
+.signin :is(.link, .demo, .remember, .account-foot a) {
+  padding-block: 12px;
+  margin-block: -12px;
+}
+
+.signin .account-foot a:not(.demo) {
+  color: var(--muted);
+  text-decoration: underline;
+  text-decoration-color: var(--wicker);
+  text-underline-offset: 4px;
+}
+
+.signin :is(.link, .demo, .account-foot a) {
+  display: inline-block;
 }
