@@ -22,7 +22,7 @@ table. Staff get live updates over WebSockets when bookings and orders change.
 - **Client:** React, React Router, TypeScript, Vite, plain CSS, GSAP
 - **Server:** Node.js, Express, Socket.IO, zod
 - **Database:** MongoDB 7 with Mongoose
-- **Testing:** Jest and Supertest
+- **Testing:** Jest and Supertest (server), Node's test runner (client)
 - **CI/CD:** GitHub Actions
 
 ## Getting started
@@ -38,16 +38,27 @@ can use a MongoDB Atlas cluster instead.
    docker compose up -d
    ```
 
-2. Start the server (runs on http://localhost:5000):
+2. Set up the server:
 
    ```bash
    cd server
-   cp .env.example .env    # then fill in the values
    npm install
+   npm run setup           # makes .env with its own secrets
+   ```
+
+   The defaults in `.env` already match the Docker database. Before the next step,
+   set `SEED_ACCOUNT_PASSWORD` in `server/.env` to a password of at least 15
+   characters. If you use Atlas, also put your database's name in the three
+   `..._SEED_DATABASE` lines: the seed refuses to touch any other database.
+
+3. Fill the empty database and start the server (http://localhost:5000):
+
+   ```bash
+   npm run seed            # the menu, the nine tables and the test accounts
    npm run dev
    ```
 
-3. Start the client (runs on http://localhost:5173):
+4. Start the client (http://localhost:5173) in a second terminal:
 
    ```bash
    cd client
@@ -56,8 +67,24 @@ can use a MongoDB Atlas cluster instead.
    ```
 
    In development the client sends `/api` requests to the server through the
-   Vite proxy, so no extra setup is needed. For a deployed build, set
-   `VITE_API_URL` to the server's address.
+   Vite proxy, so no extra setup is needed. To put the site
+   online, see [docs/deployment.md](docs/deployment.md).
+
+### Signing in
+
+`npm run seed` makes one account for each role. They all use the password you set in
+`SEED_ACCOUNT_PASSWORD`.
+
+| Username        | Opens                                     |
+|-----------------|-------------------------------------------|
+| `test_customer` | My bookings, orders kept with the account |
+| `test_staff`    | `/staff` (kitchen) and `/staff/bookings`  |
+| `test_courier`  | `/rider`, signs in at `/rider/sign-in`    |
+| `test_admin`    | All team screens and `/admin`             |
+
+New customers get a six-digit code by email. Without the `SMTP_*` settings the server
+prints the code in its own console instead, so sign-up still works on your computer.
+After filling them in, `npm run mail:check` tells you if they work.
 
 ## Useful scripts
 
@@ -66,6 +93,10 @@ can use a MongoDB Atlas cluster instead.
 | `client` | `npm run dev`       | Start the dev server                  |
 | `client` | `npm run lint`      | Lint the code                         |
 | `client` | `npm run build`     | Type check and build for production   |
+| `client` | `npm test`          | Run the client unit tests             |
+| `server` | `npm run setup`     | Make `.env` with new secrets          |
+| `server` | `npm run seed`      | Add the menu, tables and accounts     |
+| `server` | `npm run mail:check`| Test the email settings               |
 | `server` | `npm run dev`       | Start the API with auto-reload        |
 | `server` | `npm run typecheck` | Type check only                       |
 | `server` | `npm test`          | Build, then run the Jest tests        |

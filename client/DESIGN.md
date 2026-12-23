@@ -185,8 +185,8 @@ You book a table by walking into the dining room at blue hour.
    panel slides in (a bottom sheet on phones, with the picture shifted up so the table stays in
    view). The URL keeps the choice (`?date&time&guests&for&table`).
 5. **Confirming**: the booking is made only by the server. Not signed in: "Sign in to confirm",
-   with a link that brings you back to the same table. Server unreachable: an honest "nothing
-   was booked". Booked: that table's candle warms up, and "Back to home" walks you out
+   with a link that brings you back to the same table. Lost connection: it says so and asks
+   you to press Confirm again; the server never books the same table twice for you. Booked: that table's candle warms up, and "Back to home" walks you out
    through the door.
 
 **The simple view.** A 2D floor plan (`FloorPlan.tsx`) with the same tables as real buttons.
@@ -264,7 +264,7 @@ structure, red buttons or red grounds, a percentage-counter preloader, a marquee
 system fonts as the display face, hot-linked images.
 
 Also never the template "tells" that pile up into a site nobody designed (each looks harmless
-alone; together they read as AI-made):
+alone; together they make a site look generic):
 - An arrow on every button. Only the one main action on a screen gets one (the hero's "Order now").
 - Numbered sections or lists ("01", "02") when the order means nothing.
 - Dots between words in visible copy. Write it as a sentence ("Tue 15 Dec at 19.00, 2 guests");
