@@ -38,7 +38,7 @@ export const registerSchema = z.object({
     firstName: name,
     lastName: name,
     phone,
-    username,
+    username: username.optional(),
     email,
     password: newPassword
 });
@@ -65,6 +65,7 @@ export const resetSchema = z.object({
 });
 
 export const accountSchema = registerSchema.extend({
+    username,
     role: z.enum(USER_ROLES)
 });
 

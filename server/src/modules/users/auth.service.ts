@@ -1,3 +1,5 @@
+import { randomBytes } from "node:crypto";
+
 import { Types, isValidObjectId } from "mongoose";
 
 import { ApiError } from "../../utils/ApiError";
@@ -14,6 +16,8 @@ import { User, UserRole } from "./user.model";
 
 const MAX_FAILED_LOGINS = 5;
 const LOCK_MS = 15 * 60 * 1000;
+const WRONG_SIGN_IN =
+    "Check your email or username and password. Five wrong tries lock an account for 15 minutes.";
 const SHORT_SESSION_MS = 12 * 60 * 60 * 1000;
 const LONG_SESSION_MS = 30 * 24 * 60 * 60 * 1000;
 const UNVERIFIED_MS = 24 * 60 * 60 * 1000;
@@ -126,9 +130,17 @@ async function claimLoginAttempt(userId: Types.ObjectId) {
     ).select("+passwordHash");
 }
 
-export async function registerCustomer(input: NewAccountInput) {
+function makeUsername(firstName: string) {
+    const start = firstName.toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 20) || "guest";
+
+    return `${start}_${randomBytes(4).toString("hex")}`;
+}
+
+export async function registerCustomer(
+    input: Omit<NewAccountInput, "username"> & { username?: string }
+) {
     const email = input.email.toLowerCase();
-    const username = input.username.toLowerCase();
+    const username = input.username?.toLowerCase() ?? makeUsername(input.firstName);
 
     await User.deleteMany({
         role: "customer",
@@ -140,7 +152,12 @@ export async function registerCustomer(input: NewAccountInput) {
     const taken = await User.exists({ $or: [{ email }, { username }] });
 
     if (taken) {
-        throw new ApiError(409, "That email or username is already in use.");
+        throw new ApiError(
+            409,
+            input.username
+                ? "That email or username is already in use."
+                : "That email already has an account. Sign in, or reset your password."
+        );
     }
 
     const user = await createUser({
@@ -202,19 +219,19 @@ export async function signIn(identifier: string, password: string, remember: boo
         dummyHash ??= hashPassword("not a real password");
         await checkPassword(password, await dummyHash);
 
-        throw new ApiError(401, "Check your email or username and password.");
+        throw new ApiError(401, WRONG_SIGN_IN);
     }
 
     const user = await claimLoginAttempt(account._id);
 
     if (!user) {
-        throw new ApiError(429, "Too many attempts. Try again in 15 minutes.");
+        throw new ApiError(429, "Too many wrong tries. Wait 15 minutes, or reset your password to get in now.");
     }
 
     const correct = await checkPassword(password, user.passwordHash);
 
     if (!correct) {
-        throw new ApiError(401, "Check your email or username and password.");
+        throw new ApiError(401, WRONG_SIGN_IN);
     }
 
     await User.updateOne(

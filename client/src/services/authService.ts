@@ -9,7 +9,6 @@ export interface RegisterInput {
   firstName: string;
   lastName: string;
   phone: string;
-  username: string;
   email: string;
   password: string;
 }
