@@ -42,11 +42,16 @@ export interface TrackingOrder {
   orderNumber: string;
   status: OrderStatus;
   orderType: OrderType;
-  items: { name: string; quantity: number }[];
+  items: { name: string; quantity: number; lineTotal?: number; options?: string[] }[];
+  subtotal?: number;
+  deliveryFee?: number;
   totalAmount: number;
+  paymentMethod?: "cash" | "card";
+  paymentStatus?: "pending" | "paid" | "failed" | "refunded";
+  notes?: string;
   riderLocation: (LatLng & { updatedAt: string }) | null;
   statusHistory: { status: OrderStatus; changedAt: string }[];
-  /** Why the kitchen turned the order down, when it did. */
+  /** Why the order was turned down or cancelled, when it was. */
   rejectionReason?: string | null;
   createdAt: string;
   updatedAt: string;
@@ -57,6 +62,8 @@ export interface SavedOrder {
   trackingToken: string;
   orderType: "delivery" | "takeaway";
   home?: LatLng;
+  /** Only ever kept on this device. */
+  address?: string;
   placedAt: string;
 }
 
@@ -72,6 +79,8 @@ export interface StaffOrder {
   paymentMethod: "cash" | "card";
   deliveryAddress?: DeliveryAddress;
   notes?: string;
+  /** Who is delivering it, once a rider has taken it. */
+  rider?: { name: string; phone: string } | null;
   createdAt: string;
 }
 

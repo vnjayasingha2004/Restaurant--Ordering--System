@@ -25,34 +25,61 @@ const COLUMNS: { id: string; title: string; statuses: OrderStatus[]; empty: stri
 
 const DONE: OrderStatus[] = ["delivered", "collected", "served", "rejected", "cancelled"];
 
-type Action = { label: string; status: OrderStatus; quiet?: boolean; confirm?: string };
+type StopStatus = "rejected" | "cancelled";
+
+type Action = { label: string; status: OrderStatus; quiet?: boolean; askReason?: boolean; confirm?: boolean };
+
+const REJECT_REASONS = [
+  "The kitchen is too busy right now.",
+  "A dish in this order has sold out.",
+  "The address is outside our delivery area.",
+  "The kitchen is about to close.",
+];
+
+const CANCEL_REASONS = [
+  "Nobody was at the address.",
+  "The customer asked us to cancel.",
+  "The order was not collected.",
+  "Something went wrong with this order. We are sorry.",
+];
+
+const REASONS: Record<StopStatus, string[]> = { rejected: REJECT_REASONS, cancelled: CANCEL_REASONS };
+
+const CANCEL: Action = { label: "Cancel", status: "cancelled", quiet: true, askReason: true };
 
 function actionsFor(order: StaffOrder): Action[] {
   switch (order.status) {
     case "pending":
       return [
         { label: "Accept", status: "accepted" },
-        { label: "Reject", status: "rejected", quiet: true, confirm: "Tap again to reject" },
+        { label: "Reject", status: "rejected", quiet: true, askReason: true },
       ];
     case "accepted":
-      return [{ label: "Start cooking", status: "preparing" }];
+      return [{ label: "Start cooking", status: "preparing" }, CANCEL];
     case "preparing":
-      if (order.orderType === "takeaway") return [{ label: "Ready to collect", status: "ready_for_collection" }];
-      if (order.orderType === "dine_in") return [{ label: "Ready", status: "ready" }];
-      return [];
+      if (order.orderType === "takeaway") return [{ label: "Ready to collect", status: "ready_for_collection" }, CANCEL];
+      if (order.orderType === "dine_in") return [{ label: "Ready", status: "ready" }, CANCEL];
+      return [{ label: "Ready for rider", status: "ready_for_pickup" }, CANCEL];
     case "ready_for_collection":
-    case "ready_for_pickup":
-      return [{ label: "Collected", status: "collected" }];
+      return [{ label: "Collected and paid", status: "collected" }, CANCEL];
     case "ready":
       return [{ label: "Served", status: "served" }];
+    case "ready_for_pickup":
+      return [CANCEL];
+    case "out_for_delivery":
+      return [
+        { label: "Give to another rider", status: "ready_for_pickup", quiet: true, confirm: true },
+        { label: "Delivered and paid", status: "delivered", quiet: true, confirm: true },
+        CANCEL,
+      ];
     default:
       return [];
   }
 }
 
 function waitingNote(order: StaffOrder): string | null {
-  if (order.orderType === "delivery" && order.status === "preparing") return "A rider picks it up when it's ready.";
-  if (order.status === "out_for_delivery") return "With the rider.";
+  if (order.status === "ready_for_pickup") return "Waiting for a rider to take it.";
+  if (order.status === "out_for_delivery") return order.rider ? `With ${order.rider.name}, ${order.rider.phone}` : "With the rider.";
   return null;
 }
 
@@ -103,13 +130,13 @@ function useStaffOrders(mode: Mode) {
     };
   }, [mode, load]);
 
-  const move = async (order: StaffOrder, status: OrderStatus) => {
+  const move = async (order: StaffOrder, status: OrderStatus, note?: string) => {
     if (mode === "preview") {
       setOrders((current) => current.map((item) => (item._id === order._id ? { ...item, status } : item)));
       return;
     }
     try {
-      await setOrderStatus(order._id, status);
+      await setOrderStatus(order._id, status, note);
       setError(null);
     } catch (failure) {
       const reason = describeFailure(failure);
@@ -134,9 +161,12 @@ function OrderCard({ order, now, fresh, onMove }: {
   order: StaffOrder;
   now: number;
   fresh: boolean;
-  onMove: (status: OrderStatus) => Promise<void>;
+  onMove: (status: OrderStatus, note?: string) => Promise<void>;
 }) {
+  const [choosing, setChoosing] = useState<StopStatus | null>(null);
   const [armed, setArmed] = useState<OrderStatus | null>(null);
+  const [reason, setReason] = useState("");
+  const [otherReason, setOtherReason] = useState("");
   const [busy, setBusy] = useState(false);
   const note = waitingNote(order);
   const waitedLong = order.status === "pending" && now - new Date(order.createdAt).getTime() > 5 * 60000;
@@ -148,14 +178,29 @@ function OrderCard({ order, now, fresh, onMove }: {
   }, [armed]);
 
   const press = async (action: Action) => {
+    if (action.askReason) {
+      const status = action.status as StopStatus;
+      setReason(REASONS[status][0]);
+      setChoosing(status);
+      return;
+    }
     if (action.confirm && armed !== action.status) {
       setArmed(action.status);
       return;
     }
+    setArmed(null);
     setBusy(true);
     await onMove(action.status);
     setBusy(false);
-    setArmed(null);
+  };
+
+  const stop = async () => {
+    const note = reason === "other" ? otherReason.trim() : reason;
+    if (!note || !choosing) return;
+    setBusy(true);
+    await onMove(choosing, note);
+    setBusy(false);
+    setChoosing(null);
   };
 
   return (
@@ -168,13 +213,6 @@ function OrderCard({ order, now, fresh, onMove }: {
         </p>
       </header>
 
-      <p className="order-card__customer">
-        {order.customerName}
-        <a className="order-card__phone numerals" href={`tel:${order.customerPhone.replace(/\s/g, "")}`}>
-          {order.customerPhone}
-        </a>
-      </p>
-
       <ul className="order-card__items" role="list">
         {order.items.map((item, index) => (
           <li key={index}>
@@ -182,24 +220,33 @@ function OrderCard({ order, now, fresh, onMove }: {
             <span>
               {item.name}
               {item.selectedOptions && item.selectedOptions.length > 0 && (
-                <small> · {item.selectedOptions.map((option) => option.optionName).join(", ")}</small>
+                <small>{item.selectedOptions.map((option) => option.optionName).join(", ")}</small>
               )}
             </span>
           </li>
         ))}
       </ul>
 
-      {order.notes && <p className="order-card__notes">“{order.notes}”</p>}
-
-      {order.deliveryAddress && (
-        <p className="order-card__address">
-          {order.deliveryAddress.addressLine1}, {order.deliveryAddress.city}
+      {order.notes && (
+        <p className="order-card__notes">
+          <span className="label">Note</span> {order.notes}
         </p>
       )}
 
       <footer className="order-card__foot">
-        <p className="order-card__total numerals">
-          {formatLkr(order.totalAmount)} <span className="order-card__pay">{order.paymentMethod === "cash" ? "Cash" : "Card"}</span>
+        <p className="order-card__customer">
+          {order.customerName} ·{" "}
+          <a className="order-card__phone numerals" href={`tel:${order.customerPhone.replace(/\s/g, "")}`}>
+            {order.customerPhone}
+          </a>
+          {" · "}
+          <span className="numerals">{formatLkr(order.totalAmount)}</span> {order.paymentMethod === "cash" ? "cash" : "card"}
+          {order.deliveryAddress && (
+            <>
+              <br />
+              {order.deliveryAddress.addressLine1}, {order.deliveryAddress.city}
+            </>
+          )}
         </p>
         <div className="order-card__actions">
           {note && <p className="order-card__note">{note}</p>}
@@ -211,10 +258,50 @@ function OrderCard({ order, now, fresh, onMove }: {
               disabled={busy}
               onClick={() => press(action)}
             >
-              {armed === action.status && action.confirm ? action.confirm : action.label}
+              {armed === action.status ? "Tap again to confirm" : action.label}
             </button>
           ))}
         </div>
+        {choosing && (
+          <fieldset className="reject-reason">
+            <legend className="label">
+              {choosing === "rejected" ? "Why can't we take it?" : "Why is it cancelled?"} The customer sees this.
+            </legend>
+            {REASONS[choosing].map((text) => (
+              <label key={text} className="reject-reason__option">
+                <input type="radio" name={`reason-${order._id}`} checked={reason === text} onChange={() => setReason(text)} />
+                {text}
+              </label>
+            ))}
+            <label className="reject-reason__option">
+              <input type="radio" name={`reason-${order._id}`} checked={reason === "other"} onChange={() => setReason("other")} />
+              Something else
+            </label>
+            {reason === "other" && (
+              <input
+                className="reject-reason__other"
+                aria-label="Reason for the customer"
+                maxLength={200}
+                autoFocus
+                value={otherReason}
+                onChange={(event) => setOtherReason(event.target.value)}
+              />
+            )}
+            <div className="order-card__actions">
+              <button
+                type="button"
+                className="button reject-reason__confirm"
+                disabled={busy || (reason === "other" && !otherReason.trim())}
+                onClick={stop}
+              >
+                {choosing === "rejected" ? "Reject order" : "Cancel order"}
+              </button>
+              <button type="button" className="button button--ghost order-card__quiet" onClick={() => setChoosing(null)}>
+                Keep it
+              </button>
+            </div>
+          </fieldset>
+        )}
       </footer>
     </article>
   );
@@ -295,7 +382,7 @@ function Board({ mode }: { mode: Mode }) {
                       order={order}
                       now={now}
                       fresh={freshIds.has(order._id)}
-                      onMove={(status) => move(order, status)}
+                      onMove={(status, note) => move(order, status, note)}
                     />
                   ))
                 )}

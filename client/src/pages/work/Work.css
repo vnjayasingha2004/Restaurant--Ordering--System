@@ -559,3 +559,756 @@
 .rider-card__main[data-armed] {
   --button-bg: var(--timber);
 }
+
+/* ------------------------------------------------------------ Team links */
+.work-bar__nav {
+  display: flex;
+  gap: var(--space-2xs);
+  margin-left: auto;
+  overflow-x: auto;
+}
+
+.work-bar__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0 var(--space-s);
+  border-radius: var(--radius-s);
+  color: var(--color-text-muted);
+  font-size: var(--text-s);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.work-bar__link:hover {
+  color: var(--timber);
+}
+
+.work-bar__link[aria-current="page"] {
+  background: var(--linen);
+  color: var(--timber);
+  font-weight: 600;
+}
+
+/* ------------------------------------------------------------ Bookings */
+.booking-day {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2xs);
+}
+
+.booking-day__pick input {
+  min-height: 2.75rem;
+  padding: 0 var(--space-xs);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-s);
+  background: var(--lime);
+  color: inherit;
+  font: inherit;
+}
+
+.booking-day__summary {
+  margin: 0 0 var(--space-m);
+  color: var(--color-text-muted);
+}
+
+.booking-columns {
+  grid-template-columns: repeat(2, minmax(17rem, 1fr));
+  max-width: 60rem;
+}
+
+.booking-card__meta {
+  margin: 0;
+  font-size: var(--text-s);
+}
+
+.table-strip {
+  margin-bottom: var(--space-m);
+}
+
+.table-strip__title {
+  margin: 0 0 var(--space-xs);
+  color: var(--color-text-muted);
+}
+
+.table-strip__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.table-strip__table {
+  display: grid;
+  gap: 0.15rem;
+  min-width: 7rem;
+  padding: var(--space-xs) var(--space-s);
+  border: 1px solid var(--color-line);
+  border-left: 4px solid var(--garden);
+  border-radius: var(--radius-s);
+  background: var(--lime);
+}
+
+.table-strip__table[data-state="occupied"] {
+  border-left-color: var(--wicker);
+}
+
+.table-strip__table[data-state="cleaning"] {
+  border-left-color: var(--chilli);
+  background: color-mix(in srgb, var(--chilli) 6%, var(--lime));
+}
+
+.table-strip__table[data-state="maintenance"] {
+  border-left-color: var(--timber-soft);
+  opacity: 0.7;
+}
+
+.table-strip__number {
+  font-weight: 600;
+}
+
+.table-strip__state {
+  font-size: var(--text-s);
+  color: var(--color-text-muted);
+}
+
+.table-strip__ready {
+  margin-top: var(--space-2xs);
+  min-height: 2.5rem;
+  font-size: var(--text-s);
+}
+
+/* ------------------------------------------------------------ Manage */
+.admin {
+  max-width: 60rem;
+}
+
+.admin__saved {
+  min-height: 1.4em;
+  margin: 0 0 var(--space-s);
+  color: var(--garden);
+  font-size: var(--text-s);
+}
+
+.admin-panel {
+  display: grid;
+  gap: var(--space-m);
+}
+
+.admin-panel__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-s);
+}
+
+.admin-panel__intro {
+  margin: 0;
+  max-width: 38rem;
+  color: var(--color-text-muted);
+  font-size: var(--text-s);
+}
+
+.admin-group__title {
+  margin: 0 0 var(--space-xs);
+  color: var(--color-text-muted);
+}
+
+.admin-list {
+  display: grid;
+  gap: var(--space-xs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.admin-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-s);
+  padding: var(--space-xs) var(--space-s);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-s);
+  background: var(--lime);
+}
+
+.admin-row[data-off] {
+  background: var(--linen);
+}
+
+.admin-row__main p {
+  margin: 0;
+}
+
+.admin-row__name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-xs);
+  font-weight: 500;
+}
+
+.admin-row__meta {
+  font-size: var(--text-s);
+  color: var(--color-text-muted);
+}
+
+.admin-row__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2xs);
+}
+
+.admin-row__actions .button {
+  min-height: 2.75rem;
+  padding-inline: var(--space-s);
+  font-size: var(--text-s);
+}
+
+.admin-row__remove {
+  color: var(--chilli);
+}
+
+.admin-tag {
+  padding: 0.05rem 0.4rem;
+  border-radius: var(--radius-s);
+  background: var(--timber);
+  color: var(--lime);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.admin-card {
+  padding: var(--space-s) var(--space-m) var(--space-m);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-s);
+  background: var(--linen);
+  list-style: none;
+}
+
+.admin-card__title {
+  margin: 0 0 var(--space-s);
+  font-size: var(--text-l);
+}
+
+.admin-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+  gap: var(--space-s);
+}
+
+.admin-field {
+  display: grid;
+  min-width: 0;
+  gap: var(--space-2xs);
+}
+
+.admin-field--wide,
+.admin-form__actions {
+  grid-column: 1 / -1;
+}
+
+.admin-field input,
+.admin-field select,
+.admin-field textarea {
+  width: 100%;
+  min-width: 0;
+  min-height: 2.75rem;
+  padding: var(--space-2xs) var(--space-xs);
+  border: 1px solid color-mix(in srgb, var(--timber) 50%, transparent);
+  border-radius: var(--radius-s);
+  background: var(--lime);
+  color: inherit;
+  font: inherit;
+}
+
+.admin-field--small select {
+  min-height: 2.75rem;
+}
+
+.admin-form__actions,
+.admin-inline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--space-xs);
+}
+
+@media (max-width: 30rem) {
+  .work-bar__tag {
+    display: none;
+  }
+
+  .work-bar__link {
+    padding-inline: var(--space-xs);
+  }
+
+  .admin .kitchen-board__filters {
+    flex-wrap: wrap;
+  }
+
+  .admin .kitchen-board__filter {
+    padding-inline: var(--space-s);
+    white-space: nowrap;
+  }
+}
+
+/* ------------------------------------------------------------ Booking card: the four things a host needs at a glance */
+.booking-card__facts {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr 0.8fr 0.8fr;
+  gap: var(--space-xs);
+  margin: 0;
+}
+
+.booking-card__facts div {
+  display: grid;
+  gap: 0.1rem;
+}
+
+.booking-card__facts dt {
+  color: var(--color-text-muted);
+  font-size: 0.7rem;
+}
+
+.booking-card__facts dd {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  font-weight: 600;
+  line-height: 1.05;
+}
+
+.booking-card__table dd {
+  font-size: 2.1rem;
+  color: var(--garden);
+}
+
+.booking-card__until {
+  margin: 0;
+  font-size: var(--text-s);
+  color: var(--color-text-muted);
+}
+
+.booking-card__late {
+  justify-self: start;
+  margin: 0;
+  padding: 0.1rem 0.5rem;
+  border-radius: var(--radius-s);
+  background: var(--chilli);
+  color: var(--lime);
+}
+
+/* ------------------------------------------------------------ Kitchen card: the dishes first */
+.order-card__items {
+  gap: var(--space-xs);
+  font-size: 1.2rem;
+  font-weight: 500;
+  line-height: 1.25;
+}
+
+.order-card__items li {
+  grid-template-columns: 2.6rem minmax(0, 1fr);
+}
+
+.order-card__qty {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  line-height: 1;
+  color: var(--garden);
+}
+
+.order-card__items small {
+  display: block;
+  font-size: var(--text-s);
+  font-weight: 400;
+}
+
+.order-card__notes {
+  border-left-color: var(--chilli);
+  background: color-mix(in srgb, var(--chilli) 10%, transparent);
+  font-size: var(--text-m);
+  font-weight: 500;
+}
+
+.order-card__notes .label {
+  margin-right: var(--space-2xs);
+  color: var(--chilli);
+}
+
+.order-card__customer {
+  display: block;
+  font-size: var(--text-s);
+  font-weight: 400;
+  color: var(--color-text-muted);
+}
+
+.order-card__customer .order-card__phone {
+  font-size: inherit;
+}
+
+.reject-reason {
+  display: grid;
+  gap: var(--space-2xs);
+  margin: var(--space-xs) 0 0;
+  padding: var(--space-s);
+  border: 1px solid color-mix(in srgb, var(--chilli) 40%, transparent);
+  border-radius: var(--radius-s);
+  background: color-mix(in srgb, var(--chilli) 5%, var(--lime));
+}
+
+.reject-reason legend {
+  padding-inline: var(--space-2xs);
+  color: var(--chilli);
+}
+
+.reject-reason__option {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  min-height: 2.5rem;
+  font-size: var(--text-s);
+  cursor: pointer;
+}
+
+.reject-reason__option input {
+  accent-color: var(--chilli);
+  width: 1.1rem;
+  height: 1.1rem;
+}
+
+.reject-reason__other {
+  min-height: 2.75rem;
+  padding: 0 var(--space-xs);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-s);
+  background: var(--lime);
+  font: inherit;
+}
+
+.reject-reason__confirm {
+  background: var(--chilli);
+  border-color: var(--chilli);
+}
+
+/* ------------------------------------------------------------ Table strip: colour you can read across the room
+   Red = someone is sitting there. Green = free. Amber = needs a wipe. Grey = not in use today. */
+.table-strip__table {
+  border-left-width: 1px;
+  border-color: transparent;
+}
+
+.table-strip__table[data-state="available"] {
+  background: color-mix(in srgb, #2f8a4e 26%, var(--lime));
+  border-color: color-mix(in srgb, #2f8a4e 60%, transparent);
+}
+
+.table-strip__table[data-state="available"] .table-strip__state {
+  color: var(--garden);
+  font-weight: 600;
+}
+
+.table-strip__table[data-state="occupied"] {
+  background: #c62d22;
+  border-color: #c62d22;
+  color: #fff;
+}
+
+.table-strip__table[data-state="occupied"] .table-strip__state {
+  color: #fff;
+  font-weight: 600;
+}
+
+.table-strip__table[data-state="cleaning"] {
+  background: #f2b33d;
+  border-color: #e0a12b;
+  color: var(--timber);
+}
+
+.table-strip__table[data-state="cleaning"] .table-strip__state {
+  color: var(--timber);
+  font-weight: 600;
+}
+
+.table-strip__table[data-state="maintenance"] {
+  background: repeating-linear-gradient(135deg, var(--linen) 0 8px, color-mix(in srgb, var(--timber) 8%, var(--linen)) 8px 16px);
+  border-color: var(--color-line);
+  opacity: 1;
+}
+
+.table-strip__table[data-state="maintenance"] .table-strip__number {
+  text-decoration: line-through;
+  color: var(--color-text-muted);
+}
+
+.table-strip__number {
+  font-size: 1.25rem;
+}
+
+.table-strip__table {
+  min-width: 8.5rem;
+}
+
+/* A cellar bottle the guests reserved: the bar needs it ready before they sit. */
+.booking-card__bottle {
+  padding: var(--space-2xs) var(--space-xs);
+  border-left: 3px solid #b7791f;
+  background: color-mix(in srgb, #f0b46a 22%, transparent);
+  font-weight: 600;
+}
+
+.booking-card__bottle .label {
+  margin-right: var(--space-2xs);
+  font-weight: 400;
+}
+
+/* ------------------------------------------------------------ Account */
+.work-bar__account {
+  margin-left: auto;
+}
+
+.work-bar__nav + .work-bar__account {
+  margin-left: var(--space-s);
+}
+
+/* ------------------------------------------------------------ Rider sign-in and alerts */
+.rider-sign-in {
+  max-width: 24rem;
+  margin-inline: auto;
+  padding-top: var(--space-m);
+}
+
+.rider-sign-in__lead {
+  margin: var(--space-xs) 0 var(--space-m);
+  color: var(--color-text-muted);
+}
+
+.rider-sign-in__form {
+  display: grid;
+  gap: var(--space-s);
+}
+
+.rider-sign-in__form .admin-field input {
+  min-height: 3.25rem;
+  padding-inline: var(--space-s);
+  font-size: 1.05rem;
+}
+
+.rider-sign-in__form .work-error {
+  margin: 0;
+}
+
+.rider-sign-in__show {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  min-height: 2.75rem;
+}
+
+.rider-sign-in__show input {
+  width: 1.25rem;
+  height: 1.25rem;
+  accent-color: var(--garden);
+}
+
+.rider-sign-in__help {
+  margin-top: var(--space-m);
+  font-size: var(--text-s);
+}
+
+.rider__alerts {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-s);
+  padding: var(--space-s);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-s);
+  background: var(--linen);
+}
+
+.rider__alerts p {
+  margin: 0;
+  font-size: var(--text-s);
+}
+
+.rider__alerts .button {
+  flex: none;
+}
+
+/* ------------------------------------------------------------ Sales */
+.sales-totals {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: var(--space-s) var(--space-m);
+  margin: 0;
+}
+
+.sales-totals dt {
+  color: var(--color-text-muted);
+  font-size: var(--text-s);
+}
+
+.sales-totals dd {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 2rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.sales-days {
+  margin: 0;
+}
+
+.sales-days__bars {
+  display: flex;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sales-days__bars li {
+  flex: 1;
+  min-width: 0;
+}
+
+.sales-days__day {
+  position: relative;
+  display: flex;
+  align-items: end;
+  justify-content: center;
+  width: 100%;
+  height: 11rem;
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid var(--timber-soft);
+  background: none;
+  cursor: default;
+}
+
+.sales-days__bar {
+  width: 100%;
+  max-width: 3rem;
+  border-radius: 4px 4px 0 0;
+  background: var(--garden);
+}
+
+.sales-days__day:hover .sales-days__bar,
+.sales-days__day:focus-visible .sales-days__bar {
+  background: color-mix(in srgb, var(--garden) 70%, var(--wicker));
+}
+
+.sales-days__tip {
+  position: absolute;
+  bottom: calc(100% + 0.25rem);
+  left: 50%;
+  z-index: 1;
+  display: none;
+  padding: var(--space-xs);
+  border-radius: var(--radius-s);
+  background: var(--timber);
+  color: var(--lime);
+  font-size: 0.8rem;
+  text-align: left;
+  white-space: nowrap;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.sales-days__day:hover .sales-days__tip,
+.sales-days__day:focus-visible .sales-days__tip {
+  display: grid;
+}
+
+.sales-days__bars li:first-child .sales-days__tip {
+  left: 0;
+  transform: none;
+}
+
+.sales-days__bars li:last-child .sales-days__tip {
+  right: 0;
+  left: auto;
+  transform: none;
+}
+
+.sales-days__label {
+  display: flex;
+  justify-content: center;
+  height: 1.5rem;
+  margin-top: 0.35rem;
+  color: var(--color-text-muted);
+  font-size: 0.75rem;
+  white-space: nowrap;
+}
+
+.sales-splits {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
+  gap: var(--space-m) var(--space-l);
+}
+
+.sales-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-s);
+}
+
+.sales-table th,
+.sales-table td {
+  padding: var(--space-xs) 0;
+  border-bottom: 1px solid var(--color-line);
+  font-weight: 400;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.sales-table th {
+  font-weight: 500;
+  text-align: left;
+  white-space: normal;
+}
+
+.sales-table td {
+  padding-left: var(--space-s);
+}
+
+/* ------------------------------------------------------------ Phone bookings, moving a table */
+.booking-day__summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-s) var(--space-m);
+}
+
+.booking-day__add {
+  min-height: 2.75rem;
+}
+
+.phone-booking {
+  margin-bottom: var(--space-m);
+  padding: var(--space-m);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-s);
+  background: var(--color-surface);
+}
+
+.booking-card__guest {
+  margin: 0;
+  font-weight: 600;
+}
+
+.booking-card__move {
+  display: grid;
+  gap: var(--space-s);
+  padding-top: var(--space-s);
+  border-top: 1px solid var(--color-line);
+}

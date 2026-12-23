@@ -33,6 +33,7 @@ const router = createBrowserRouter([
       { path: "track/:orderNumber", lazy: trackingPage },
       { path: "about", lazy: () => import("./pages/AboutPage").then((page) => ({ Component: page.AboutPage })) },
       { path: "cellar", lazy: () => import("./pages/CellarPage").then((page) => ({ Component: page.CellarPage })) },
+      { path: "bookings", lazy: () => import("./pages/MyBookingsPage").then((page) => ({ Component: page.MyBookingsPage })) },
       { path: "privacy", lazy: () => import("./pages/PrivacyPage").then((page) => ({ Component: page.PrivacyPage })) },
       { path: "sign-in", lazy: () => import("./pages/SignInPage").then((page) => ({ Component: page.SignInPage })) },
       { path: "*", element: <NotFoundPage /> },
@@ -42,6 +43,15 @@ const router = createBrowserRouter([
     element: <WorkLayout />,
     children: [
       { path: "staff", lazy: () => import("./pages/work/StaffPage").then((page) => ({ Component: page.StaffPage })) },
+      {
+        path: "staff/bookings",
+        lazy: () => import("./pages/work/BookingsPage").then((page) => ({ Component: page.BookingsPage })),
+      },
+      { path: "admin", lazy: () => import("./pages/work/AdminPage").then((page) => ({ Component: page.AdminPage })) },
+      {
+        path: "rider/sign-in",
+        lazy: () => import("./pages/work/RiderSignInPage").then((page) => ({ Component: page.RiderSignInPage })),
+      },
       { path: "rider", lazy: () => import("./pages/work/RiderPage").then((page) => ({ Component: page.RiderPage })) },
     ],
   },
