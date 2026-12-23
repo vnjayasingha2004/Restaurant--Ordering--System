@@ -1,29 +1,35 @@
 import { RequestHandler } from "express";
 
-export function rateLimit(max: number, windowMinutes: number): RequestHandler {
+export function rateLimit(
+    max: number,
+    windowMinutes: number,
+    message = "Too many orders from this connection. Please try again later."
+): RequestHandler {
     const windowMs = windowMinutes * 60 * 1000;
-    const hits = new Map<string, number[]>();
+    const hits = new Map<string, { count: number; resetAt: number }>();
 
     return (req, res, next) => {
         const now = Date.now();
         const key = req.ip ?? "unknown";
-        const recent = (hits.get(key) ?? []).filter((time) => now - time < windowMs);
+        const current = hits.get(key);
+        const recent = current && current.resetAt > now
+            ? current
+            : { count: 0, resetAt: now + windowMs };
 
-        if (recent.length >= max) {
-            hits.set(key, recent);
-            res.setHeader("Retry-After", Math.ceil(windowMs / 1000));
+        if (recent.count >= max) {
+            res.setHeader("Retry-After", Math.ceil((recent.resetAt - now) / 1000));
             return res.status(429).json({
                 success: false,
-                message: "Too many orders from this connection. Please try again later."
+                message
             });
         }
 
-        recent.push(now);
+        recent.count += 1;
         hits.set(key, recent);
 
         if (hits.size > 5000) {
-            for (const [ip, times] of hits) {
-                if (times.every((time) => now - time >= windowMs)) {
+            for (const [ip, { resetAt }] of hits) {
+                if (resetAt <= now) {
                     hits.delete(ip);
                 }
             }

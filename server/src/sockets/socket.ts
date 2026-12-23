@@ -4,6 +4,8 @@ import { Server as HttpServer } from "node:http";
 
 import { getOrderTracking } from "../modules/orders/orderTracking.service";
 import { updateRiderLocation } from "../modules/orders/orderLocation.service";
+import { getSessionUser } from "../modules/users/auth.service";
+import { readCookie, SESSION_COOKIE } from "../utils/cookies";
 
 interface ReservationCreatedPayload {
     reservationId: string;
@@ -90,6 +92,8 @@ interface InterServerEvents {}
 interface SocketData {
     userId?: string;
     role?: "customer" | "staff" | "admin" | "courier";
+    token?: string;
+    watching?: number;
     lastLocationAt?: Record<string, number>;
 }
 
@@ -99,6 +103,8 @@ type RestaurantSocketServer = Server<
     InterServerEvents,
     SocketData
 >;
+
+const MAX_WATCHED_ORDERS = 20;
 
 let io: RestaurantSocketServer | null = null;
 
@@ -111,18 +117,52 @@ export function initializeSocket(httpServer: HttpServer) {
             origin: clientUrl
         },
         transports: ["websocket"],
+        maxHttpBufferSize: 10_000,
         allowRequest: (req, callback) => {
             callback(null, req.headers.origin === clientUrl);
         }
     });
 
+    io.use((socket, next) => {
+        const token = readCookie(socket.request.headers.cookie, SESSION_COOKIE);
+
+        if (!token) {
+            return next();
+        }
+
+        getSessionUser(token)
+            .then((user) => {
+                if (user) {
+                    socket.data.role = user.role;
+                    socket.data.userId = user.id;
+                    socket.data.token = token;
+                }
+
+                next();
+            })
+            .catch(() => next());
+    });
+
     io.on("connection", (socket) => {
         console.log("Socket connected:", socket.id);
+
+        if (socket.data.userId) {
+            void socket.join(`user:${socket.data.userId}`);
+        }
 
         socket.on("order:watch", async (trackingToken, reply) => {
             if (typeof reply !== "function") {
                 return;
             }
+
+            const watching = (socket.data.watching ?? 0) + 1;
+
+            if (watching > MAX_WATCHED_ORDERS) {
+                reply({ success: false, message: "Too many orders" });
+                return;
+            }
+
+            socket.data.watching = watching;
 
             try {
                 const order = await getOrderTracking(String(trackingToken));
@@ -262,6 +302,24 @@ export function notifyOrderStatusUpdated(payload: OrderStatusPayload) {
     }
 
     io?.to(rooms).emit("order:status-updated", payload);
+}
+
+export function disconnectUser(userId: string) {
+    io?.in(`user:${userId}`).disconnectSockets(true);
+}
+
+export async function checkSocketSessions() {
+    if (!io) {
+        return;
+    }
+
+    for (const socket of io.sockets.sockets.values()) {
+        const { token } = socket.data;
+
+        if (token && !await getSessionUser(token)) {
+            socket.disconnect(true);
+        }
+    }
 }
 
 export function notifyTablesChanged() {
