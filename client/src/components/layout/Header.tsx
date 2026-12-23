@@ -10,6 +10,7 @@ import { Link, NavLink, useLocation } from "react-router-dom";
 
 import { SIGN_IN_PATH, signInHref, useSession } from "../../services/session";
 
+import { AccountMenu } from "./AccountMenu";
 import { BRAND } from "../../config/brand";
 import { NAV_LINKS } from "../../config/navigation";
 import "./Header.css";
@@ -43,13 +44,12 @@ function readUnderneath(header: HTMLElement | null): Underneath {
   return DEFAULT_UNDERNEATH;
 }
 
-/** "Sign in" (back to this page afterwards), or the signed-in diner's name. */
+/** "Sign in" (back to this page afterwards), or the signed-in person's menu. */
 function AccountLink({ className, rolling = false }: { className: string; rolling?: boolean }) {
   const session = useSession();
   const { pathname, search } = useLocation();
   if (session.status === "signed-in") {
-    const first = session.user.name.split(" ")[0];
-    return <span className={className}>{`Hi, ${first}`}</span>;
+    return <AccountMenu user={session.user} className={rolling ? "" : "site-header__account--compact"} />;
   }
   const onSignIn = pathname === SIGN_IN_PATH;
   const label = "Sign in";

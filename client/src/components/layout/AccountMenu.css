@@ -1,0 +1,113 @@
+/* Ownership: Member 1 (project owner) — UI/UX. */
+.account-menu {
+  position: relative;
+}
+
+.account-menu__button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: var(--text-s);
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  cursor: pointer;
+}
+
+.account-menu__initials {
+  display: grid;
+  place-items: center;
+  width: 2.1rem;
+  height: 2.1rem;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+}
+
+.account-menu__first {
+  max-width: 8rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.account-menu__panel {
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  right: 0;
+  z-index: 2;
+  width: max-content;
+  min-width: 14rem;
+  max-width: min(20rem, 88vw);
+  padding: var(--space-s);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-s);
+  background: var(--lime);
+  box-shadow: 0 1rem 2.5rem rgb(29 22 17 / 0.22);
+  color: var(--timber);
+  letter-spacing: 0;
+  text-align: left;
+  text-transform: none;
+}
+
+.account-menu__panel p {
+  margin: 0;
+}
+
+.account-menu__name {
+  font-size: var(--text-m);
+  font-weight: 600;
+}
+
+.account-menu__detail {
+  color: var(--timber-soft);
+  font-size: var(--text-s);
+  font-weight: 400;
+  overflow-wrap: anywhere;
+}
+
+.account-menu__panel ul {
+  display: grid;
+  margin: var(--space-xs) 0;
+  padding: var(--space-xs) 0;
+  border-block: 1px solid var(--color-line);
+  list-style: none;
+}
+
+.account-menu__panel a,
+.account-menu__leave {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--timber);
+  font: inherit;
+  font-size: var(--text-m);
+  font-weight: 500;
+  letter-spacing: 0;
+  text-decoration: none;
+  text-transform: none;
+  cursor: pointer;
+}
+
+.account-menu__panel a:hover,
+.account-menu__leave:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+@media (max-width: 30rem) {
+  .account-menu__first {
+    display: none;
+  }
+}
