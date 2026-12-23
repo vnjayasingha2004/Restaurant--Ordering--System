@@ -1,7 +1,10 @@
 // Ownership: Member 1 (project owner) — UI/UX.
 export type OrderType = "delivery" | "takeaway" | "dine_in";
 
+export type PaymentMethod = "cash" | "card" | "online";
+
 export type OrderStatus =
+  | "awaiting_payment"
   | "pending"
   | "accepted"
   | "preparing"
@@ -33,10 +36,14 @@ export interface CheckoutDetails {
   customerName: string;
   customerPhone: string;
   orderType: "delivery" | "takeaway";
-  paymentMethod: "cash" | "card";
+  paymentMethod: PaymentMethod;
+  /** Only for paying online: PayHere sends the receipt there. */
+  customerEmail?: string;
   deliveryAddress?: DeliveryAddress;
   notes?: string;
 }
+
+export type PaymentStatus = "pending" | "paid" | "failed" | "refunded";
 
 export interface TrackingOrder {
   orderNumber: string;
@@ -46,8 +53,8 @@ export interface TrackingOrder {
   subtotal?: number;
   deliveryFee?: number;
   totalAmount: number;
-  paymentMethod?: "cash" | "card";
-  paymentStatus?: "pending" | "paid" | "failed" | "refunded";
+  paymentMethod?: PaymentMethod;
+  paymentStatus?: PaymentStatus;
   notes?: string;
   riderLocation: (LatLng & { updatedAt: string }) | null;
   statusHistory: { status: OrderStatus; changedAt: string }[];
@@ -76,7 +83,9 @@ export interface StaffOrder {
   status: OrderStatus;
   items: { name: string; quantity: number; selectedOptions?: { optionName: string }[] }[];
   totalAmount: number;
-  paymentMethod: "cash" | "card";
+  paymentMethod: PaymentMethod;
+  paymentStatus?: PaymentStatus;
+  paidAt?: string | null;
   deliveryAddress?: DeliveryAddress;
   notes?: string;
   /** Who is delivering it, once a rider has taken it. */

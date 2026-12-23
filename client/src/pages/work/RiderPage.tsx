@@ -236,7 +236,7 @@ function MyDelivery({ order, onDeliver, onHandBack }: {
       <header className="rider-card__head">
         <p className="rider-card__number numerals">#{order.orderNumber.slice(-4)}</p>
         <p className="rider-card__pay" data-cash={order.paymentMethod === "cash" ? "true" : undefined}>
-          {order.paymentMethod === "cash" ? "Collect cash" : "Card machine"}{" "}
+          {order.paymentMethod === "online" ? "Already paid" : order.paymentMethod === "cash" ? "Collect cash" : "Card machine"}{" "}
           <strong className="numerals">{formatLkr(order.totalAmount)}</strong>
         </p>
       </header>
@@ -255,7 +255,7 @@ function MyDelivery({ order, onDeliver, onHandBack }: {
           Call
         </a>
       </div>
-      <Confirmable label="Delivered and paid" confirm="Tap again to confirm" onPress={onDeliver} />
+      <Confirmable label={order.paymentMethod === "online" ? "Delivered" : "Delivered and paid"} confirm="Tap again to confirm" onPress={onDeliver} />
       <Confirmable quiet label="I can't deliver this" confirm="Tap again to hand it back" onPress={onHandBack} />
     </article>
   );

@@ -13,7 +13,7 @@ import {
   clockTime,
   isClosed,
   isStopped,
-  STATUS_DETAIL,
+  statusDetail,
   STATUS_HEADLINE,
   STATUS_LABEL,
   stepIndex,
@@ -21,6 +21,7 @@ import {
 } from "../../lib/orderStatus";
 import { formatLkr } from "../../lib/price";
 import type { LatLng } from "../../types/order";
+import { PaymentStep } from "./PaymentStep";
 import { useEta, type Tracking } from "./useTracking";
 
 type TrackingViewProps = {
@@ -63,7 +64,7 @@ function CancelOrder({ onCancel }: { onCancel: () => Promise<void> }) {
 }
 
 export function TrackingView({ tracking, home, address, isPreview }: TrackingViewProps) {
-  const { order, rider, live, error, cancel } = tracking;
+  const { order, rider, live, error, cancel, trackingToken } = tracking;
   const eta = useEta(order, rider, home);
   const timelineRef = useRef<HTMLOListElement>(null);
 
@@ -118,8 +119,10 @@ export function TrackingView({ tracking, home, address, isPreview }: TrackingVie
           {stopped && order.rejectionReason && (
             <p className="order-track__reason">{order.rejectionReason}</p>
           )}
-          <p className="order-track__lead">{STATUS_DETAIL[order.status]}</p>
+          <p className="order-track__lead">{statusDetail(order)}</p>
         </div>
+
+        {order.status === "awaiting_payment" && trackingToken && <PaymentStep order={order} trackingToken={trackingToken} />}
 
         {eta.arriveAt && eta.seconds !== undefined && (
           <div className="order-track__eta">
@@ -184,8 +187,8 @@ export function TrackingView({ tracking, home, address, isPreview }: TrackingVie
           </ul>
           {order.paymentMethod && !stopped && (
             <p className="order-track__bill-note">
-              {order.paymentStatus === "paid" ? "Paid" : "To pay"} by {order.paymentMethod}
-              {order.paymentStatus === "paid" ? "." : isDelivery ? ", to the rider." : ", at the counter."}
+              {order.paymentStatus === "paid" ? "Paid" : "To pay"} {order.paymentMethod === "online" ? "online" : `by ${order.paymentMethod}`}
+              {order.paymentStatus === "paid" || order.paymentMethod === "online" ? "." : isDelivery ? ", to the rider." : ", at the counter."}
             </p>
           )}
           {address && <p className="order-track__bill-note">Going to {address}</p>}

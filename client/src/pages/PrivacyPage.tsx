@@ -18,6 +18,12 @@ const SECTIONS: { title: string; body: string[] }[] = [
     ],
   },
   {
+    title: "If you pay online",
+    body: [
+      "You type your card on PayHere's own page. We never see the card number. We send PayHere your name, phone, email, address and the amount, and it tells us whether the payment went through.",
+    ],
+  },
+  {
     title: "When you book a table",
     body: [
       "We keep the date, time, number of guests and any note you add, such as an allergy or a high chair. Our floor staff see this on the evening of your booking.",
@@ -47,7 +53,7 @@ const SECTIONS: { title: string; body: string[] }[] = [
   {
     title: "Who sees it",
     body: [
-      "Only the restaurant's own team. We don't sell your details, and only the map services above get a location.",
+      "Only the restaurant's own team. We don't sell your details. PayHere gets what it needs for an online payment, and only the map services above get a location.",
       "Orders and bookings stay in our records until you ask us to remove them.",
     ],
   },

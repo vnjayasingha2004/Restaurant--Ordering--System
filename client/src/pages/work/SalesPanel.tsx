@@ -19,7 +19,7 @@ const RANGES = [
   { days: 30, label: "30 days" },
 ] as const;
 
-const PAYMENT_LABEL: Record<string, string> = { cash: "Cash", card: "Card" };
+const PAYMENT_LABEL: Record<string, string> = { cash: "Cash", card: "Card", online: "Online" };
 
 function shortDay(date: string, style: "narrow" | "full") {
   return new Intl.DateTimeFormat("en-GB", {
@@ -105,7 +105,7 @@ export function SalesPanel({ mode }: { mode: "live" | "preview" }) {
   return (
     <div className="admin-panel">
       <div className="admin-panel__head">
-        <p className="admin-panel__intro">Finished orders only. An order counts as paid when it is handed over.</p>
+        <p className="admin-panel__intro">Finished orders only. Cash and card count as paid when the order is handed over.</p>
         <div className="kitchen-board__filters" role="group" aria-label="Period">
           {RANGES.map((range) => (
             <button

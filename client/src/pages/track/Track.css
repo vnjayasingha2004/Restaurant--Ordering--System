@@ -416,3 +416,18 @@
   background: color-mix(in srgb, var(--chilli) 8%, transparent);
   font-size: var(--text-l);
 }
+
+.order-track__payment {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-s);
+  margin: 0;
+  padding: var(--space-m);
+  background: var(--linen);
+  border: 1px solid var(--color-line);
+}
+
+.order-track__payment p {
+  margin: 0;
+  max-width: 44ch;
+}

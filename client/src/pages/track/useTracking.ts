@@ -16,6 +16,8 @@ export type Tracking = {
   error: string | null;
   /** Only while the kitchen hasn't accepted it yet. */
   cancel?: () => Promise<void>;
+  /** For paying online from this page. */
+  trackingToken?: string;
 };
 
 export function useLiveTracking(saved: SavedOrder): Tracking {
@@ -23,6 +25,7 @@ export function useLiveTracking(saved: SavedOrder): Tracking {
   const [rider, setRider] = useState<LatLng | null>(null);
   const [live, setLive] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const unpaid = order?.status === "awaiting_payment";
 
   useEffect(() => {
     const controller = new AbortController();
@@ -57,7 +60,7 @@ export function useLiveTracking(saved: SavedOrder): Tracking {
     socket.on("disconnect", onDisconnect);
     socket.on("order:status-updated", onStatus);
     socket.on("order:rider-location", onRider);
-    const poll = window.setInterval(load, 30000);
+    const poll = window.setInterval(load, unpaid ? 5000 : 30000);
 
     return () => {
       controller.abort();
@@ -67,7 +70,7 @@ export function useLiveTracking(saved: SavedOrder): Tracking {
       socket.off("order:status-updated", onStatus);
       socket.off("order:rider-location", onRider);
     };
-  }, [saved.orderNumber, saved.trackingToken]);
+  }, [saved.orderNumber, saved.trackingToken, unpaid]);
 
   const cancel = async () => {
     try {
@@ -78,7 +81,14 @@ export function useLiveTracking(saved: SavedOrder): Tracking {
     }
   };
 
-  return { order, rider, live, error, cancel: order?.status === "pending" ? cancel : undefined };
+  return {
+    order,
+    rider,
+    live,
+    error,
+    cancel: order && ["awaiting_payment", "pending"].includes(order.status) ? cancel : undefined,
+    trackingToken: saved.trackingToken,
+  };
 }
 
 export const PREVIEW_HOME: LatLng = { lat: 6.9106, lng: 79.8662 };

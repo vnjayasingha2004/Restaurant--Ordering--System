@@ -1,11 +1,13 @@
 // Ownership: Member 1 (project owner) — UI/UX.
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import { minutesAgo, STATUS_LABEL, TYPE_LABEL } from "../../lib/orderStatus";
+import { minutesAgo, needsRefund, STATUS_LABEL, TYPE_LABEL } from "../../lib/orderStatus";
 import { formatLkr } from "../../lib/price";
 import { describeFailure } from "../../services/api";
 import { emitWithReply, getLiveSocket } from "../../services/liveUpdates";
 import { getStaffOrders, setOrderStatus } from "../../services/orderService";
+import { markRefunded } from "../../services/paymentService";
+import { useSession } from "../../services/session";
 import type { OrderStatus, StaffOrder } from "../../types/order";
 import { previewOrders } from "./preview";
 import { WorkGate } from "./WorkLayout";
@@ -45,9 +47,12 @@ const CANCEL_REASONS = [
 
 const REASONS: Record<StopStatus, string[]> = { rejected: REJECT_REASONS, cancelled: CANCEL_REASONS };
 
+const PAYMENT_NOTE = { cash: "cash", card: "card", online: "paid online" };
+
 const CANCEL: Action = { label: "Cancel", status: "cancelled", quiet: true, askReason: true };
 
 function actionsFor(order: StaffOrder): Action[] {
+  const andPaid = order.paymentMethod === "online" ? "" : " and paid";
   switch (order.status) {
     case "pending":
       return [
@@ -61,7 +66,7 @@ function actionsFor(order: StaffOrder): Action[] {
       if (order.orderType === "dine_in") return [{ label: "Ready", status: "ready" }, CANCEL];
       return [{ label: "Ready for rider", status: "ready_for_pickup" }, CANCEL];
     case "ready_for_collection":
-      return [{ label: "Collected and paid", status: "collected" }, CANCEL];
+      return [{ label: `Collected${andPaid}`, status: "collected" }, CANCEL];
     case "ready":
       return [{ label: "Served", status: "served" }];
     case "ready_for_pickup":
@@ -69,7 +74,7 @@ function actionsFor(order: StaffOrder): Action[] {
     case "out_for_delivery":
       return [
         { label: "Give to another rider", status: "ready_for_pickup", quiet: true, confirm: true },
-        { label: "Delivered and paid", status: "delivered", quiet: true, confirm: true },
+        { label: `Delivered${andPaid}`, status: "delivered", quiet: true, confirm: true },
         CANCEL,
       ];
     default:
@@ -145,7 +150,17 @@ function useStaffOrders(mode: Mode) {
     await load();
   };
 
-  return { orders, loading, error, live, move };
+  const refunded = async (order: StaffOrder) => {
+    try {
+      await markRefunded(order._id);
+      setError(null);
+    } catch (failure) {
+      setError(describeFailure(failure).message);
+    }
+    await load();
+  };
+
+  return { orders, loading, error, live, move, refunded };
 }
 
 function useNow() {
@@ -169,7 +184,9 @@ function OrderCard({ order, now, fresh, onMove }: {
   const [otherReason, setOtherReason] = useState("");
   const [busy, setBusy] = useState(false);
   const note = waitingNote(order);
-  const waitedLong = order.status === "pending" && now - new Date(order.createdAt).getTime() > 5 * 60000;
+  // An order paid online reaches the kitchen when the payment does.
+  const arrivedAt = (order.paymentMethod === "online" && order.paidAt) || order.createdAt;
+  const waitedLong = order.status === "pending" && now - new Date(arrivedAt).getTime() > 5 * 60000;
 
   useEffect(() => {
     if (!armed) return;
@@ -209,7 +226,7 @@ function OrderCard({ order, now, fresh, onMove }: {
         <p className="order-card__number numerals">#{order.orderNumber.slice(-4)}</p>
         <p className="order-card__type label">{TYPE_LABEL[order.orderType]}</p>
         <p className="order-card__time" data-late={waitedLong ? "true" : undefined}>
-          {minutesAgo(order.createdAt, now)}
+          {minutesAgo(arrivedAt, now)}
         </p>
       </header>
 
@@ -240,7 +257,7 @@ function OrderCard({ order, now, fresh, onMove }: {
             {order.customerPhone}
           </a>
           {" · "}
-          <span className="numerals">{formatLkr(order.totalAmount)}</span> {order.paymentMethod === "cash" ? "cash" : "card"}
+          <span className="numerals">{formatLkr(order.totalAmount)}</span> {PAYMENT_NOTE[order.paymentMethod]}
           {order.deliveryAddress && (
             <>
               <br />
@@ -308,7 +325,9 @@ function OrderCard({ order, now, fresh, onMove }: {
 }
 
 function Board({ mode }: { mode: Mode }) {
-  const { orders, loading, error, live, move } = useStaffOrders(mode);
+  const { orders, loading, error, live, move, refunded } = useStaffOrders(mode);
+  const session = useSession();
+  const isAdmin = session.status === "signed-in" && session.user.role === "admin";
   const now = useNow();
   const [filter, setFilter] = useState<"all" | "delivery" | "takeaway">("all");
   const known = useRef<Set<string> | null>(null);
@@ -328,6 +347,7 @@ function Board({ mode }: { mode: Mode }) {
 
   const shown = orders.filter((order) => filter === "all" || order.orderType === filter);
   const done = shown.filter((order) => DONE.includes(order.status));
+  const refunds = orders.filter(needsRefund);
   const waiting = shown.filter((order) => order.status === "pending").length;
 
   return (
@@ -360,6 +380,29 @@ function Board({ mode }: { mode: Mode }) {
         <p className="work-error" role="alert">
           {error}
         </p>
+      )}
+
+      {refunds.length > 0 && (
+        <section className="refunds" aria-labelledby="refunds-title">
+          <h2 id="refunds-title" className="label">
+            To refund ({refunds.length})
+          </h2>
+          <p>These guests paid online, but their order was stopped. {isAdmin ? "Refund them in PayHere first, then mark it here." : "Tell a manager, who can refund them in PayHere."}</p>
+          <ul role="list">
+            {refunds.map((order) => (
+              <li key={order._id}>
+                <span className="numerals">{order.orderNumber}</span>
+                <span>{order.customerName}</span>
+                <span className="numerals">{formatLkr(order.totalAmount)}</span>
+                {isAdmin && (
+                  <button type="button" className="button button--ghost order-card__quiet" onClick={() => refunded(order)}>
+                    Mark as refunded
+                  </button>
+                )}
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
 
       {loading ? (

@@ -1312,3 +1312,37 @@
   padding-top: var(--space-s);
   border-top: 1px solid var(--color-line);
 }
+
+.refunds {
+  display: grid;
+  gap: var(--space-xs);
+  margin-bottom: var(--space-m);
+  padding: var(--space-s) var(--space-m);
+  background: color-mix(in srgb, var(--chilli) 8%, transparent);
+  border-left: 3px solid var(--chilli);
+}
+
+.refunds h2,
+.refunds p {
+  margin: 0;
+}
+
+.refunds ul {
+  display: grid;
+  gap: var(--space-2xs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.refunds li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2xs) var(--space-m);
+}
+
+.admin-field small {
+  font-size: 0.8125rem;
+  color: var(--timber-soft);
+}

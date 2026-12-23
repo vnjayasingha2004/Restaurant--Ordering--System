@@ -15,10 +15,11 @@ import { DELIVERY_RADIUS_KM, RESTAURANT_LOCATION } from "../config/restaurant";
 import { lookUpAddress } from "../lib/geocode";
 import { distanceInMetres } from "../lib/map";
 import { formatLkr } from "../lib/price";
-import { useDeliveryFee } from "../lib/useDeliveryFee";
+import { useCharges } from "../lib/useCharges";
 import { useCart } from "../providers/cart";
 import { describeFailure } from "../services/api";
 import { placeOrder } from "../services/orderService";
+import { openPaymentPage, startPayment } from "../services/paymentService";
 import { useSession } from "../services/session";
 import type { CheckoutDetails, LatLng } from "../types/order";
 import {
@@ -36,6 +37,7 @@ const START: Form = {
   orderType: "delivery",
   customerName: "",
   customerPhone: "",
+  customerEmail: "",
   addressLine1: "",
   city: "",
   deliveryInstructions: "",
@@ -56,11 +58,11 @@ const LOOKUP_TEXT: Record<Lookup, string> = {
   missed: "We couldn't find a street name there. Please type it in below.",
 };
 
-type Field = "customerName" | "customerPhone" | "pin" | "addressLine1" | "city";
+type Field = "customerName" | "customerPhone" | "pin" | "addressLine1" | "city" | "customerEmail";
 type FieldErrors = Partial<Record<Field, string>>;
 
 // In page order, so the first problem is the one we move to.
-const FIELD_ORDER: Field[] = ["customerName", "customerPhone", "pin", "addressLine1", "city"];
+const FIELD_ORDER: Field[] = ["customerName", "customerPhone", "pin", "addressLine1", "city", "customerEmail"];
 
 function checkForm(form: Form, pin: LatLng | undefined): FieldErrors {
   const errors: FieldErrors = {};
@@ -71,6 +73,9 @@ function checkForm(form: Form, pin: LatLng | undefined): FieldErrors {
     else if (isOutsideArea(pin)) errors.pin = OUTSIDE_AREA;
     if (form.addressLine1.trim().length < 3) errors.addressLine1 = "Please add your street address.";
     if (form.city.trim().length < 2) errors.city = "Please add your area or town.";
+  }
+  if (form.paymentMethod === "online" && !/^\S+@\S+\.\S+$/.test(form.customerEmail?.trim() ?? "")) {
+    errors.customerEmail = "Please add an email address for your receipt.";
   }
   return errors;
 }
@@ -91,7 +96,8 @@ export function CheckoutPage() {
   const navigate = useNavigate();
   const { lines, count, estimate, toOrderDraft, clear } = useCart();
   const session = useSession();
-  const deliveryFee = useDeliveryFee();
+  const charges = useCharges();
+  const deliveryFee = charges?.deliveryFee ?? null;
   const [remembered] = useState(recallCheckout);
   const [form, setForm] = useState<Form>({ ...START, ...remembered?.form });
   const [pin, setPin] = useState<LatLng | undefined>(remembered?.pin);
@@ -111,6 +117,7 @@ export function CheckoutPage() {
       ...current,
       customerName: current.customerName || account.name,
       customerPhone: current.customerPhone || account.phone,
+      customerEmail: current.customerEmail || account.email,
     }));
   }
 
@@ -193,9 +200,13 @@ export function CheckoutPage() {
     ask(true);
   };
 
+  // A remembered "Pay online" only counts while the restaurant offers it.
+  const paymentMethod = form.paymentMethod === "online" && !charges?.onlinePayment ? "cash" : form.paymentMethod;
+  const paysOnline = paymentMethod === "online";
+
   const submit = async (event: FormEvent) => {
     event.preventDefault();
-    const problems = checkForm(form, pin);
+    const problems = checkForm({ ...form, paymentMethod }, pin);
     setFieldErrors(problems);
     const first = FIELD_ORDER.find((field) => problems[field]);
     if (first) {
@@ -208,7 +219,8 @@ export function CheckoutPage() {
       customerName: form.customerName.trim(),
       customerPhone: form.customerPhone.trim(),
       orderType: form.orderType,
-      paymentMethod: form.paymentMethod,
+      paymentMethod,
+      customerEmail: paysOnline ? form.customerEmail?.trim() : undefined,
       notes: form.notes.trim() || undefined,
       deliveryAddress:
         form.orderType === "delivery"
@@ -229,13 +241,17 @@ export function CheckoutPage() {
       const saved = await placeOrder(draft, details, checkoutKeyFor({ draft, details }));
       ordered.current = true;
       keepAfterOrder({ form, pin });
+      // If PayHere can't be opened now, the tracking page has its own Pay now button.
+      const payment = paysOnline ? await startPayment(saved.trackingToken).catch(() => null) : null;
       clear();
-      navigate(`/track/${saved.orderNumber}`);
+      // Wait for the move, so Back from PayHere lands on the order and not on an empty checkout.
+      await navigate(`/track/${saved.orderNumber}`, { replace: paysOnline });
+      if (payment) openPaymentPage(payment);
     } catch (failure) {
       const reason = describeFailure(failure);
       setError(
         reason.kind === "unreachable"
-          ? "We lost the connection before the kitchen answered. Press Place order again: the same order is never made twice."
+          ? "We lost the connection before the kitchen answered. Press the button again: the same order is never made twice."
           : reason.message,
       );
       setSending(false);
@@ -412,7 +428,7 @@ export function CheckoutPage() {
                 <input
                   type="radio"
                   name="payment"
-                  checked={form.paymentMethod === "cash"}
+                  checked={paymentMethod === "cash"}
                   onChange={() => update("paymentMethod", "cash")}
                 />
                 <span>
@@ -424,7 +440,7 @@ export function CheckoutPage() {
                 <input
                   type="radio"
                   name="payment"
-                  checked={form.paymentMethod === "card"}
+                  checked={paymentMethod === "card"}
                   onChange={() => update("paymentMethod", "card")}
                 />
                 <span>
@@ -432,7 +448,36 @@ export function CheckoutPage() {
                   <small>{isDelivery ? "Tap on the rider's machine" : "Tap at the counter"}</small>
                 </span>
               </label>
+              {charges?.onlinePayment && (
+                <label className="checkout__choice checkout__choice--wide">
+                  <input
+                    type="radio"
+                    name="payment"
+                    checked={paysOnline}
+                    onChange={() => update("paymentMethod", "online")}
+                  />
+                  <span>
+                    <strong>Pay online</strong>
+                    <small>By card on PayHere's page, before we start cooking</small>
+                  </span>
+                </label>
+              )}
             </div>
+            {paysOnline && (
+              <label className="checkout__field">
+                <span className="label checkout__field-label">Email for your receipt</span>
+                <input
+                  id="checkout-customerEmail"
+                  className="checkout__input"
+                  {...invalidProps("customerEmail", fieldErrors)}
+                  type="email"
+                  autoComplete="email"
+                  value={form.customerEmail ?? ""}
+                  onChange={(event) => update("customerEmail", event.target.value)}
+                />
+                <FieldError field="customerEmail" errors={fieldErrors} />
+              </label>
+            )}
           </fieldset>
 
           <label className="checkout__field">
@@ -455,7 +500,7 @@ export function CheckoutPage() {
           )}
 
           <button type="submit" className="button checkout__submit" disabled={sending}>
-            {sending ? "Sending to the kitchen…" : "Place order"}
+            {paysOnline ? (sending ? "Opening PayHere…" : "Continue to payment") : sending ? "Sending to the kitchen…" : "Place order"}
             {!sending && <ArrowIcon className="button__arrow" />}
           </button>
           <p className="checkout__privacy">
@@ -499,9 +544,11 @@ export function CheckoutPage() {
             <span className="numerals">{formatLkr(total)}</span>
           </p>
           <p className="checkout__note">
-            {isDelivery
-              ? "Nothing to pay now. You pay the rider when your food arrives."
-              : "Nothing to pay now. You pay at the counter when you collect."}
+            {paysOnline
+              ? "You pay the full amount on PayHere's page next."
+              : isDelivery
+                ? "Nothing to pay now. You pay the rider when your food arrives."
+                : "Nothing to pay now. You pay at the counter when you collect."}
           </p>
           <Link className="checkout__back link-draw" to="/menu">
             Change something

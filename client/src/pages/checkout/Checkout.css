@@ -343,3 +343,7 @@
   font-size: var(--text-s);
   color: var(--color-text-muted);
 }
+
+.checkout__choice--wide {
+  grid-column: 1 / -1;
+}

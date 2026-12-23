@@ -14,7 +14,7 @@ import { BasketIcon, CloseIcon } from "../../components/ui/icons";
 import { EASE, gsap, useGSAP } from "../../lib/gsap";
 import { matchesMedia, MEDIA } from "../../lib/media";
 import { formatLkr } from "../../lib/price";
-import { useDeliveryFee } from "../../lib/useDeliveryFee";
+import { useCharges } from "../../lib/useCharges";
 import { useCart, type CartLine } from "../../providers/cart";
 import type { MealPeriod } from "../../types/menu";
 import { signInHref, useSession } from "../../services/session";
@@ -128,7 +128,7 @@ function Drawer({ activePeriod, soldOutIds }: DrawerProps) {
   const closingRef = useRef(false);
   const navigate = useNavigate();
   const { lines, count, estimate, setOpen } = useCart();
-  const deliveryFee = useDeliveryFee();
+  const deliveryFee = useCharges()?.deliveryFee;
 
   useModal(dialogRef);
 

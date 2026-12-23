@@ -2,6 +2,7 @@
 import type { OrderStatus, OrderType, TrackingOrder } from "../types/order";
 
 export const STATUS_LABEL: Record<OrderStatus, string> = {
+  awaiting_payment: "Not paid yet",
   pending: "Received",
   accepted: "Accepted",
   preparing: "Cooking",
@@ -17,6 +18,7 @@ export const STATUS_LABEL: Record<OrderStatus, string> = {
 };
 
 export const STATUS_HEADLINE: Record<OrderStatus, string> = {
+  awaiting_payment: "One step left: your payment",
   pending: "We have your order",
   accepted: "The kitchen has it",
   preparing: "Being cooked now",
@@ -32,6 +34,7 @@ export const STATUS_HEADLINE: Record<OrderStatus, string> = {
 };
 
 export const STATUS_DETAIL: Record<OrderStatus, string> = {
+  awaiting_payment: "We keep this order for 20 minutes.",
   pending: "We'll confirm it in a minute or two.",
   accepted: "Your dishes are next in line.",
   preparing: "Everything is cooked to order, so it takes a little while.",
@@ -45,6 +48,18 @@ export const STATUS_DETAIL: Record<OrderStatus, string> = {
   rejected: "Nothing has been charged. Sorry about this. Please try again a little later, or call us.",
   cancelled: "Nothing has been charged. If this is a surprise, give us a call.",
 };
+
+/** A stopped order that was already paid online doesn't say "Nothing has been charged". */
+export function statusDetail(order: Pick<TrackingOrder, "status" | "paymentMethod" | "paymentStatus">): string {
+  if (isStopped(order.status) && order.paymentMethod === "online") {
+    if (order.paymentStatus === "paid") return "You already paid, so we'll refund the full amount to your card. Call us if you have a question.";
+    if (order.paymentStatus === "refunded") return "Your payment has been refunded. Your bank can take a few days to show it.";
+  }
+  return STATUS_DETAIL[order.status];
+}
+
+export const needsRefund = (order: Pick<TrackingOrder, "status" | "paymentMethod" | "paymentStatus">) =>
+  isStopped(order.status) && order.paymentMethod === "online" && order.paymentStatus === "paid";
 
 const STEPS: Record<OrderType, OrderStatus[]> = {
   delivery: ["pending", "accepted", "preparing", "ready_for_pickup", "out_for_delivery", "delivered"],

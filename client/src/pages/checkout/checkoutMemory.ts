@@ -3,16 +3,17 @@
 // What the checkout remembers. While you fill it in, everything stays for this
 // visit (sessionStorage). After an order, your name, phone and address stay on
 // this device for next time (localStorage) until you sign out.
-import type { LatLng } from "../../types/order";
+import type { LatLng, PaymentMethod } from "../../types/order";
 
 export type CheckoutForm = {
   orderType: "delivery" | "takeaway";
   customerName: string;
   customerPhone: string;
+  customerEmail?: string;
   addressLine1: string;
   city: string;
   deliveryInstructions: string;
-  paymentMethod: "cash" | "card";
+  paymentMethod: PaymentMethod;
   notes: string;
 };
 
