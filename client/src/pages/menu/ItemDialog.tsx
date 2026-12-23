@@ -240,7 +240,7 @@ export function ItemDialog({ item, flipState, onClosed, activePeriod }: ItemDial
               ? `Served at ${hours.name.toLowerCase()}, ${hours.from} to ${hours.until}. You can order it then.`
               : missing.length > 0
               ? `Choose ${missing.map((group) => group.name.toLowerCase()).join(" and ")} to continue.`
-              : "Prices here are estimates. The final price is confirmed at checkout."}
+              : "Any delivery charge is shown at checkout."}
           </p>
         </form>
       </div>

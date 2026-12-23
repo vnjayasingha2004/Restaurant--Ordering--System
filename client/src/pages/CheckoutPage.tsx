@@ -4,7 +4,7 @@
 // location") fills in the street and area, which the guest can still correct.
 // We only deliver within DELIVERY_RADIUS_KM of the kitchen, all inside Colombo,
 // so there is no district to fill in.
-import { useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 
 import { PinPicker } from "../components/map/LiveMap";
@@ -15,22 +15,22 @@ import { DELIVERY_RADIUS_KM, RESTAURANT_LOCATION } from "../config/restaurant";
 import { lookUpAddress } from "../lib/geocode";
 import { distanceInMetres } from "../lib/map";
 import { formatLkr } from "../lib/price";
+import { useDeliveryFee } from "../lib/useDeliveryFee";
 import { useCart } from "../providers/cart";
 import { describeFailure } from "../services/api";
 import { placeOrder } from "../services/orderService";
+import { useSession } from "../services/session";
 import type { CheckoutDetails, LatLng } from "../types/order";
+import {
+  checkoutKeyFor,
+  keepAfterOrder,
+  keepDraft,
+  recallCheckout,
+  type CheckoutForm,
+} from "./checkout/checkoutMemory";
 import "./checkout/Checkout.css";
 
-type Form = {
-  orderType: "delivery" | "takeaway";
-  customerName: string;
-  customerPhone: string;
-  addressLine1: string;
-  city: string;
-  deliveryInstructions: string;
-  paymentMethod: "cash" | "card";
-  notes: string;
-};
+type Form = CheckoutForm;
 
 const START: Form = {
   orderType: "delivery",
@@ -90,15 +90,34 @@ const invalidProps = (field: Field, errors: FieldErrors) =>
 export function CheckoutPage() {
   const navigate = useNavigate();
   const { lines, count, estimate, toOrderDraft, clear } = useCart();
-  const [form, setForm] = useState<Form>(START);
-  const [pin, setPin] = useState<LatLng>();
+  const session = useSession();
+  const deliveryFee = useDeliveryFee();
+  const [remembered] = useState(recallCheckout);
+  const [form, setForm] = useState<Form>({ ...START, ...remembered?.form });
+  const [pin, setPin] = useState<LatLng | undefined>(remembered?.pin);
   const [locating, setLocating] = useState(false);
   const [lookup, setLookup] = useState<Lookup>("idle");
   const lookupRef = useRef<AbortController | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [sending, setSending] = useState(false);
-  const [checkoutKey] = useState(() => `checkout-${crypto.randomUUID()}`);
+  const [filledFrom, setFilledFrom] = useState<string | null>(null);
+
+  // A signed-in guest doesn't type their name and phone again.
+  const account = session.status === "signed-in" && session.user.role === "customer" ? session.user : null;
+  if (account && filledFrom !== account.id) {
+    setFilledFrom(account.id);
+    setForm((current) => ({
+      ...current,
+      customerName: current.customerName || account.name,
+      customerPhone: current.customerPhone || account.phone,
+    }));
+  }
+
+  const ordered = useRef(false);
+  useEffect(() => {
+    if (!ordered.current) keepDraft({ form, pin });
+  }, [form, pin]);
 
   const clearError = (...fields: Field[]) =>
     setFieldErrors((current) => {
@@ -206,14 +225,17 @@ export function CheckoutPage() {
     setSending(true);
     setError(null);
     try {
-      const saved = await placeOrder(toOrderDraft(), details, checkoutKey);
+      const draft = toOrderDraft();
+      const saved = await placeOrder(draft, details, checkoutKeyFor({ draft, details }));
+      ordered.current = true;
+      keepAfterOrder({ form, pin });
       clear();
       navigate(`/track/${saved.orderNumber}`);
     } catch (failure) {
       const reason = describeFailure(failure);
       setError(
         reason.kind === "unreachable"
-          ? "We couldn't reach the kitchen. Check your connection and try again."
+          ? "We lost the connection before the kitchen answered. Press Place order again: the same order is never made twice."
           : reason.message,
       );
       setSending(false);
@@ -236,6 +258,7 @@ export function CheckoutPage() {
   }
 
   const isDelivery = form.orderType === "delivery";
+  const total = isDelivery && deliveryFee !== null ? estimate + deliveryFee : estimate;
 
   return (
     <>
@@ -457,14 +480,28 @@ export function CheckoutPage() {
               </li>
             ))}
           </ul>
+          {isDelivery && (
+            <>
+              <p className="checkout__charge">
+                <span>Dishes</span>
+                <span className="numerals">{formatLkr(estimate)}</span>
+              </p>
+              <p className="checkout__charge">
+                <span>Delivery</span>
+                <span className="numerals">
+                  {deliveryFee === null ? "Checking…" : deliveryFee === 0 ? "Free" : formatLkr(deliveryFee)}
+                </span>
+              </p>
+            </>
+          )}
           <p className="checkout__total">
-            <span>Estimated total</span>
-            <span className="numerals">{formatLkr(estimate)}</span>
+            <span>Total</span>
+            <span className="numerals">{formatLkr(total)}</span>
           </p>
           <p className="checkout__note">
             {isDelivery
-              ? "Plus a delivery charge. The kitchen confirms the final price when it accepts your order."
-              : "The kitchen confirms the final price when it accepts your order."}
+              ? "Nothing to pay now. You pay the rider when your food arrives."
+              : "Nothing to pay now. You pay at the counter when you collect."}
           </p>
           <Link className="checkout__back link-draw" to="/menu">
             Change something

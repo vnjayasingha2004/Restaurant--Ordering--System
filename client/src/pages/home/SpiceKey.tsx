@@ -50,8 +50,8 @@ export function SpiceKey({ compact = false }: { compact?: boolean }) {
         </h2>
         <p className="spice__lead">
           {compact
-            ? "Anything can be made milder; just ask."
-            : "Every dish on our menu carries these marks. Anything can be made milder; just ask."}
+            ? "Anything can be made milder: tell the kitchen in the note at checkout."
+            : "Every dish on our menu carries these marks. Anything can be made milder: tell the kitchen in the note at checkout."}
         </p>
       </div>
       <dl className="spice__levels">

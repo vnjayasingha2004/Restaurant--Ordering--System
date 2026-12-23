@@ -11,7 +11,7 @@ import "./track/Track.css";
 
 function LiveOrder({ saved }: { saved: SavedOrder }) {
   const tracking = useLiveTracking(saved);
-  return <TrackingView tracking={tracking} home={saved.home} />;
+  return <TrackingView tracking={tracking} home={saved.home} address={saved.address} />;
 }
 
 function PreviewOrder() {

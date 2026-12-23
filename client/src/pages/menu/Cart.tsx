@@ -4,7 +4,7 @@
 //   CartBar     a slim bar that rises from the bottom once something is in the
 //               basket; the count settles with a small bump on every add.
 //   CartDrawer  the basket itself (native modal <dialog>, slides in from the
-//               right): lines, quantities, an ESTIMATED total and checkout.
+//               right): lines, quantities, the total and checkout.
 //               Guests can check out; signing in keeps the order with an
 //               account (see services/session.ts).
 import { useCallback, useLayoutEffect, useRef } from "react";
@@ -14,6 +14,7 @@ import { BasketIcon, CloseIcon } from "../../components/ui/icons";
 import { EASE, gsap, useGSAP } from "../../lib/gsap";
 import { matchesMedia, MEDIA } from "../../lib/media";
 import { formatLkr } from "../../lib/price";
+import { useDeliveryFee } from "../../lib/useDeliveryFee";
 import { useCart, type CartLine } from "../../providers/cart";
 import type { MealPeriod } from "../../types/menu";
 import { signInHref, useSession } from "../../services/session";
@@ -50,7 +51,6 @@ export function CartBar() {
         </span>
         <span className="cart-bar__total numerals">
           {formatLkr(estimate)}
-          <span className="cart-bar__estimate"> est.</span>
         </span>
       </button>
     </div>
@@ -128,6 +128,7 @@ function Drawer({ activePeriod, soldOutIds }: DrawerProps) {
   const closingRef = useRef(false);
   const navigate = useNavigate();
   const { lines, count, estimate, setOpen } = useCart();
+  const deliveryFee = useDeliveryFee();
 
   useModal(dialogRef);
 
@@ -210,11 +211,11 @@ function Drawer({ activePeriod, soldOutIds }: DrawerProps) {
             </ul>
             <div className="basket__summary">
               <p className="basket__total">
-                <span>Estimated total, {dishes(count)}</span>
+                <span>Total, {dishes(count)}</span>
                 <span className="numerals">{formatLkr(estimate)}</span>
               </p>
               <p className="basket__note">
-                An estimate. We confirm the final price, with any delivery charge, at checkout.
+                {deliveryFee ? `Delivery adds ${formatLkr(deliveryFee)}. Collecting it is free.` : "Any delivery charge is shown at checkout."}
               </p>
               <Checkout blocked={unserved} onCheckout={checkout} />
             </div>

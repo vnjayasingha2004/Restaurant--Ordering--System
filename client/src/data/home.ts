@@ -21,7 +21,7 @@ export type SpiceLevel = 0 | 1 | 2 | 3 | 4;
 
 export const SPICE_LEVELS: { level: SpiceLevel; name: string; note: string }[] = [
   { level: 0, name: "No heat", note: "No chilli at all. Fine for children" },
-  { level: 1, name: "Mild", note: "Spiced, with black pepper but no chilli" },
+  { level: 1, name: "Mild", note: "Gentle. A dish may still have a little chilli in it" },
   { level: 2, name: "Medium", note: "About as hot as most Sri Lankan home cooking" },
   { level: 3, name: "Hot", note: "Plenty of roasted chilli" },
   { level: 4, name: "Extra hot", note: "Bird's eye chilli. Very hot, even by Sri Lankan standards" },
@@ -49,7 +49,7 @@ export const PRINCIPLES: { title: string; text: string }[] = [
   },
   {
     title: "Your table, for as long as you booked",
-    text: "You choose how long to stay when you book, up to three hours, and the table is yours for all of it. Nobody will hurry you out.",
+    text: "You choose how long to stay when you book, up to four hours, and the table is yours for all of it. Nobody will hurry you out.",
   },
   {
     title: "Tell us what you need",
