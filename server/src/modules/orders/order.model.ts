@@ -356,6 +356,11 @@ const orderSchema = new Schema({
         default: "pending"
     },
 
+    paidAt: {
+        type: Date,
+        default: null
+    },
+
     status: {
         type: String,
         enum: ORDER_STATUSES,
@@ -363,9 +368,9 @@ const orderSchema = new Schema({
     },
 
     completedAt: {
-    type: Date,
-    default: null
-},
+        type: Date,
+        default: null
+    },
 
     statusHistory: {
         type: [statusHistorySchema],
@@ -447,6 +452,11 @@ orderSchema.index({
 orderSchema.index({
     status: 1,
     createdAt: -1
+});
+
+orderSchema.index({
+    status: 1,
+    completedAt: 1
 });
 
 orderSchema.index({

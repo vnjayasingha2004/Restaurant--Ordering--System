@@ -117,7 +117,7 @@ function generateOrderNumber(): string {
     return `LS-${date}-${random}`;
 }
 
-function getDeliveryFee(): number {
+export function getDeliveryFee(): number {
     const fee = Number(process.env.DELIVERY_FEE_LKR ?? 0);
 
     if (!Number.isSafeInteger(fee) || fee < 0) {

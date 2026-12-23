@@ -15,7 +15,9 @@ const STATUS_TRANSITIONS: Record<
     delivery: {
         pending: ["accepted", "rejected", "cancelled"],
         accepted: ["preparing", "cancelled"],
-        out_for_delivery: ["delivered"]
+        preparing: ["ready_for_pickup", "cancelled"],
+        ready_for_pickup: ["cancelled"],
+        out_for_delivery: ["delivered", "ready_for_pickup", "cancelled"]
     },
 
     takeaway: {
@@ -23,19 +25,23 @@ const STATUS_TRANSITIONS: Record<
         accepted: ["preparing", "cancelled"],
         preparing: [
             "ready_for_pickup",
-            "ready_for_collection"
+            "ready_for_collection",
+            "cancelled"
         ],
-        ready_for_pickup: ["collected"],
-        ready_for_collection: ["collected"]
+        ready_for_pickup: ["collected", "cancelled"],
+        ready_for_collection: ["collected", "cancelled"]
     },
 
     dine_in: {
         pending: ["accepted", "rejected", "cancelled"],
         accepted: ["preparing", "cancelled"],
-        preparing: ["ready"],
-        ready: ["served"]
+        preparing: ["ready", "cancelled"],
+        ready: ["served", "cancelled"]
     }
 };
+
+const FINISHED: OrderStatus[] = ["delivered", "collected", "served"];
+const STOPPED: OrderStatus[] = ["rejected", "cancelled"];
 
 type UpdateOrderStatusInput = {
     orderId: string;
@@ -75,6 +81,10 @@ export async function updateOrderStatus(
         changedById = new mongoose.Types.ObjectId(changedBy);
     }
 
+    if (STOPPED.includes(status) && !note.trim()) {
+        throw new ApiError(400, "Give the customer a reason");
+    }
+
     const order = await Order.findById(orderId)
         .select("status orderType")
         .lean() as {
@@ -96,32 +106,47 @@ export async function updateOrderStatus(
         );
     }
 
+    const now = new Date();
+
     const updatedOrder = await Order.findOneAndUpdate(
         {
             _id: orderId,
             status: order.status
         },
         {
-          $set: {
-    status,
+            $set: {
+                status,
 
-    ...(
-        ["delivered", "collected", "served"].includes(status)
-            ? { completedAt: new Date() }
-            : {}
-    ),
+                ...(FINISHED.includes(status)
+                    ? {
+                        completedAt: now,
+                        paymentStatus: "paid",
+                        paidAt: now,
+                        riderLocation: null
+                    }
+                    : {}),
 
-    ...(status === "rejected"
-        ? { rejectionReason: note.trim() }
-        : {})
-},
+                ...(STOPPED.includes(status)
+                    ? {
+                        rejectionReason: note.trim(),
+                        riderLocation: null
+                    }
+                    : {}),
+
+                ...(status === "ready_for_pickup"
+                    ? {
+                        courierId: null,
+                        riderLocation: null
+                    }
+                    : {})
+            },
 
             $push: {
                 statusHistory: {
                     status,
                     note: note.trim(),
                     changedBy: changedById,
-                    changedAt: new Date()
+                    changedAt: now
                 }
             }
         },
@@ -129,7 +154,7 @@ export async function updateOrderStatus(
             returnDocument: "after",
             runValidators: true
         }
-    );
+    ).select("-idempotencyKey -guestId -trackingTokenHash");
 
     if (!updatedOrder) {
         throw new ApiError(

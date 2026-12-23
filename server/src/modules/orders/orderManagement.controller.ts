@@ -1,29 +1,12 @@
 import {
-    Request,
-    Response,
-    NextFunction,
-    RequestHandler
-} from "express";
-
-import {
     getOrders,
     getOrderDetails,
     getCustomerOrders
 } from "./orderManagement.service";
+import { getSalesSummary } from "./orderSales.service";
 
 import { ApiError } from "../../utils/ApiError";
-
-function asyncHandler(
-    handler: (
-        req: Request,
-        res: Response,
-        next: NextFunction
-    ) => Promise<unknown>
-): RequestHandler {
-    return (req, res, next) => {
-        void handler(req, res, next).catch(next);
-    };
-}
+import { asyncHandler } from "../../utils/asyncHandler";
 
 export const getAll = asyncHandler(async (req, res) => {
     const { status, orderType, limit } = req.query;
@@ -60,6 +43,22 @@ export const getMyOrders = asyncHandler(async (req, res) => {
         success: true,
         message: "Your orders retrieved successfully",
         data: orders
+    });
+});
+
+export const getSales = asyncHandler(async (req, res) => {
+    const { from, to } = req.query;
+
+    if (typeof from !== "string" || typeof to !== "string") {
+        throw new ApiError(400, "Choose the first and last date");
+    }
+
+    const summary = await getSalesSummary(from, to);
+
+    res.status(200).json({
+        success: true,
+        message: "Sales summary retrieved successfully",
+        data: summary
     });
 });
 

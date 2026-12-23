@@ -1,10 +1,10 @@
 import { Router } from "express";
 
-import { create } from "./order.controller";
-import { trackOrder } from "./orderTracking.controller";
+import { create, getCharges } from "./order.controller";
+import { cancelTracked, trackOrder } from "./orderTracking.controller";
 import { updateStatus } from "./orderStatus.controller";
-import { getAll, getOne, getMyOrders } from "./orderManagement.controller";
-import { getMine, pickUp, deliver } from "./orderDelivery.controller";
+import { getAll, getOne, getMyOrders, getSales } from "./orderManagement.controller";
+import { getMine, pickUp, deliver, handBack } from "./orderDelivery.controller";
 
 import { requireRole } from "../../middleware/requireRole";
 import { validate } from "../../middleware/validate";
@@ -24,6 +24,16 @@ router.post(
 router.get(
     "/track",
     trackOrder
+);
+
+router.patch(
+    "/track/cancel",
+    cancelTracked
+);
+
+router.get(
+    "/charges",
+    getCharges
 );
 
 router.get(
@@ -50,10 +60,22 @@ router.patch(
     deliver
 );
 
+router.patch(
+    "/:id/hand-back",
+    requireRole("courier"),
+    handBack
+);
+
 router.get(
     "/",
     requireRole("staff", "admin"),
     getAll
+);
+
+router.get(
+    "/sales",
+    requireRole("admin"),
+    getSales
 );
 
 router.get(
