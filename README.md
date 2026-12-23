@@ -47,8 +47,9 @@ can use a MongoDB Atlas cluster instead.
    ```
 
    The defaults in `.env` already match the Docker database. Before the next step,
-   set `SEED_ACCOUNT_PASSWORD` in `server/.env` to a password of at least 15
-   characters. If you use Atlas, also put your database's name in the three
+   set `SEED_ACCOUNT_PASSWORD` in `server/.env` to a password with 8 or more
+   characters, including a capital letter, a small letter, a number and a symbol.
+   If you use Atlas, also put your database's name in the three
    `..._SEED_DATABASE` lines: the seed refuses to touch any other database.
 
 3. Fill the empty database and start the server (http://localhost:5000):
@@ -86,6 +87,9 @@ New customers get a six-digit code by email. Without the `SMTP_*` settings the s
 prints the code in its own console instead, so sign-up still works on your computer.
 After filling them in, `npm run mail:check` tells you if they work.
 
+"Pay online" shows at checkout once the `PAYHERE_*` settings are filled in. See
+[docs/deployment.md](docs/deployment.md#paying-online) for how to get them.
+
 ## Useful scripts
 
 | Folder   | Command             | What it does                          |
@@ -97,6 +101,7 @@ After filling them in, `npm run mail:check` tells you if they work.
 | `server` | `npm run setup`     | Make `.env` with new secrets          |
 | `server` | `npm run seed`      | Add the menu, tables and accounts     |
 | `server` | `npm run mail:check`| Test the email settings               |
+| `server` | `npm run pay:test`  | Pretend PayHere took a payment        |
 | `server` | `npm run dev`       | Start the API with auto-reload        |
 | `server` | `npm run typecheck` | Type check only                       |
 | `server` | `npm test`          | Build, then run the Jest tests        |

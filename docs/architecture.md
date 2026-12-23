@@ -25,6 +25,9 @@
   screen, the rider screen and the customer's tracking page, including the
   rider's position while an order is out for delivery. It checks every minute that
   each connection still belongs to someone signed in.
+- `src/modules/payments/` talks to PayHere. Card details are typed on PayHere's own
+  page and never reach our server. An online order stays hidden from the kitchen until
+  PayHere's signed message says it is paid.
 - `src/middleware/` has request validation, role checks and the error handler.
 - Tests are in `server/tests`. They run against a separate test database.
 
