@@ -615,3 +615,10 @@
     transition: none;
   }
 }
+
+.signin .pass-hint {
+  margin: 8px 0 14px;
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  color: var(--muted);
+}

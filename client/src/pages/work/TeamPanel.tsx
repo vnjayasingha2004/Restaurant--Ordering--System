@@ -4,6 +4,7 @@
 // account off when someone leaves. Turning it off signs them out at once.
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 
+import { PASSWORD_HINT, PASSWORD_PATTERN } from "../../lib/password";
 import { describeFailure } from "../../services/api";
 import { addTeamMember, getTeam, setTeamMemberActive } from "../../services/adminService";
 import { useSession } from "../../services/session";
@@ -168,8 +169,9 @@ export function TeamPanel({ mode }: { mode: "live" | "preview" }) {
               />
             </label>
             <label className="admin-field admin-field--wide">
-              <span className="label">First password (15 characters or more)</span>
-              <input required type="text" minLength={15} maxLength={128} autoComplete="off" {...field("password")} />
+              <span className="label">First password</span>
+              <input required type="text" pattern={PASSWORD_PATTERN} title={PASSWORD_HINT} maxLength={128} autoComplete="off" {...field("password")} />
+              <small>{PASSWORD_HINT}</small>
             </label>
             <div className="admin-form__actions">
               <button type="submit" className="button" disabled={busy}>

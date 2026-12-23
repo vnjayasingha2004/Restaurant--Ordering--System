@@ -10,6 +10,7 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 
 import { BRAND } from "../config/brand";
 import { RESTAURANT_PHONE, RESTAURANT_PHONE_LINK } from "../config/restaurant";
+import { PASSWORD_HINT, PASSWORD_PATTERN } from "../lib/password";
 import { describeFailure } from "../services/api";
 import { register, requestReset, resendCode, resetPassword, signIn, signOut, verifyEmail } from "../services/authService";
 import { useSession, type SessionUser, type UserRole } from "../services/session";
@@ -93,6 +94,8 @@ type PasswordFieldProps = {
 function PasswordField({ id, label, value, onChange, autoComplete }: PasswordFieldProps) {
   const [shown, setShown] = useState(false);
   const isNew = autoComplete === "new-password";
+  const isRepeat = label.startsWith("Confirm");
+  const hint = isNew && !isRepeat;
   return (
     <div>
       <label htmlFor={id}>{label}</label>
@@ -104,8 +107,10 @@ function PasswordField({ id, label, value, onChange, autoComplete }: PasswordFie
           type={shown ? "text" : "password"}
           autoComplete={autoComplete}
           maxLength={128}
-          minLength={isNew ? 15 : undefined}
-          placeholder={!isNew ? "Enter your password" : label.startsWith("Confirm") ? "Repeat your password" : "At least 15 characters"}
+          pattern={hint ? PASSWORD_PATTERN : undefined}
+          title={hint ? PASSWORD_HINT : undefined}
+          aria-describedby={hint ? `${id}-hint` : undefined}
+          placeholder={!isNew ? "Enter your password" : isRepeat ? "Repeat your password" : "At least 8 characters"}
           value={value}
           onChange={(event) => onChange(event.target.value)}
           required
@@ -120,6 +125,11 @@ function PasswordField({ id, label, value, onChange, autoComplete }: PasswordFie
           <Icon name={shown ? "eyeoff" : "eye"} />
         </button>
       </div>
+      {hint && (
+        <p id={`${id}-hint`} className="pass-hint">
+          {PASSWORD_HINT}
+        </p>
+      )}
     </div>
   );
 }

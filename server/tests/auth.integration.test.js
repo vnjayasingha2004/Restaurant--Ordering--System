@@ -40,9 +40,9 @@ const { createAccount, setAccountActive } = require("../dist/modules/users/auth.
 jest.setTimeout(30000);
 
 const DOMAIN = randomBytes(8).toString("hex") + ".auth-test.example";
-const PASSWORD = "a long practice password";
+const PASSWORD = "A long practice password 1.";
 const OTHER_VISITOR = { "X-Forwarded-For": "203.0.113.9" };
-const NEW_PASSWORD = "another long practice password";
+const NEW_PASSWORD = "Another long practice password 2.";
 
 let counter = 0;
 
@@ -230,7 +230,7 @@ describe("Auth Integration Tests", () => {
         expect(again.status).toBe(409);
     });
 
-    test("Rejects short passwords and bad usernames", async () => {
+    test("Rejects weak passwords and bad usernames", async () => {
         const person = newPerson();
 
         const short = await request(app)
@@ -238,6 +238,15 @@ describe("Auth Integration Tests", () => {
             .send({ ...person, password: "short" });
 
         expect(short.status).toBe(400);
+
+        for (const weak of ["lake.side7", "LAKE.SIDE7", "Lake.side", "Lakeside7"]) {
+            const reply = await request(app)
+                .post("/api/auth/register")
+                .set("X-Forwarded-For", "203.0.113.77")
+                .send({ ...person, password: weak });
+
+            expect(reply.status).toBe(400);
+        }
 
         const badName = await request(app)
             .post("/api/auth/register")
