@@ -1,5 +1,6 @@
 import { createOrder, getDeliveryFee } from "./order.service";
 import type { CreateOrderBody } from "./order.validation";
+import { isOnlinePaymentReady } from "../payments/payhere";
 
 import { ApiError } from "../../utils/ApiError";
 import { asyncHandler } from "../../utils/asyncHandler";
@@ -64,6 +65,9 @@ export const create = asyncHandler(async (req, res) => {
 export const getCharges = asyncHandler(async (_req, res) => {
     res.status(200).json({
         success: true,
-        data: { deliveryFee: getDeliveryFee() }
+        data: {
+            deliveryFee: getDeliveryFee(),
+            onlinePayment: isOnlinePaymentReady()
+        }
     });
 });

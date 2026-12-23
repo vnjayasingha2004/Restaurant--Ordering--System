@@ -35,7 +35,7 @@ type TrackingOrder = {
     updatedAt: Date;
 };
 
-function hashToken(trackingToken: string) {
+export function hashToken(trackingToken: string) {
     const token = trackingToken?.trim();
 
     if (!token || !/^[a-f0-9]{64}$/i.test(token)) {
@@ -132,7 +132,7 @@ export async function cancelTrackedOrder(trackingToken: string) {
     const order = await Order.findOneAndUpdate(
         {
             trackingTokenHash,
-            status: "pending"
+            status: { $in: ["awaiting_payment", "pending"] }
         },
         {
             $set: {

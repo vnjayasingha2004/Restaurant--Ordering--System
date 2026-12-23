@@ -3,7 +3,7 @@ import { Router } from "express";
 import { create, getCharges } from "./order.controller";
 import { cancelTracked, trackOrder } from "./orderTracking.controller";
 import { updateStatus } from "./orderStatus.controller";
-import { getAll, getOne, getMyOrders, getSales } from "./orderManagement.controller";
+import { getAll, getOne, getMyOrders, getSales, setRefunded } from "./orderManagement.controller";
 import { getMine, pickUp, deliver, handBack } from "./orderDelivery.controller";
 
 import { requireRole } from "../../middleware/requireRole";
@@ -89,6 +89,12 @@ router.patch(
     requireRole("staff", "admin"),
     validate(updateOrderStatusSchema),
     updateStatus
+);
+
+router.patch(
+    "/:id/refunded",
+    requireRole("admin"),
+    setRefunded
 );
 
 export default router;

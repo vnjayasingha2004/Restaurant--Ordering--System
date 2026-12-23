@@ -6,6 +6,7 @@ import app from "./app";
 import { connectDatabase } from "./config/database";
 import { createServer } from "node:http";
 import { checkSocketSessions, initializeSocket } from "./sockets/socket";
+import { cancelUnpaidOrders } from "./modules/payments/payment.service";
 import { releaseOldBookingLocks } from "./modules/reservations/reservation.service";
 
 const PORT = Number(process.env.PORT || 5000);
@@ -37,6 +38,10 @@ async function startServer() {
         setInterval(() => {
             checkSocketSessions().catch(() => {
                 console.error("Could not check the live connections");
+            });
+
+            cancelUnpaidOrders().catch(() => {
+                console.error("Could not cancel unpaid orders");
             });
         }, 60 * 1000).unref();
 

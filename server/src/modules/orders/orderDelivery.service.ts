@@ -129,6 +129,7 @@ export async function markDelivered(orderId: string, courierId: string) {
     checkIds(orderId, courierId);
 
     const now = new Date();
+    const paidOnline = await Order.exists({ _id: orderId, paymentMethod: "online" });
 
     const order = await Order.findOneAndUpdate(
         {
@@ -141,9 +142,8 @@ export async function markDelivered(orderId: string, courierId: string) {
             $set: {
                 status: "delivered",
                 completedAt: now,
-                paymentStatus: "paid",
-                paidAt: now,
-                riderLocation: null
+                riderLocation: null,
+                ...(paidOnline ? {} : { paymentStatus: "paid", paidAt: now })
             },
             $push: {
                 statusHistory: {

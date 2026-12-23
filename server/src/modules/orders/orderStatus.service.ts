@@ -4,7 +4,8 @@ import { ApiError } from "../../utils/ApiError";
 import {
     Order,
     type OrderStatus,
-    type OrderType
+    type OrderType,
+    type PaymentMethod
 } from "./order.model";
 import { notifyOrderStatusUpdated } from "../../sockets/socket";
 
@@ -86,10 +87,11 @@ export async function updateOrderStatus(
     }
 
     const order = await Order.findById(orderId)
-        .select("status orderType")
+        .select("status orderType paymentMethod")
         .lean() as {
             status: OrderStatus;
             orderType: OrderType;
+            paymentMethod: PaymentMethod;
         } | null;
 
     if (!order) {
@@ -120,9 +122,10 @@ export async function updateOrderStatus(
                 ...(FINISHED.includes(status)
                     ? {
                         completedAt: now,
-                        paymentStatus: "paid",
-                        paidAt: now,
-                        riderLocation: null
+                        riderLocation: null,
+                        ...(order.paymentMethod === "online"
+                            ? {}
+                            : { paymentStatus: "paid", paidAt: now })
                     }
                     : {}),
 

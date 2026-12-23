@@ -1,5 +1,5 @@
 import { ApiError } from "../../utils/ApiError";
-import { Order } from "./order.model";
+import { Order, PLACED_ORDERS } from "./order.model";
 import { RESTAURANT_TIME_ZONE } from "../menu/mealSchedule";
 
 const COMPLETED = ["delivered", "collected", "served"];
@@ -122,6 +122,7 @@ export async function getSalesSummary(from: string, to: string) {
         ]),
 
         Order.countDocuments({
+            ...PLACED_ORDERS,
             status: { $in: STOPPED },
             createdAt: { $gte: start, $lt: end }
         })

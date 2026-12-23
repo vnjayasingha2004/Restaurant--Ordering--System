@@ -1,7 +1,8 @@
 
 import { z } from "zod";
 import {
-    ORDER_TYPES
+    ORDER_TYPES,
+    PAYMENT_METHODS
 } from "./order.model";
 
 const orderItemSchema = z.object({
@@ -78,10 +79,11 @@ export const createOrderSchema = z.object({
 
     orderType: z.enum(ORDER_TYPES),
 
-    paymentMethod: z.enum([
-        "cash",
-        "card"
-    ]),
+    customerEmail: z.email("Enter a valid email address")
+        .max(254)
+        .optional(),
+
+    paymentMethod: z.enum(PAYMENT_METHODS),
 
     deliveryAddress: deliveryAddressSchema.optional(),
 

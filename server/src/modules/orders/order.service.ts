@@ -10,14 +10,17 @@ import { Category } from "../categories/category.model";
 import { MenuItem } from "../menu/menu.model";
 import { getOrderableMenuPeriods } from "../menu/mealSchedule";
 import { DELIVERY_RADIUS_KM, isInsideDeliveryArea } from "./deliveryArea";
-import { Order } from "./order.model";
+import { Order, PAYMENT_METHODS } from "./order.model";
+import { isOnlinePaymentReady } from "../payments/payhere";
+import { paymentDeadline } from "../payments/payment.service";
 import { notifyOrderCreated } from "../../sockets/socket";
 
-import type { OrderType } from "./order.model";
+import type { OrderType, PaymentMethod } from "./order.model";
 
 type CreateOrderInput = {
     customerName: string;
     customerPhone: string;
+    customerEmail?: string;
 
     items: {
         menuItemId: string;
@@ -26,7 +29,7 @@ type CreateOrderInput = {
     }[];
 
     orderType: OrderType;
-    paymentMethod: "cash" | "card";
+    paymentMethod: PaymentMethod;
 
     deliveryAddress?: {
         addressLine1: string;
@@ -285,8 +288,21 @@ export async function createOrder(
         throw new ApiError(400, "Invalid order type");
     }
 
-    if (!["cash", "card"].includes(input.paymentMethod)) {
+    if (!PAYMENT_METHODS.includes(input.paymentMethod)) {
         throw new ApiError(400, "Invalid payment method");
+    }
+
+    const paysOnline = input.paymentMethod === "online";
+
+    if (paysOnline && !isOnlinePaymentReady()) {
+        throw new ApiError(
+            409,
+            "Online payment is not available right now. Choose cash or card."
+        );
+    }
+
+    if (paysOnline && !input.customerEmail) {
+        throw new ApiError(400, "Add an email address for the receipt");
     }
 
     if (
@@ -493,6 +509,8 @@ export async function createOrder(
         );
     }
 
+    const firstStatus = paysOnline ? "awaiting_payment" : "pending";
+
     const orderData = {
         orderNumber: generateOrderNumber(),
 
@@ -501,6 +519,8 @@ export async function createOrder(
 
         customerName: input.customerName.trim(),
         customerPhone: input.customerPhone.trim(),
+
+        customerEmail: paysOnline ? input.customerEmail : undefined,
 
         trackingTokenHash,
 
@@ -518,10 +538,12 @@ export async function createOrder(
         paymentMethod: input.paymentMethod,
         paymentStatus: "pending",
 
-        status: "pending",
+        payBy: paysOnline ? paymentDeadline(now) : null,
+
+        status: firstStatus,
 
         statusHistory: [{
-            status: "pending",
+            status: firstStatus,
             note: "Guest order placed",
             changedAt: now
         }],
@@ -534,13 +556,15 @@ export async function createOrder(
     try {
         const order = await Order.create(orderData);
 
-        notifyOrderCreated({
-            orderId: String(order._id),
-            orderNumber: order.orderNumber,
-            orderType: order.orderType,
-            totalAmount: order.totalAmount,
-            createdAt: order.createdAt.toISOString()
-        });
+        if (!paysOnline) {
+            notifyOrderCreated({
+                orderId: String(order._id),
+                orderNumber: order.orderNumber,
+                orderType: order.orderType,
+                totalAmount: order.totalAmount,
+                createdAt: order.createdAt.toISOString()
+            });
+        }
 
         return {
             order,

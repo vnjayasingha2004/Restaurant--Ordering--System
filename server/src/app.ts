@@ -12,6 +12,7 @@ import authRoutes from "./modules/users/auth.routes";
 import reservationRoutes from "./modules/reservations/reservation.routes";
 import tableRoutes from "./modules/tables/table.routes";
 import orderRoutes from "./modules/orders/order.routes";
+import paymentRoutes from "./modules/payments/payment.routes";
 import menuRoutes from "./modules/menu/menu.routes";
 import categoryRoutes from "./modules/categories/category.routes";
 
@@ -30,7 +31,7 @@ const SITE_POLICY = [
     "connect-src 'self' data: blob: https://nominatim.openstreetmap.org https://router.project-osrm.org",
     "object-src 'none'",
     "base-uri 'self'",
-    "form-action 'self'",
+    "form-action 'self' https://sandbox.payhere.lk https://www.payhere.lk",
     "frame-ancestors 'none'"
 ].join("; ");
 
@@ -91,6 +92,7 @@ app.use("/api/auth", authRoutes);
 app.use("/api/reservations", reservationRoutes);
 app.use("/api/tables", tableRoutes);
 app.use("/api/orders", orderRoutes);
+app.use("/api/payments", paymentRoutes);
 app.use("/api/menu", menuRoutes);
 app.use("/api/categories", categoryRoutes);
 
