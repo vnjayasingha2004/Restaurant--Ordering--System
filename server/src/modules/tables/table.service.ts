@@ -1,6 +1,7 @@
 import mongoose from "mongoose";
 
 import { ApiError } from "../../utils/ApiError";
+import { Reservation } from "../reservations/reservation.model";
 import { DiningTable } from "./table.model";
 import { notifyTablesChanged } from "../../sockets/socket";
 import type {
@@ -11,6 +12,36 @@ import type {
 function checkId(tableId: string) {
     if (!mongoose.isValidObjectId(tableId)) {
         throw new ApiError(400, "Invalid table ID");
+    }
+}
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+async function checkBookingsStillFit(
+    tableId: string,
+    input: UpdateTableBody
+) {
+    const upcoming = {
+        tableId,
+        status: { $in: ["confirmed", "seated"] },
+        endTime: { $gt: new Date() }
+    };
+
+    if (input.isActive === false && await Reservation.exists(upcoming)) {
+        throw new ApiError(409, "This table has upcoming bookings. Move them first.");
+    }
+
+    if (
+        input.capacity !== undefined &&
+        await Reservation.exists({
+            ...upcoming,
+            guestCount: { $gt: input.capacity }
+        })
+    ) {
+        throw new ApiError(
+            409,
+            "This table has a booking for more guests than that. Move it first."
+        );
     }
 }
 
@@ -46,6 +77,7 @@ export async function updateTable(
     input: UpdateTableBody
 ) {
     checkId(tableId);
+    await checkBookingsStillFit(tableId, input);
 
     try {
         const table = await DiningTable.findByIdAndUpdate(
@@ -79,10 +111,33 @@ export async function setTableMaintenance(
 ) {
     checkId(tableId);
 
+    const now = new Date();
+    const nextDay = new Date(now.getTime() + DAY_MS);
+
+    const bookedSoon = {
+        $elemMatch: {
+            startTime: { $lt: nextDay },
+            blockedUntil: { $gt: now }
+        }
+    };
+
+    if (
+        underMaintenance &&
+        await DiningTable.exists({ _id: tableId, bookingLocks: bookedSoon })
+    ) {
+        throw new ApiError(
+            409,
+            "This table is booked in the next 24 hours. Move those bookings to another table first."
+        );
+    }
+
     const table = await DiningTable.findOneAndUpdate(
         {
             _id: tableId,
-            operationalStatus: underMaintenance ? "available" : "maintenance"
+            operationalStatus: underMaintenance ? "available" : "maintenance",
+            ...(underMaintenance
+                ? { bookingLocks: { $not: bookedSoon } }
+                : {})
         },
         {
             $set: {
