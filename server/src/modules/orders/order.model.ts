@@ -7,6 +7,7 @@ export const ORDER_TYPES = [
 ] as const;
 
 export const ORDER_STATUSES = [
+    "awaiting_payment",
     "pending",
     "accepted",
     "preparing",
@@ -21,6 +22,12 @@ export const ORDER_STATUSES = [
     "cancelled"
 ] as const;
 
+export const PAYMENT_METHODS = [
+    "cash",
+    "card",
+    "online"
+] as const;
+
 export const PAYMENT_STATUSES = [
     "pending",
     "paid",
@@ -30,6 +37,14 @@ export const PAYMENT_STATUSES = [
 
 export type OrderType = typeof ORDER_TYPES[number];
 export type OrderStatus = typeof ORDER_STATUSES[number];
+export type PaymentMethod = typeof PAYMENT_METHODS[number];
+
+export const PLACED_ORDERS = {
+    $or: [
+        { paymentMethod: { $ne: "online" as const } },
+        { paidAt: { $ne: null } }
+    ]
+};
 
 const selectedOptionSchema = new Schema({
     groupId: {
@@ -278,6 +293,13 @@ const orderSchema = new Schema({
         maxlength: 20
     },
 
+    customerEmail: {
+        type: String,
+        trim: true,
+        maxlength: 254,
+        default: undefined
+    },
+
     trackingTokenHash: {
         type: String,
         required: true,
@@ -346,7 +368,7 @@ const orderSchema = new Schema({
 
     paymentMethod: {
         type: String,
-        enum: ["cash", "card"],
+        enum: PAYMENT_METHODS,
         required: true
     },
 
@@ -356,6 +378,23 @@ const orderSchema = new Schema({
         default: "pending"
     },
 
+    paidAt: {
+        type: Date,
+        default: null
+    },
+
+    paymentId: {
+        type: String,
+        trim: true,
+        maxlength: 60,
+        default: undefined
+    },
+
+    payBy: {
+        type: Date,
+        default: null
+    },
+
     status: {
         type: String,
         enum: ORDER_STATUSES,
@@ -363,9 +402,9 @@ const orderSchema = new Schema({
     },
 
     completedAt: {
-    type: Date,
-    default: null
-},
+        type: Date,
+        default: null
+    },
 
     statusHistory: {
         type: [statusHistorySchema],
@@ -447,6 +486,11 @@ orderSchema.index({
 orderSchema.index({
     status: 1,
     createdAt: -1
+});
+
+orderSchema.index({
+    status: 1,
+    completedAt: 1
 });
 
 orderSchema.index({

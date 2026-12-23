@@ -11,7 +11,8 @@
 - React with React Router. Pages live in `src/pages`, shared pieces in
   `src/components`.
 - All API calls go through `src/services/api.ts`, which uses `/api` in
-  development (Vite proxies it to the server) or `VITE_API_URL` in production.
+  development (Vite proxies it to the server). On the live site the server also
+  sends the built client, so `/api` works there too.
 - Styling is plain CSS with design tokens in `src/styles/tokens.css`.
   Animation uses GSAP. The 3D dining room on the reserve page uses three.js.
 
@@ -22,7 +23,11 @@
   routes and validation.
 - `src/sockets/socket.ts` runs Socket.IO: live order updates for the kitchen
   screen, the rider screen and the customer's tracking page, including the
-  rider's position while an order is out for delivery.
+  rider's position while an order is out for delivery. It checks every minute that
+  each connection still belongs to someone signed in.
+- `src/modules/payments/` talks to PayHere. Card details are typed on PayHere's own
+  page and never reach our server. An online order stays hidden from the kitchen until
+  PayHere's signed message says it is paid.
 - `src/middleware/` has request validation, role checks and the error handler.
 - Tests are in `server/tests`. They run against a separate test database.
 
@@ -35,7 +40,7 @@ it locally.
 ## CI/CD
 
 - **CI** (`.github/workflows/ci.yml`) runs on every pull request and every
-  push to `main`. It lints and builds the client, then type checks, builds
+  push to `main`. It lints, tests and builds the client, then type checks, builds
   and tests the server against a real MongoDB.
 - **Release** (`.github/workflows/release.yml`) runs when a `v*` tag is
   pushed. It runs CI, then publishes the built client and server as a

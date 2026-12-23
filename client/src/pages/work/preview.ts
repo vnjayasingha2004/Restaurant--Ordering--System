@@ -53,7 +53,7 @@ export function previewOrders(): StaffOrder[] {
       customerName: "Shalini Raj",
       customerPhone: "076 998 1200",
       orderType: "delivery",
-      status: "preparing",
+      status: "ready_for_pickup",
       items: [
         { name: "Vegetable kottu", quantity: 1 },
         { name: "Flaky paratha & chicken curry", quantity: 2 },
@@ -99,6 +99,7 @@ export function previewOrders(): StaffOrder[] {
       customerPhone: "071 220 8765",
       orderType: "delivery",
       status: "out_for_delivery",
+      rider: { name: "Nuwan Silva", phone: "077 200 3344" },
       items: [{ name: "Chicken kottu", quantity: 1 }],
       totalAmount: 1850,
       paymentMethod: "cash",

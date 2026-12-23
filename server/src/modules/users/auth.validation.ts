@@ -4,10 +4,14 @@ import { USER_ROLES } from "./user.model";
 
 const email = z.string().trim().toLowerCase().email("Enter a valid email address").max(254);
 
-const password = z
+export const newPassword = z
     .string()
-    .min(15, "Use at least 15 characters")
-    .max(128, "Use 128 characters or fewer");
+    .min(8, "Use at least 8 characters")
+    .max(128, "Use 128 characters or fewer")
+    .regex(/[a-z]/, "Add a small letter to the password")
+    .regex(/[A-Z]/, "Add a capital letter to the password")
+    .regex(/[0-9]/, "Add a number to the password")
+    .regex(/[^A-Za-z0-9\s]/, "Add a special character to the password");
 
 const code = z.string().trim().regex(/^\d{6}$/, "Enter the six-digit code");
 
@@ -17,7 +21,7 @@ const phone = z
     .string()
     .trim()
     .max(25)
-    .regex(/^\+?[\d ()-]+$/, "Enter a telephone number")
+    .regex(/^\+?[\d ()-]+$/, "Enter a phone number, like 077 123 4567")
     .refine((value) => {
         const digits = value.replace(/\D/g, "").length;
 
@@ -36,7 +40,7 @@ export const registerSchema = z.object({
     phone,
     username,
     email,
-    password
+    password: newPassword
 });
 
 export const signInSchema = z.object({
@@ -57,9 +61,13 @@ export const verifySchema = z.object({
 export const resetSchema = z.object({
     email,
     code,
-    password
+    password: newPassword
 });
 
 export const accountSchema = registerSchema.extend({
     role: z.enum(USER_ROLES)
+});
+
+export const accountStatusSchema = z.object({
+    isActive: z.boolean()
 });

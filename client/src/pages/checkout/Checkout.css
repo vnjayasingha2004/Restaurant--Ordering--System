@@ -103,7 +103,8 @@
 
 .checkout__input:focus-visible {
   border-bottom-color: var(--garden);
-  outline: none;
+  outline: 2px solid var(--color-focus);
+  outline-offset: 4px;
 }
 
 .checkout__notes {
@@ -258,6 +259,17 @@
   color: var(--color-dark-muted);
 }
 
+.checkout__charge {
+  display: flex;
+  justify-content: space-between;
+  margin: 0;
+  font-size: var(--text-s);
+}
+
+.checkout__charge + .checkout__charge {
+  margin-top: calc(-1 * var(--space-s));
+}
+
 .checkout__total {
   display: flex;
   justify-content: space-between;
@@ -330,4 +342,8 @@
   margin: 0;
   font-size: var(--text-s);
   color: var(--color-text-muted);
+}
+
+.checkout__choice--wide {
+  grid-column: 1 / -1;
 }

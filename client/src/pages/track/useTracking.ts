@@ -3,10 +3,10 @@ import { useEffect, useRef, useState } from "react";
 
 import { RESTAURANT_LOCATION } from "../../config/restaurant";
 import { distanceInMetres, findRoute, type Route } from "../../lib/map";
-import { isClosed } from "../../lib/orderStatus";
+import { expectedAt, isClosed } from "../../lib/orderStatus";
 import { describeFailure } from "../../services/api";
 import { emitWithReply, getLiveSocket } from "../../services/liveUpdates";
-import { getTracking } from "../../services/orderService";
+import { cancelOrder, getTracking } from "../../services/orderService";
 import type { LatLng, OrderStatus, SavedOrder, TrackingOrder } from "../../types/order";
 
 export type Tracking = {
@@ -14,6 +14,10 @@ export type Tracking = {
   rider: LatLng | null;
   live: boolean;
   error: string | null;
+  /** Only while the kitchen hasn't accepted it yet. */
+  cancel?: () => Promise<void>;
+  /** For paying online from this page. */
+  trackingToken?: string;
 };
 
 export function useLiveTracking(saved: SavedOrder): Tracking {
@@ -21,6 +25,7 @@ export function useLiveTracking(saved: SavedOrder): Tracking {
   const [rider, setRider] = useState<LatLng | null>(null);
   const [live, setLive] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const unpaid = order?.status === "awaiting_payment";
 
   useEffect(() => {
     const controller = new AbortController();
@@ -55,7 +60,7 @@ export function useLiveTracking(saved: SavedOrder): Tracking {
     socket.on("disconnect", onDisconnect);
     socket.on("order:status-updated", onStatus);
     socket.on("order:rider-location", onRider);
-    const poll = window.setInterval(load, 30000);
+    const poll = window.setInterval(load, unpaid ? 5000 : 30000);
 
     return () => {
       controller.abort();
@@ -65,14 +70,30 @@ export function useLiveTracking(saved: SavedOrder): Tracking {
       socket.off("order:status-updated", onStatus);
       socket.off("order:rider-location", onRider);
     };
-  }, [saved.orderNumber, saved.trackingToken]);
+  }, [saved.orderNumber, saved.trackingToken, unpaid]);
 
-  return { order, rider, live, error };
+  const cancel = async () => {
+    try {
+      setOrder(await cancelOrder(saved.trackingToken));
+      setError(null);
+    } catch (failure) {
+      setError(describeFailure(failure).message);
+    }
+  };
+
+  return {
+    order,
+    rider,
+    live,
+    error,
+    cancel: order && ["awaiting_payment", "pending"].includes(order.status) ? cancel : undefined,
+    trackingToken: saved.trackingToken,
+  };
 }
 
 export const PREVIEW_HOME: LatLng = { lat: 6.9106, lng: 79.8662 };
 
-const PREVIEW_STEPS: OrderStatus[] = ["pending", "accepted", "preparing", "out_for_delivery"];
+const PREVIEW_STEPS: OrderStatus[] = ["pending", "accepted", "preparing", "ready_for_pickup", "out_for_delivery"];
 
 export function usePreviewTracking(): Tracking {
   const [order, setOrder] = useState<TrackingOrder | null>(null);
@@ -137,12 +158,8 @@ export type Eta = {
   route?: LatLng[];
   arriveAt?: Date;
   seconds?: number;
-};
-
-const COOKING_LEFT: Partial<Record<OrderStatus, number>> = {
-  pending: 30 * 60,
-  accepted: 25 * 60,
-  preparing: 15 * 60,
+  /** The time we gave has passed. */
+  late?: boolean;
 };
 
 function useNow(everyMs: number) {
@@ -152,6 +169,13 @@ function useNow(everyMs: number) {
     return () => window.clearInterval(timer);
   }, [everyMs]);
   return now;
+}
+
+/** A fixed time stays put while you watch; only the minutes count down. */
+function fromNow(at: Date | null, now: number): Eta {
+  if (!at) return {};
+  const seconds = (at.getTime() - now) / 1000;
+  return seconds > 0 ? { arriveAt: at, seconds } : { arriveAt: at, seconds: 0, late: true };
 }
 
 type RouteFrom = Route & { from: LatLng; to: LatLng };
@@ -176,17 +200,16 @@ export function useEta(order: TrackingOrder | null, rider: LatLng | null, home: 
 
   if (!order || isClosed(order.status)) return {};
 
-  const cooking = COOKING_LEFT[order.status] ?? 0;
-
-  if (order.orderType !== "delivery") {
-    return cooking ? { seconds: cooking, arriveAt: new Date(now + cooking * 1000) } : {};
-  }
+  if (order.orderType !== "delivery") return fromNow(expectedAt(order), now);
 
   if (!route || !home || route.to !== home) return {};
 
   const remaining = distanceInMetres(from, home);
   const total = distanceInMetres(route.from, home);
   const travel = total > 0 ? route.seconds * Math.min(1, remaining / total) : route.seconds;
-  const seconds = travel + cooking + (order.status === "out_for_delivery" ? 0 : 5 * 60);
-  return { route: route.path, seconds, arriveAt: new Date(now + seconds * 1000) };
+
+  if (order.status === "out_for_delivery" && rider) {
+    return { route: route.path, seconds: travel, arriveAt: new Date(now + travel * 1000) };
+  }
+  return { route: route.path, ...fromNow(expectedAt(order, travel), now) };
 }

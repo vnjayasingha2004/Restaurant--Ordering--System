@@ -1,7 +1,7 @@
 // Ownership: Member 1 (project owner) — UI/UX.
 //
 // Price display for ordering surfaces: "Rs. 1,250" (LKR, en-LK, whole rupees).
-// Every total in the browser is an ESTIMATE; the server prices the order at
+// Totals in the browser are only for showing; the server prices the order at
 // checkout from item and option ids, never from these numbers.
 import type { MenuItem } from "../types/menu";
 

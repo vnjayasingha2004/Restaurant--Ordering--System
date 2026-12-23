@@ -61,6 +61,11 @@ const userSchema = new Schema({
         default: false
     },
 
+    isActive: {
+        type: Boolean,
+        default: true
+    },
+
     failedLogins: {
         type: Number,
         default: 0

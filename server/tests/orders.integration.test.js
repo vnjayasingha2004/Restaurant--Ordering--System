@@ -230,7 +230,6 @@ describe("Orders Integration Tests", () => {
         }
     });
 
-    // 1. Guest checkout and server-side pricing
     test("creates a guest order with correct server-side pricing", async () => {
         const { menuItem } = await createTestMenuItem();
 
@@ -247,10 +246,8 @@ describe("Orders Integration Tests", () => {
         expect(result.order.customerId).toBeNull();
         expect(result.order.guestId).toBe(guestId);
 
-        // Base price 900 + extra egg 100.
         expect(result.order.items[0].unitPrice).toBe(1000);
 
-        // Two portions.
         expect(result.order.items[0].lineTotal).toBe(2000);
 
         expect(result.order.subtotal).toBe(2000);
@@ -260,7 +257,6 @@ describe("Orders Integration Tests", () => {
         expect(result.trackingToken).toMatch(/^[a-f0-9]{64}$/);
     });
 
-    // 2. Delivery address validation
     test("rejects delivery orders without an address", async () => {
         const { menuItem } = await createTestMenuItem();
 
@@ -304,7 +300,6 @@ describe("Orders Integration Tests", () => {
         });
     });
 
-    // 3. Menu availability
     test("rejects unavailable menu items", async () => {
         const { menuItem } = await createTestMenuItem();
 
@@ -330,7 +325,6 @@ describe("Orders Integration Tests", () => {
         });
     });
 
-    // 4. Customization validation
     test("rejects invalid customization options", async () => {
         const { menuItem } = await createTestMenuItem();
 
@@ -355,7 +349,6 @@ describe("Orders Integration Tests", () => {
         });
     });
 
-    // 5. Duplicate checkout protection
     test("prevents duplicate checkout submissions", async () => {
         const { menuItem } = await createTestMenuItem();
 
@@ -392,7 +385,6 @@ describe("Orders Integration Tests", () => {
         expect(count).toBe(1);
     });
 
-    // 6. Simultaneous duplicate checkout protection
     test("handles simultaneous duplicate checkout requests", async () => {
         const { menuItem } = await createTestMenuItem();
 
@@ -427,7 +419,6 @@ describe("Orders Integration Tests", () => {
         expect(count).toBe(1);
     });
 
-    // 7. Secure order tracking
     test("tracks an order using its secure tracking token", async () => {
         const { menuItem } = await createTestMenuItem();
 
@@ -461,7 +452,31 @@ describe("Orders Integration Tests", () => {
         expect(tracking).not.toHaveProperty("deliveryAddress");
     });
 
-    // 8. Invalid tracking token
+    test("shows the customer why an order was rejected", async () => {
+        const { menuItem } = await createTestMenuItem();
+
+        const result = await createOrder(
+            createGuestId(),
+            createCheckoutInput(menuItem.itemId),
+            `checkout-${randomUUID()}`
+        );
+
+        const before = await getOrderTracking(result.trackingToken);
+
+        expect(before.rejectionReason).toBeNull();
+
+        await updateOrderStatus({
+            orderId: result.order._id.toString(),
+            status: "rejected",
+            note: "We have run out of crab tonight."
+        });
+
+        const after = await getOrderTracking(result.trackingToken);
+
+        expect(after.status).toBe("rejected");
+        expect(after.rejectionReason).toBe("We have run out of crab tonight.");
+    });
+
     test("rejects an invalid tracking token", async () => {
         await expect(
             getOrderTracking("invalid-token")
@@ -470,7 +485,6 @@ describe("Orders Integration Tests", () => {
         });
     });
 
-    // 9. Invalid status transitions
     test("rejects invalid order status transitions", async () => {
         const { menuItem } = await createTestMenuItem();
 
@@ -492,7 +506,6 @@ describe("Orders Integration Tests", () => {
         });
     });
 
-    // 10. Weekly best sellers and menu labels
     test("calculates weekly best sellers and menu labels", async () => {
         const { menuItem } = await createTestMenuItem();
 
@@ -548,7 +561,6 @@ describe("Orders Integration Tests", () => {
         expect(bestSeller.quantitySold).toBe(5);
         expect(bestSeller.orderCount).toBe(2);
 
-        // Check that the public menu receives the bestseller label.
         const menu = await getMenu({
             period: "breakfast",
             now: new Date()
@@ -567,7 +579,6 @@ describe("Orders Integration Tests", () => {
         );
     });
 
-    // 11. Cancelled and rejected orders must not count.
     test("excludes cancelled and rejected orders from weekly best sellers", async () => {
         const { menuItem } = await createTestMenuItem();
 
@@ -613,7 +624,8 @@ describe("Orders Integration Tests", () => {
 
         await updateOrderStatus({
             orderId: cancelled.order._id.toString(),
-            status: "cancelled"
+            status: "cancelled",
+            note: "Changed plans"
         });
 
         await updateOrderStatus({
@@ -636,7 +648,6 @@ describe("Orders Integration Tests", () => {
         expect(item.orderCount).toBe(1);
     });
 
-    // 12. Personalized food recommendations
     test("returns a guest's most ordered completed dishes", async () => {
         const { menuItem: popularItem } =
             await createTestMenuItem();

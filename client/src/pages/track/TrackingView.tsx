@@ -1,5 +1,5 @@
 // Ownership: Member 1 (project owner) — UI/UX.
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 
 import { LiveMap } from "../../components/map/LiveMap";
@@ -13,7 +13,7 @@ import {
   clockTime,
   isClosed,
   isStopped,
-  STATUS_DETAIL,
+  statusDetail,
   STATUS_HEADLINE,
   STATUS_LABEL,
   stepIndex,
@@ -21,16 +21,50 @@ import {
 } from "../../lib/orderStatus";
 import { formatLkr } from "../../lib/price";
 import type { LatLng } from "../../types/order";
+import { PaymentStep } from "./PaymentStep";
 import { useEta, type Tracking } from "./useTracking";
 
 type TrackingViewProps = {
   tracking: Tracking;
   home?: LatLng;
+  address?: string;
   isPreview?: boolean;
 };
 
-export function TrackingView({ tracking, home, isPreview }: TrackingViewProps) {
-  const { order, rider, live, error } = tracking;
+const count = (dishes: number) => `${dishes} ${dishes === 1 ? "dish" : "dishes"}`;
+
+function CancelOrder({ onCancel }: { onCancel: () => Promise<void> }) {
+  const [armed, setArmed] = useState(false);
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    if (!armed) return;
+    const timer = window.setTimeout(() => setArmed(false), 5000);
+    return () => window.clearTimeout(timer);
+  }, [armed]);
+
+  return (
+    <button
+      type="button"
+      className="button button--ghost order-track__again"
+      disabled={busy}
+      onClick={async () => {
+        if (!armed) {
+          setArmed(true);
+          return;
+        }
+        setBusy(true);
+        await onCancel();
+        setBusy(false);
+      }}
+    >
+      {busy ? "Cancelling…" : armed ? "Tap again to cancel" : "Cancel this order"}
+    </button>
+  );
+}
+
+export function TrackingView({ tracking, home, address, isPreview }: TrackingViewProps) {
+  const { order, rider, live, error, cancel, trackingToken } = tracking;
   const eta = useEta(order, rider, home);
   const timelineRef = useRef<HTMLOListElement>(null);
 
@@ -82,17 +116,21 @@ export function TrackingView({ tracking, home, isPreview }: TrackingViewProps) {
           <SplitReveal key={order.status} as="h1" by="words" immediate className="order-track__title">
             {STATUS_HEADLINE[order.status]}
           </SplitReveal>
-          {order.status === "rejected" && order.rejectionReason && (
+          {stopped && order.rejectionReason && (
             <p className="order-track__reason">{order.rejectionReason}</p>
           )}
-          <p className="order-track__lead">{STATUS_DETAIL[order.status]}</p>
+          <p className="order-track__lead">{statusDetail(order)}</p>
         </div>
+
+        {order.status === "awaiting_payment" && trackingToken && <PaymentStep order={order} trackingToken={trackingToken} />}
 
         {eta.arriveAt && eta.seconds !== undefined && (
           <div className="order-track__eta">
             <p className="label order-track__eta-label">{isDelivery ? "Arriving around" : "Ready around"}</p>
             <p className="order-track__eta-time numerals">{clockTime(eta.arriveAt)}</p>
-            <p className="order-track__eta-left">About {minutesLabel(eta.seconds)} from now</p>
+            <p className="order-track__eta-left">
+              {eta.late ? "Any minute now. It's taking a little longer than usual." : `About ${minutesLabel(eta.seconds)} from now`}
+            </p>
           </div>
         )}
 
@@ -103,7 +141,7 @@ export function TrackingView({ tracking, home, isPreview }: TrackingViewProps) {
             </span>
             {steps.map((step, index) => {
               const state = index < current || (closed && index === current) ? "done" : index === current ? "current" : "next";
-              const at = timeOf(step) ?? (step === "ready_for_collection" ? timeOf("ready_for_pickup") : undefined);
+              const at = timeOf(step);
               return (
                 <li key={step} className="order-track-steps__step" data-state={state}>
                   <span className="order-track-steps__mark" aria-hidden="true">
@@ -121,22 +159,45 @@ export function TrackingView({ tracking, home, isPreview }: TrackingViewProps) {
         <details className="order-track__items">
           <summary>
             <span>
-              {order.items.reduce((sum, item) => sum + item.quantity, 0)} dishes,{" "}
+              {count(order.items.reduce((sum, item) => sum + item.quantity, 0))},{" "}
               <span className="numerals">{formatLkr(order.totalAmount)}</span>
             </span>
             <span className="order-track__items-toggle label">Details</span>
           </summary>
           <ul role="list">
-            {order.items.map((item) => (
-              <li key={item.name}>
-                <span className="numerals">{item.quantity}×</span> {item.name}
+            {order.items.map((item, index) => (
+              <li key={index} className="order-track__bill-row">
+                <span>
+                  <span className="numerals">{item.quantity}×</span> {item.name}
+                  {item.options && item.options.length > 0 && <small> {item.options.join(", ")}</small>}
+                </span>
+                {item.lineTotal !== undefined && <span className="numerals">{formatLkr(item.lineTotal)}</span>}
               </li>
             ))}
+            {order.deliveryFee !== undefined && order.deliveryFee > 0 && (
+              <li className="order-track__bill-row">
+                <span>Delivery</span>
+                <span className="numerals">{formatLkr(order.deliveryFee)}</span>
+              </li>
+            )}
+            <li className="order-track__bill-row order-track__bill-total">
+              <span>Total</span>
+              <span className="numerals">{formatLkr(order.totalAmount)}</span>
+            </li>
           </ul>
+          {order.paymentMethod && !stopped && (
+            <p className="order-track__bill-note">
+              {order.paymentStatus === "paid" ? "Paid" : "To pay"} {order.paymentMethod === "online" ? "online" : `by ${order.paymentMethod}`}
+              {order.paymentStatus === "paid" || order.paymentMethod === "online" ? "." : isDelivery ? ", to the rider." : ", at the counter."}
+            </p>
+          )}
+          {address && <p className="order-track__bill-note">Going to {address}</p>}
+          {order.notes && <p className="order-track__bill-note">Your note: “{order.notes}”</p>}
         </details>
 
         {error && <p className="order-track__error">{error}</p>}
         {isPreview && <p className="order-track__preview">Preview: a pretend order that plays a whole delivery.</p>}
+        {cancel && <CancelOrder onCancel={cancel} />}
         {closed && (
           <Link className="button button--ghost order-track__again" to="/menu">
             Order again

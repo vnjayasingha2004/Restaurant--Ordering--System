@@ -1,26 +1,9 @@
-import {
-    Request,
-    Response,
-    NextFunction,
-    RequestHandler
-} from "express";
-
-import { createOrder } from "./order.service";
+import { createOrder, getDeliveryFee } from "./order.service";
 import type { CreateOrderBody } from "./order.validation";
+import { isOnlinePaymentReady } from "../payments/payhere";
 
 import { ApiError } from "../../utils/ApiError";
-
-function asyncHandler(
-    handler: (
-        req: Request,
-        res: Response,
-        next: NextFunction
-    ) => Promise<unknown>
-): RequestHandler {
-    return (req, res, next) => {
-        void handler(req, res, next).catch(next);
-    };
-}
+import { asyncHandler } from "../../utils/asyncHandler";
 
 export const create = asyncHandler(async (req, res) => {
     const guestId = req.header("x-guest-id");
@@ -75,6 +58,16 @@ export const create = asyncHandler(async (req, res) => {
         data: {
             order: safeOrder,
             trackingToken
+        }
+    });
+});
+
+export const getCharges = asyncHandler(async (_req, res) => {
+    res.status(200).json({
+        success: true,
+        data: {
+            deliveryFee: getDeliveryFee(),
+            onlinePayment: isOnlinePaymentReady()
         }
     });
 });

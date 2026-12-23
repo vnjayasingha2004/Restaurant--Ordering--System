@@ -3,14 +3,32 @@
 // The plain shell for the staff and rider screens: no opening scene or
 // curtain, just the wordmark and the work.
 import type { ReactNode } from "react";
-import { Link, Outlet, useLocation } from "react-router-dom";
+import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 
 import { BRAND } from "../../config/brand";
+import { AccountMenu } from "../../components/layout/AccountMenu";
 import { signInHref, useSession, type UserRole } from "../../services/session";
 import { isPreviewMode } from "./preview";
 import "./Work.css";
 
+const TEAM_LINKS = [
+  { to: "/staff", label: "Kitchen" },
+  { to: "/staff/bookings", label: "Bookings" },
+  { to: "/admin", label: "Manage" },
+];
+
+const RIDER_SIGN_IN = "/rider/sign-in";
+
 export function WorkLayout() {
+  const { pathname, search } = useLocation();
+  const preview = isPreviewMode(search);
+  const keep = preview ? "?preview" : "";
+  const session = useSession();
+  const user = session.status === "signed-in" ? session.user : null;
+  const isRiderScreen = pathname.startsWith("/rider");
+  const showTeamLinks = !isRiderScreen && (preview || user?.role === "staff" || user?.role === "admin");
+  const links = TEAM_LINKS.filter((link) => link.to !== "/admin" || preview || user?.role === "admin");
+
   return (
     <div className="work">
       <a className="skip-link" href="#work-main">
@@ -21,6 +39,18 @@ export function WorkLayout() {
           <span className="work-bar__name">{BRAND.short}</span>
           <span className="label work-bar__tag">Team</span>
         </Link>
+        {showTeamLinks && (
+          <nav className="work-bar__nav" aria-label="Team screens">
+            {links.map((link) => (
+              <NavLink key={link.to} className="work-bar__link" to={link.to + keep} end>
+                {link.label}
+              </NavLink>
+            ))}
+          </nav>
+        )}
+        {user && (
+          <AccountMenu user={user} className="work-bar__account" afterSignOut={isRiderScreen ? RIDER_SIGN_IN : "/sign-in"} />
+        )}
       </header>
       <main id="work-main" className="work__main" tabIndex={-1}>
         <Outlet />
@@ -55,10 +85,10 @@ export function WorkGate({ roles, title, children }: WorkGateProps) {
       <p className="work-gate__text">
         {session.status === "signed-in"
           ? "Your account can't open this screen. Ask a manager to check your role."
-          : "Sign in with your team account to see the orders."}
+          : "Sign in with your team account to open this screen."}
       </p>
       {session.status !== "signed-in" && (
-        <Link className="button" to={signInHref(pathname)}>
+        <Link className="button" to={pathname === "/rider" ? RIDER_SIGN_IN : signInHref(pathname)}>
           Sign in
         </Link>
       )}

@@ -2,15 +2,24 @@ import { createHmac, randomBytes } from "node:crypto";
 import { Types } from "mongoose";
 import { ApiError } from "../../utils/ApiError";
 import { AuthCode, CodePurpose } from "./authCode.model";
-import { CODE_MINUTES, sendCodeEmail } from "./email";
+import { CODE_MINUTES, isMailReady, sendCodeEmail } from "./email";
 import { newCode } from "./password";
 
 const MAX_TRIES = 5;
 const COOLDOWN = 60_000;
 const INACTIVE = "This code is no longer active. Ask for a new one.";
 
+const devSecret = randomBytes(32).toString("hex");
+
+function getSecret() {
+    if (process.env.OTP_SECRET || process.env.NODE_ENV === "production") {
+        return process.env.OTP_SECRET;
+    }
+    return devSecret;
+}
+
 function digest(userId: Types.ObjectId, purpose: CodePurpose, nonce: string, code: string) {
-    const secret = process.env.OTP_SECRET;
+    const secret = getSecret();
     if (!secret || !/^[0-9a-f]{64}$/i.test(secret)) {
         throw new ApiError(503, "Email verification is not configured.");
     }
@@ -44,6 +53,11 @@ export async function issueCode(userId: Types.ObjectId, email: string, purpose: 
             throw new ApiError(429, "Wait one minute between code requests.");
         }
         throw error;
+    }
+
+    if (!isMailReady() && process.env.NODE_ENV !== "production") {
+        console.log(`[auth] ${purpose} code for ${email}: ${code}`);
+        return;
     }
 
     try {

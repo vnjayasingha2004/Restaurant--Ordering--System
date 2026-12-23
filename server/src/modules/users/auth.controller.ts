@@ -1,18 +1,12 @@
-import { ApiError } from "../../utils/ApiError";
-import {
-    Request,
-    Response,
-    NextFunction,
-    RequestHandler
-} from "express";
-
 import {
     createAccount,
     getSessionUser,
+    getTeam,
     registerCustomer,
     requestPasswordReset,
     resendVerification,
     resetPassword,
+    setAccountActive,
     signIn,
     signOut,
     verifyEmail
@@ -24,17 +18,9 @@ import {
     sessionCookieOptions
 } from "../../utils/cookies";
 
-function asyncHandler(
-    handler: (
-        req: Request,
-        res: Response,
-        next: NextFunction
-    ) => Promise<unknown>
-): RequestHandler {
-    return (req, res, next) => {
-        void handler(req, res, next).catch(next);
-    };
-}
+import { ApiError } from "../../utils/ApiError";
+import { asyncHandler } from "../../utils/asyncHandler";
+import { disconnectUser } from "../../sockets/socket";
 
 export const register = asyncHandler(async (req, res) => {
     const result = await registerCustomer(req.body);
@@ -49,10 +35,12 @@ export const register = asyncHandler(async (req, res) => {
 export const verify = asyncHandler(async (req, res) => {
     const result = await verifyEmail(req.body.email, req.body.code);
 
+    res.cookie(SESSION_COOKIE, result.token, sessionCookieOptions());
+
     res.status(200).json({
         success: true,
         message: "Email verified",
-        data: result
+        data: result.user
     });
 });
 
@@ -100,6 +88,10 @@ export const logout = asyncHandler(async (req, res) => {
         await signOut(token);
     }
 
+    if (req.user) {
+        disconnectUser(req.user.id);
+    }
+
     res.clearCookie(SESSION_COOKIE, sessionCookieOptions());
 
     res.status(200).json({
@@ -124,14 +116,16 @@ export const forgot = asyncHandler(async (req, res) => {
 });
 
 export const reset = asyncHandler(async (req, res) => {
-    const result = await resetPassword(req.body.email, req.body.code, req.body.password);
+    const { id, email } = await resetPassword(req.body.email, req.body.code, req.body.password);
+
+    disconnectUser(id);
 
     res.clearCookie(SESSION_COOKIE, sessionCookieOptions());
 
     res.status(200).json({
         success: true,
         message: "Password updated",
-        data: result
+        data: { email }
     });
 });
 
@@ -142,5 +136,33 @@ export const addAccount = asyncHandler(async (req, res) => {
         success: true,
         message: "Account created",
         data: user
+    });
+});
+
+export const listTeam = asyncHandler(async (_req, res) => {
+    const team = await getTeam();
+
+    res.status(200).json({
+        success: true,
+        data: team
+    });
+});
+
+export const changeAccountStatus = asyncHandler(async (req, res) => {
+    if (!req.user) {
+        throw new ApiError(401, "Authentication required");
+    }
+
+    const accountId = String(req.params.id);
+    const member = await setAccountActive(accountId, req.body.isActive, req.user.id);
+
+    if (!member.isActive) {
+        disconnectUser(member.id);
+    }
+
+    res.status(200).json({
+        success: true,
+        message: member.isActive ? "Account turned on" : "Account turned off",
+        data: member
     });
 });

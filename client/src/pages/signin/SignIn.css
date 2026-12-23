@@ -1,5 +1,5 @@
-/* The standalone app and the full restaurant site share styles/tokens.css
- * and styles/fonts.css. Keep page-specific rules inside .signin. */
+/* Ownership: Member 2 (authentication and roles).
+ * Keep rules for the sign-in page inside .signin. */
 .signin {
   --ink: var(--timber);
   --muted: var(--timber-soft);
@@ -70,43 +70,6 @@
   min-width: 0;
   min-height: calc(100svh - var(--header-height));
   padding: clamp(28px, 5.2vh, 72px) clamp(36px, 5.3vw, 90px) clamp(24px, 4.5vh, 54px);
-}
-
-.signin .signin__masthead {
-  width: min(100%, 424px);
-  margin-inline: auto;
-  display: flex;
-  align-items: center;
-  gap: clamp(18px, 2.3vw, 36px);
-  color: var(--garden);
-}
-
-.signin .signin__masthead::before,
-.signin .signin__masthead::after {
-  content: "";
-  flex: 1;
-  height: 1px;
-  background: color-mix(in srgb, var(--wicker) 72%, transparent);
-}
-
-.signin .signin__wordmark {
-  display: grid;
-  justify-items: center;
-  gap: 4px;
-  line-height: 1;
-}
-
-.signin .signin__name {
-  font: 500 clamp(2rem, 2.8vw, 2.625rem)/0.96 var(--font-display);
-  letter-spacing: -0.01em;
-}
-
-.signin .signin__kind {
-  font-size: clamp(0.63rem, 0.9vw, 0.85rem);
-  font-weight: 500;
-  letter-spacing: 0.42em;
-  margin-right: -0.42em;
-  text-transform: uppercase;
 }
 
 .signin article {
@@ -349,22 +312,6 @@
   text-underline-offset: 4px;
 }
 
-.signin .signin__location {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin: auto;
-  color: var(--muted);
-  font-size: 0.7rem;
-  font-weight: 500;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-}
-
-.signin .signin__location svg {
-  color: #967339;
-}
-
 .signin .msg:not(:empty) {
   margin: 0 0 16px;
   padding: 12px 14px;
@@ -598,6 +545,7 @@
     height: clamp(440px, 113vw, 640px);
     min-height: 0;
     position: relative;
+    top: 0;
   }
 
   .signin .scene-tools {
@@ -666,4 +614,11 @@
   .signin *::after {
     transition: none;
   }
+}
+
+.signin .pass-hint {
+  margin: 8px 0 14px;
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  color: var(--muted);
 }

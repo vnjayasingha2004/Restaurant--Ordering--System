@@ -17,10 +17,11 @@ type LiveMapProps = {
   className?: string;
 };
 
-function glide(marker: L.Marker, to: LatLng) {
+function glide(marker: L.Marker, to: LatLng, stillOpen: () => boolean) {
   const from = marker.getLatLng();
   const start = performance.now();
   const step = (now: number) => {
+    if (!stillOpen()) return;
     const t = Math.min(1, (now - start) / 1000);
     marker.setLatLng([from.lat + (to.lat - from.lat) * t, from.lng + (to.lng - from.lng) * t]);
     if (t < 1) requestAnimationFrame(step);
@@ -63,7 +64,7 @@ export function LiveMap({ kitchen, home, rider, route, label, className }: LiveM
       if (!marker) {
         markersRef.current[kind] = L.marker(at, { icon: pinIcon(kind), title, keyboard: false }).addTo(map);
       } else if (kind === "rider") {
-        glide(marker, at);
+        glide(marker, at, () => markersRef.current.rider === marker);
       } else {
         marker.setLatLng(at);
       }
@@ -75,7 +76,7 @@ export function LiveMap({ kitchen, home, rider, route, label, className }: LiveM
 
     const points = [kitchen, home, rider].filter((point): point is LatLng => Boolean(point));
     if (!fittedRef.current && points.length > 1) {
-      map.fitBounds(L.latLngBounds(points), { padding: [48, 48], maxZoom: 16 });
+      map.fitBounds(L.latLngBounds(points), { padding: [48, 48], maxZoom: 16, animate: false });
       fittedRef.current = true;
     }
   }, [kitchen, home, rider]);
@@ -126,7 +127,7 @@ export function PinPicker({ value, onChange, area }: PinPickerProps) {
         interactive: false,
       }).addTo(map);
       L.marker(zone.center, { icon: pinIcon("kitchen"), title: "Lakeside", interactive: false }).addTo(map);
-      map.fitBounds(circle.getBounds(), { padding: [12, 12] });
+      map.fitBounds(circle.getBounds(), { padding: [12, 12], animate: false });
     }
     map.on("click", (event: L.LeafletMouseEvent) => onChangeRef.current({ lat: event.latlng.lat, lng: event.latlng.lng }));
     mapRef.current = map;
@@ -147,7 +148,7 @@ export function PinPicker({ value, onChange, area }: PinPickerProps) {
         if (at) onChangeRef.current({ lat: at.lat, lng: at.lng });
       });
       // First pin: come down to street level so the guest can check it's their road.
-      map.setView(value, Math.max(map.getZoom(), 16));
+      map.setView(value, Math.max(map.getZoom(), 16), { animate: false });
       return;
     }
     markerRef.current.setLatLng(value);

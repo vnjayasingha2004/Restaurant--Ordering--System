@@ -3,6 +3,7 @@ import mongoose from "mongoose";
 
 import { connectDatabase } from "../config/database";
 import { createAccount } from "../modules/users/auth.service";
+import { newPassword } from "../modules/users/auth.validation";
 import { User, UserRole } from "../modules/users/user.model";
 
 const ACCOUNTS: { role: UserRole; firstName: string; lastName: string }[] = [
@@ -15,9 +16,9 @@ const ACCOUNTS: { role: UserRole; firstName: string; lastName: string }[] = [
 async function main() {
     const password = process.env.SEED_ACCOUNT_PASSWORD;
 
-    if (!password || password.length < 15) {
+    if (!password || !newPassword.safeParse(password).success) {
         throw new Error(
-            "Set SEED_ACCOUNT_PASSWORD to a password of at least 15 characters."
+            "Set SEED_ACCOUNT_PASSWORD to 8 or more characters, with a capital letter, a small letter, a number and a special character."
         );
     }
 

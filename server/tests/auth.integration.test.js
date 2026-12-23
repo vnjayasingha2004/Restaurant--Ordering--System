@@ -32,15 +32,17 @@ async function resetCode(person) {
 
 const app = require("../dist/app").default;
 const { User } = require("../dist/modules/users/user.model");
+const { Order } = require("../dist/modules/orders/order.model");
 const { Session } = require("../dist/modules/users/session.model");
 const { AuthCode } = require("../dist/modules/users/authCode.model");
-const { createAccount } = require("../dist/modules/users/auth.service");
+const { createAccount, setAccountActive } = require("../dist/modules/users/auth.service");
 
 jest.setTimeout(30000);
 
 const DOMAIN = randomBytes(8).toString("hex") + ".auth-test.example";
-const PASSWORD = "a long practice password";
-const NEW_PASSWORD = "another long practice password";
+const PASSWORD = "A long practice password 1.";
+const OTHER_VISITOR = { "X-Forwarded-For": "203.0.113.9" };
+const NEW_PASSWORD = "Another long practice password 2.";
 
 let counter = 0;
 
@@ -87,6 +89,8 @@ async function signedInAgent(identifier, password) {
 describe("Auth Integration Tests", () => {
 
     beforeAll(async () => {
+        app.set("trust proxy", 1);
+
         Object.assign(process.env, {
             OTP_SECRET: randomBytes(32).toString("hex"),
             SMTP_HOST: "smtp.example.test", SMTP_PORT: "587",
@@ -226,7 +230,7 @@ describe("Auth Integration Tests", () => {
         expect(again.status).toBe(409);
     });
 
-    test("Rejects short passwords and bad usernames", async () => {
+    test("Rejects weak passwords and bad usernames", async () => {
         const person = newPerson();
 
         const short = await request(app)
@@ -234,6 +238,15 @@ describe("Auth Integration Tests", () => {
             .send({ ...person, password: "short" });
 
         expect(short.status).toBe(400);
+
+        for (const weak of ["lake.side7", "LAKE.SIDE7", "Lake.side", "Lakeside7"]) {
+            const reply = await request(app)
+                .post("/api/auth/register")
+                .set("X-Forwarded-For", "203.0.113.77")
+                .send({ ...person, password: weak });
+
+            expect(reply.status).toBe(400);
+        }
 
         const badName = await request(app)
             .post("/api/auth/register")
@@ -346,6 +359,107 @@ describe("Auth Integration Tests", () => {
 
         expect(me.status).toBe(200);
         expect(me.body.data).toBeNull();
+    });
+
+    test("Prints the code in the console when email is not set up", async () => {
+        const user = process.env.SMTP_USER;
+        const printed = jest.spyOn(console, "log").mockImplementation(() => {});
+
+        process.env.SMTP_USER = "";
+
+        try {
+            const person = newPerson();
+            const registered = await request(app)
+                .post("/api/auth/register")
+                .send(person);
+
+            expect(registered.status).toBe(201);
+            expect(registered.body.data).toEqual({ email: person.email });
+            expect(inbox.some(m => m.to.address === person.email)).toBe(false);
+
+            const line = printed.mock.calls.flat().find(text => String(text).includes(person.email));
+            const verified = await request(app)
+                .post("/api/auth/verify")
+                .send({ email: person.email, code: line.match(/\b\d{6}$/)[0] });
+
+            expect(verified.status).toBe(200);
+        } finally {
+            process.env.SMTP_USER = user;
+            printed.mockRestore();
+        }
+    });
+
+    test("Never prints the code on the live site", async () => {
+        const user = process.env.SMTP_USER;
+        const mode = process.env.NODE_ENV;
+        const printed = jest.spyOn(console, "log").mockImplementation(() => {});
+
+        process.env.SMTP_USER = "";
+        process.env.NODE_ENV = "production";
+
+        try {
+            const registered = await request(app)
+                .post("/api/auth/register")
+                .send(newPerson());
+
+            expect(registered.status).toBe(503);
+            expect(printed).not.toHaveBeenCalled();
+        } finally {
+            process.env.SMTP_USER = user;
+            process.env.NODE_ENV = mode;
+            printed.mockRestore();
+        }
+    });
+
+    test("An admin can turn a team account off and on", async () => {
+        const admin = newPerson();
+        const rider = newPerson();
+
+        const adminAccount = await createAccount({ ...admin, role: "admin" });
+        const riderAccount = await createAccount({ ...rider, role: "courier" });
+
+        const adminAgent = await signedInAgent(admin.email, PASSWORD);
+        const riderAgent = await signedInAgent(rider.email, PASSWORD);
+
+        const team = await adminAgent.get("/api/auth/accounts");
+        const listed = team.body.data.find(member => member.id === riderAccount.id);
+
+        expect(team.status).toBe(200);
+        expect(listed).toMatchObject({ role: "courier", isActive: true });
+        expect(listed.passwordHash).toBeUndefined();
+        expect(team.body.data.every(member => member.role !== "customer")).toBe(true);
+
+        const refused = await riderAgent.get("/api/auth/accounts");
+
+        expect(refused.status).toBe(403);
+
+        const off = await adminAgent
+            .patch(`/api/auth/accounts/${riderAccount.id}`)
+            .send({ isActive: false });
+
+        expect(off.status).toBe(200);
+
+        const me = await riderAgent.get("/api/auth/me");
+
+        expect(me.body.data).toBeNull();
+
+        const signIn = await request(app)
+            .post("/api/auth/login")
+            .send({ identifier: rider.email, password: PASSWORD });
+
+        expect(signIn.status).toBe(403);
+
+        await adminAgent
+            .patch(`/api/auth/accounts/${riderAccount.id}`)
+            .send({ isActive: true });
+
+        await signedInAgent(rider.email, PASSWORD);
+
+        const self = await adminAgent
+            .patch(`/api/auth/accounts/${adminAccount.id}`)
+            .send({ isActive: false });
+
+        expect(self.status).toBe(409);
     });
 
     test("Blocks writes from another site", async () => {
@@ -476,5 +590,72 @@ describe("Auth Integration Tests", () => {
         const results = await Promise.all([1, 2].map(() => request(app).post("/api/auth/reset").send(body)));
         expect(results.map(r => r.status).sort()).toEqual([200, 400]);
         expect(inbox.filter(m => m.to.address === person.email && m.subject.includes("Reset"))).toHaveLength(1);
+    });
+
+    test("verifying the email signs the person in", async () => {
+        const person = newPerson();
+        const agent = request.agent(app);
+
+        await agent.post("/api/auth/register").set(OTHER_VISITOR).send(person).expect(201);
+        await agent.post("/api/auth/verify").set(OTHER_VISITOR).send({ email: person.email, code: deliveredCode(person) }).expect(200);
+
+        const me = await agent.get("/api/auth/me");
+
+        expect(me.body.data).toMatchObject({ email: person.email, phone: person.phone });
+    });
+
+    test("parallel wrong passwords still lock the account", async () => {
+        const person = newPerson();
+
+        await createAccount({ ...person, role: "customer" });
+
+        const answers = await Promise.all(Array.from({ length: 8 }, () =>
+            request(app).post("/api/auth/login").set(OTHER_VISITOR).send({ identifier: person.email, password: "not the right password" })
+        ));
+
+        expect(answers.filter(answer => answer.status === 401)).toHaveLength(5);
+        expect(answers.filter(answer => answer.status === 429)).toHaveLength(3);
+    });
+
+    test("an old unverified account does not hold an email forever", async () => {
+        const person = newPerson();
+
+        await request(app).post("/api/auth/register").set(OTHER_VISITOR).send(person).expect(201);
+        await request(app).post("/api/auth/register").set(OTHER_VISITOR).send(person).expect(409);
+
+        await User.collection.updateOne(
+            { email: person.email },
+            { $set: { createdAt: new Date(Date.now() - 25 * 60 * 60 * 1000) } }
+        );
+
+        await request(app).post("/api/auth/register").set(OTHER_VISITOR).send(person).expect(201);
+    });
+
+    test("a rider with an open delivery cannot be turned off", async () => {
+        const rider = await User.create({
+            firstName: "Open",
+            lastName: "Rider",
+            username: `rider_${Date.now().toString(36)}`,
+            email: `open.rider@${DOMAIN}`,
+            passwordHash: "not-used",
+            role: "courier"
+        });
+        const order = await Order.collection.insertOne({
+            orderNumber: `RIDER-${Date.now()}`,
+            trackingTokenHash: randomBytes(32).toString("hex"),
+            courierId: rider._id,
+            status: "out_for_delivery"
+        });
+
+        try {
+            await expect(setAccountActive(String(rider._id), false, "someone"))
+                .rejects.toMatchObject({ statusCode: 409 });
+        } finally {
+            await Order.collection.deleteOne({ _id: order.insertedId });
+        }
+
+        const member = await setAccountActive(String(rider._id), false, "someone");
+
+        expect(member.isActive).toBe(false);
     });
 });

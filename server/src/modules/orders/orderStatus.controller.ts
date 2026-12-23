@@ -1,26 +1,8 @@
-import {
-    Request,
-    Response,
-    NextFunction,
-    RequestHandler
-} from "express";
-
 import { updateOrderStatus } from "./orderStatus.service";
 import type { UpdateOrderStatusBody } from "./orderStatus.validation";
 
 import { ApiError } from "../../utils/ApiError";
-
-function asyncHandler(
-    handler: (
-        req: Request,
-        res: Response,
-        next: NextFunction
-    ) => Promise<unknown>
-): RequestHandler {
-    return (req, res, next) => {
-        void handler(req, res, next).catch(next);
-    };
-}
+import { asyncHandler } from "../../utils/asyncHandler";
 
 export const updateStatus = asyncHandler(async (req, res) => {
     if (!req.user) {

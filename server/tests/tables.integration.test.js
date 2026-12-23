@@ -2,6 +2,7 @@ require("dotenv").config();
 
 const mongoose = require("mongoose");
 
+const { Reservation } = require("../dist/modules/reservations/reservation.model");
 const { DiningTable } = require("../dist/modules/tables/table.model");
 
 const {
@@ -159,4 +160,51 @@ describe("Table Integration Tests", () => {
         expect(removed.isActive).toBe(false);
     });
 
+    test("a table booked in the next 24 hours cannot be closed", async () => {
+        const table = await addTable();
+        const inHours = hours => new Date(Date.now() + hours * 60 * 60 * 1000);
+
+        const lock = (from, until) => DiningTable.updateOne(
+            { _id: table._id },
+            {
+                bookingLocks: [{
+                    reservationId: new mongoose.Types.ObjectId(),
+                    startTime: inHours(from),
+                    blockedUntil: inHours(until)
+                }]
+            }
+        );
+
+        await lock(3, 5);
+        await expect(setTableMaintenance(String(table._id), true)).rejects.toMatchObject({ statusCode: 409 });
+
+        await lock(72, 74);
+        const closed = await setTableMaintenance(String(table._id), true);
+
+        expect(closed.operationalStatus).toBe("maintenance");
+    });
+
+    test("seats cannot drop below a booked party", async () => {
+        const table = await addTable(4);
+        const startTime = new Date(Date.now() + 24 * 60 * 60 * 1000);
+        const reservation = await Reservation.create({
+            customerId: new mongoose.Types.ObjectId(),
+            tableId: table._id,
+            startTime,
+            endTime: new Date(startTime.getTime() + 60 * 60 * 1000),
+            durationMinutes: 60,
+            guestCount: 4
+        });
+
+        try {
+            await expect(updateTable(String(table._id), { capacity: 2 })).rejects.toMatchObject({ statusCode: 409 });
+            await expect(updateTable(String(table._id), { isActive: false })).rejects.toMatchObject({ statusCode: 409 });
+
+            const updated = await updateTable(String(table._id), { capacity: 6 });
+
+            expect(updated.capacity).toBe(6);
+        } finally {
+            await Reservation.deleteOne({ _id: reservation._id });
+        }
+    });
 });

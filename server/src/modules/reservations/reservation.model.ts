@@ -5,7 +5,29 @@ const reservationSchema = new Schema({
     customerId: {
         type: Schema.Types.ObjectId,
         ref: "User",
-        required: true
+        required: function (this: { guestName?: string }) {
+            return !this.guestName;
+        }
+    },
+
+    guestName: {
+        type: String,
+        trim: true,
+        maxlength: 100,
+        default: ""
+    },
+
+    guestPhone: {
+        type: String,
+        trim: true,
+        maxlength: 25,
+        default: ""
+    },
+
+    bookedBy: {
+        type: Schema.Types.ObjectId,
+        ref: "User",
+        default: null
     },
 
     tableId: {
@@ -54,6 +76,13 @@ const reservationSchema = new Schema({
         trim: true,
         maxlength: 500,
         default: ""
+    },
+
+    cellarPick: {
+        type: String,
+        trim: true,
+        maxlength: 80,
+        default: ""
     }
 }, {
     timestamps: true
@@ -64,6 +93,10 @@ reservationSchema.index({
     status: 1,
     startTime: 1,
     endTime: 1
+});
+
+reservationSchema.index({
+    startTime: 1
 });
 
 reservationSchema.index({

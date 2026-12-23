@@ -5,9 +5,12 @@ import {
     Order,
     ORDER_STATUSES,
     ORDER_TYPES,
+    PLACED_ORDERS,
     type OrderStatus,
-    type OrderType
+    type OrderType,
+    type PaymentMethod
 } from "./order.model";
+import { User } from "../users/user.model";
 
 const HIDDEN_FIELDS = "-idempotencyKey -guestId -trackingTokenHash";
 
@@ -15,12 +18,45 @@ type GetOrdersOptions = {
     status?: string;
     orderType?: string;
     limit?: number;
+    needsRefund?: boolean;
 };
+
+type WithRider = { courierId?: mongoose.Types.ObjectId | null };
+
+async function addRiders<T extends WithRider>(orders: T[]) {
+    const ids = orders.flatMap(order => order.courierId ?? []);
+
+    if (ids.length === 0) {
+        return orders.map(order => ({ ...order, rider: null }));
+    }
+
+    const riders = await User.find({ _id: { $in: ids } })
+        .select("firstName lastName phone")
+        .lean();
+
+    return orders.map(order => {
+        const rider = riders.find(
+            user => String(user._id) === String(order.courierId)
+        );
+
+        return {
+            ...order,
+            rider: rider
+                ? {
+                    name: `${rider.firstName} ${rider.lastName}`,
+                    phone: rider.phone
+                }
+                : null
+        };
+    });
+}
 
 export async function getOrders(options: GetOrdersOptions = {}) {
     const filter: {
         status?: { $in: OrderStatus[] };
         orderType?: OrderType;
+        paymentMethod?: PaymentMethod;
+        paymentStatus?: string;
     } = {};
 
     if (options.status) {
@@ -43,13 +79,21 @@ export async function getOrders(options: GetOrdersOptions = {}) {
         filter.orderType = options.orderType as OrderType;
     }
 
+    if (options.needsRefund) {
+        filter.status = { $in: ["rejected", "cancelled"] };
+        filter.paymentMethod = "online";
+        filter.paymentStatus = "paid";
+    }
+
     const limit = Math.min(Math.max(options.limit ?? 50, 1), 100);
 
-    return Order.find(filter)
+    const orders = await Order.find({ ...filter, ...PLACED_ORDERS })
         .select(HIDDEN_FIELDS)
         .sort({ createdAt: -1 })
         .limit(limit)
         .lean();
+
+    return addRiders(orders);
 }
 
 export async function getCustomerOrders(customerId: string) {
@@ -58,7 +102,7 @@ export async function getCustomerOrders(customerId: string) {
     }
 
     return Order.find({ customerId })
-        .select(HIDDEN_FIELDS)
+        .select(`${HIDDEN_FIELDS} -courierId -riderLocation -statusHistory.changedBy`)
         .sort({ createdAt: -1 })
         .limit(50)
         .lean();

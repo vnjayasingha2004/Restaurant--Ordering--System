@@ -3,7 +3,11 @@ import { z } from "zod";
 
 import { Reservation } from "./reservation.model";
 import { DiningTable } from "../tables/table.model";
-import { createReservationSchema } from "./reservation.validation";
+import { User } from "../users/user.model";
+import {
+    createReservationSchema,
+    phoneReservationSchema
+} from "./reservation.validation";
 import { ApiError } from "../../utils/ApiError";
 import {
     notifyStaffReservationCreated,
@@ -21,6 +25,7 @@ const BOOK_AHEAD_DAYS = 60;
 const SLOT_MINUTES = 30;
 const FIRST_SEATING = 18 * 60;
 const LAST_SEATING = 22 * 60 + 30;
+const MAX_UPCOMING_BOOKINGS = 3;
 
 function checkBookingTime(startTime: Date) {
     const latest = Date.now() + BOOK_AHEAD_DAYS * 24 * 60 * 60 * 1000;
@@ -105,7 +110,26 @@ export async function createReservation(
         throw new ApiError(400, "Invalid reservation details");
     }
 
-    const data = validation.data;
+    return bookTable({ customerId }, validation.data);
+}
+
+export async function createPhoneReservation(
+    staffId: string,
+    input: z.infer<typeof phoneReservationSchema>
+) {
+    const { guestName, guestPhone, ...booking } = input;
+
+    return bookTable({ guestName, guestPhone, bookedBy: staffId }, booking);
+}
+
+type BookedFor =
+    | { customerId: string }
+    | { guestName: string; guestPhone: string; bookedBy: string };
+
+async function bookTable(
+    bookedFor: BookedFor,
+    data: z.infer<typeof createReservationSchema>
+) {
     const startTime = new Date(data.startTime);
 
     if (startTime <= new Date()) {
@@ -139,6 +163,21 @@ export async function createReservation(
         throw new ApiError(409, "Table is under maintenance");
     }
 
+    if ("customerId" in bookedFor) {
+        const alreadyBooked = await Reservation.findOne({
+            customerId: bookedFor.customerId,
+            tableId: data.tableId,
+            startTime,
+            durationMinutes: data.durationMinutes,
+            guestCount: data.guestCount,
+            status: "confirmed"
+        });
+
+        if (alreadyBooked) {
+            return alreadyBooked;
+        }
+    }
+
     const reservationId = new Types.ObjectId();
     const session = await mongoose.startSession();
 
@@ -146,6 +185,10 @@ export async function createReservation(
 
     try {
         await session.withTransaction(async () => {
+            if ("customerId" in bookedFor) {
+                await checkBookingLimit(bookedFor.customerId, session);
+            }
+
             const lockedTable = await DiningTable.findOneAndUpdate(
                 {
                     _id: data.tableId,
@@ -187,13 +230,14 @@ export async function createReservation(
 
             const reservation = new Reservation({
                 _id: reservationId,
-                customerId: new Types.ObjectId(customerId),
+                ...bookedFor,
                 tableId: data.tableId,
                 startTime,
                 endTime,
                 durationMinutes: data.durationMinutes,
                 guestCount: data.guestCount,
                 notes: data.notes || "",
+                cellarPick: data.cellarPick || "",
                 status: "confirmed"
             });
 
@@ -209,20 +253,131 @@ export async function createReservation(
     if (!createdReservation) {
         throw new ApiError(500, "Reservation could not be created");
     }
+
     notifyStaffReservationCreated({
-    reservationId: createdReservation._id.toString(),
-    status: "confirmed",
-    startTime: createdReservation.startTime.toISOString(),
-    endTime: createdReservation.endTime.toISOString(),
-    guestCount: createdReservation.guestCount
-});
+        reservationId: createdReservation._id.toString(),
+        status: "confirmed",
+        startTime: createdReservation.startTime.toISOString(),
+        endTime: createdReservation.endTime.toISOString(),
+        guestCount: createdReservation.guestCount
+    });
 
     return createdReservation;
 }
 
+async function checkBookingLimit(
+    customerId: string,
+    session: mongoose.ClientSession
+) {
+    await User.updateOne(
+        { _id: customerId },
+        { $currentDate: { updatedAt: true } },
+        { session }
+    );
+
+    const upcoming = await Reservation.countDocuments({
+        customerId,
+        status: "confirmed",
+        startTime: { $gt: new Date() }
+    }).session(session);
+
+    if (upcoming >= MAX_UPCOMING_BOOKINGS) {
+        throw new ApiError(
+            409,
+            `You already have ${MAX_UPCOMING_BOOKINGS} upcoming bookings. Cancel one first, or call us for a larger party`
+        );
+    }
+}
+
+export async function moveReservation(
+    reservationId: string,
+    tableId: string
+) {
+    if (!Types.ObjectId.isValid(reservationId)) {
+        throw new ApiError(400, "Invalid reservation ID");
+    }
+
+    const session = await mongoose.startSession();
+
+    try {
+        const moved = await session.withTransaction(async () => {
+            const reservation = await Reservation.findOne({
+                _id: reservationId,
+                status: "confirmed"
+            }).session(session);
+
+            if (!reservation) {
+                throw new ApiError(404, "Confirmed reservation not found");
+            }
+
+            if (String(reservation.tableId) === tableId) {
+                throw new ApiError(409, "The booking is already at this table");
+            }
+
+            const blockedUntil = new Date(
+                reservation.endTime.getTime() + CLEANING_BUFFER_MINUTES * 60 * 1000
+            );
+
+            const newTable = await DiningTable.findOneAndUpdate(
+                {
+                    _id: tableId,
+                    isActive: true,
+                    capacity: { $gte: reservation.guestCount },
+                    operationalStatus: { $ne: "maintenance" },
+
+                    bookingLocks: {
+                        $not: {
+                            $elemMatch: {
+                                startTime: { $lt: blockedUntil },
+                                blockedUntil: { $gt: reservation.startTime }
+                            }
+                        }
+                    }
+                },
+                {
+                    $push: {
+                        bookingLocks: {
+                            reservationId: reservation._id,
+                            startTime: reservation.startTime,
+                            blockedUntil
+                        }
+                    }
+                },
+                { session }
+            );
+
+            if (!newTable) {
+                throw new ApiError(
+                    409,
+                    "That table is too small, closed or taken at this time"
+                );
+            }
+
+            await DiningTable.updateOne(
+                { _id: reservation.tableId },
+                { $pull: { bookingLocks: { reservationId: reservation._id } } },
+                { session }
+            );
+
+            reservation.tableId = tableId;
+
+            await reservation.save({ session });
+
+            return reservation;
+        });
+
+        notifyTablesChanged();
+
+        return moved;
+    } finally {
+        await session.endSession();
+    }
+}
+
 export async function cancelReservation(
     reservationId: string,
-    customerId: string
+    customerId: string,
+    isStaff = false
 ) {
     if (
         !Types.ObjectId.isValid(reservationId) ||
@@ -235,10 +390,11 @@ export async function cancelReservation(
 
     try {
         await session.withTransaction(async () => {
-            const reservation = await Reservation.findOne({
-                _id: reservationId,
-                customerId
-            }).session(session);
+            const reservation = await Reservation.findOne(
+                isStaff
+                    ? { _id: reservationId }
+                    : { _id: reservationId, customerId }
+            ).session(session);
 
             if (!reservation) {
                 throw new ApiError(404, "Reservation not found");
@@ -251,7 +407,7 @@ export async function cancelReservation(
                 );
             }
 
-            if (reservation.startTime <= new Date()) {
+            if (!isStaff && reservation.startTime <= new Date()) {
                 throw new ApiError(
                     409,
                     "Reservations cannot be cancelled after their start time"
@@ -276,10 +432,7 @@ export async function cancelReservation(
                 { session }
             );
 
-            if (
-                tableUpdate.matchedCount !== 1 ||
-                tableUpdate.modifiedCount !== 1
-            ) {
+            if (tableUpdate.matchedCount !== 1) {
                 throw new ApiError(
                     500,
                     "Could not release the table booking"
@@ -287,18 +440,15 @@ export async function cancelReservation(
             }
         });
 
-        const cancelledReservation = await Reservation.findById(
-    reservationId
-);
+        const cancelledReservation = await Reservation.findById(reservationId);
 
-if (cancelledReservation) {
-    notifyStaffReservationCancelled(
-        cancelledReservation._id.toString()
-    );
-}
+        if (cancelledReservation) {
+            notifyStaffReservationCancelled(
+                cancelledReservation._id.toString()
+            );
+        }
 
-return cancelledReservation;
-
+        return cancelledReservation;
     } finally {
         await session.endSession();
     }
@@ -421,6 +571,11 @@ export async function completeReservation(reservationId: string) {
                 {
                     $set: {
                         operationalStatus: "cleaning"
+                    },
+                    $pull: {
+                        bookingLocks: {
+                            reservationId: reservation._id
+                        }
                     }
                 },
                 {
@@ -504,10 +659,100 @@ export async function getCustomerReservations(customerId: string) {
         .sort({ startTime: -1 });
 }
 
-export async function getAllReservations() {
-    return Reservation.find()
+const GUEST_FIELDS = "firstName lastName phone";
+
+export async function getAllReservations(date?: string) {
+    if (date === undefined) {
+        return Reservation.find()
+            .populate("tableId", "tableNumber capacity")
+            .populate("customerId", GUEST_FIELDS)
+            .sort({ startTime: 1 });
+    }
+
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+        throw new ApiError(400, "Invalid date");
+    }
+
+    const dayStart = new Date(`${date}T00:00:00+05:30`);
+
+    if (Number.isNaN(dayStart.getTime())) {
+        throw new ApiError(400, "Invalid date");
+    }
+
+    const dayEnd = new Date(dayStart.getTime() + 24 * 60 * 60 * 1000);
+
+    return Reservation.find({
+        startTime: { $gte: dayStart, $lt: dayEnd }
+    })
         .populate("tableId", "tableNumber capacity")
+        .populate("customerId", GUEST_FIELDS)
         .sort({ startTime: 1 });
+}
+
+export async function markNoShow(reservationId: string) {
+    if (!Types.ObjectId.isValid(reservationId)) {
+        throw new ApiError(400, "Invalid reservation ID");
+    }
+
+    const session = await mongoose.startSession();
+
+    try {
+        const updatedReservation = await session.withTransaction(async () => {
+            const reservation = await Reservation.findOne({
+                _id: reservationId,
+                status: "confirmed"
+            }).session(session);
+
+            if (!reservation) {
+                throw new ApiError(404, "Confirmed reservation not found");
+            }
+
+            const lateFrom = reservation.startTime.getTime() + 30 * 60 * 1000;
+
+            if (Date.now() < lateFrom) {
+                throw new ApiError(
+                    409,
+                    "A booking can be marked as a no-show 30 minutes after its time"
+                );
+            }
+
+            reservation.status = "no_show";
+
+            await reservation.save({ session });
+
+            await DiningTable.updateOne(
+                { _id: reservation.tableId },
+                { $pull: { bookingLocks: { reservationId: reservation._id } } },
+                { session }
+            );
+
+            return reservation;
+        });
+
+        if (!updatedReservation) {
+            throw new ApiError(500, "Could not mark the no-show");
+        }
+
+        notifyStaffReservationStatusUpdated(
+            updatedReservation._id.toString(),
+            "no_show"
+        );
+
+        return updatedReservation;
+    } finally {
+        await session.endSession();
+    }
+}
+
+export async function releaseOldBookingLocks() {
+    const dayAgo = new Date(Date.now() - 24 * 60 * 60 * 1000);
+
+    const result = await DiningTable.updateMany(
+        { "bookingLocks.blockedUntil": { $lt: dayAgo } },
+        { $pull: { bookingLocks: { blockedUntil: { $lt: dayAgo } } } }
+    );
+
+    return result.modifiedCount;
 }
 
 export async function getReservationDetails(

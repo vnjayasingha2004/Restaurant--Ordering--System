@@ -226,6 +226,25 @@
   color: var(--color-text-muted);
 }
 
+.order-track__bill-row {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-s);
+}
+
+.order-track__bill-total {
+  padding-top: var(--space-2xs);
+  border-top: 1px solid var(--color-line);
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+.order-track__bill-note {
+  margin: var(--space-xs) 0 0;
+  font-size: var(--text-s);
+  color: var(--color-text-muted);
+}
+
 .order-track__error {
   margin: 0;
   padding: var(--space-s);
@@ -368,16 +387,12 @@
 
   .order-track__side {
     position: static;
-    order: -1;
   }
 
   .order-track__map {
     height: 22rem;
   }
 
-  .order-track__panel {
-    order: 0;
-  }
 }
 
 .order-track__call {
@@ -400,4 +415,19 @@
   border-left: 3px solid var(--chilli);
   background: color-mix(in srgb, var(--chilli) 8%, transparent);
   font-size: var(--text-l);
+}
+
+.order-track__payment {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-s);
+  margin: 0;
+  padding: var(--space-m);
+  background: var(--linen);
+  border: 1px solid var(--color-line);
+}
+
+.order-track__payment p {
+  margin: 0;
+  max-width: 44ch;
 }

@@ -95,7 +95,6 @@ describe("Reservation notification integration", () => {
             throw new Error("Server socket not found");
         }
 
-        // Server-side staff room membership for testing only.
         await serverSocket.join("staff");
     });
 

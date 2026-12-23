@@ -1,7 +1,10 @@
 // Ownership: Member 1 (project owner) — UI/UX.
 export type OrderType = "delivery" | "takeaway" | "dine_in";
 
+export type PaymentMethod = "cash" | "card" | "online";
+
 export type OrderStatus =
+  | "awaiting_payment"
   | "pending"
   | "accepted"
   | "preparing"
@@ -33,20 +36,29 @@ export interface CheckoutDetails {
   customerName: string;
   customerPhone: string;
   orderType: "delivery" | "takeaway";
-  paymentMethod: "cash" | "card";
+  paymentMethod: PaymentMethod;
+  /** Only for paying online: PayHere sends the receipt there. */
+  customerEmail?: string;
   deliveryAddress?: DeliveryAddress;
   notes?: string;
 }
+
+export type PaymentStatus = "pending" | "paid" | "failed" | "refunded";
 
 export interface TrackingOrder {
   orderNumber: string;
   status: OrderStatus;
   orderType: OrderType;
-  items: { name: string; quantity: number }[];
+  items: { name: string; quantity: number; lineTotal?: number; options?: string[] }[];
+  subtotal?: number;
+  deliveryFee?: number;
   totalAmount: number;
+  paymentMethod?: PaymentMethod;
+  paymentStatus?: PaymentStatus;
+  notes?: string;
   riderLocation: (LatLng & { updatedAt: string }) | null;
   statusHistory: { status: OrderStatus; changedAt: string }[];
-  /** Why the kitchen turned the order down, when it did. */
+  /** Why the order was turned down or cancelled, when it was. */
   rejectionReason?: string | null;
   createdAt: string;
   updatedAt: string;
@@ -57,6 +69,8 @@ export interface SavedOrder {
   trackingToken: string;
   orderType: "delivery" | "takeaway";
   home?: LatLng;
+  /** Only ever kept on this device. */
+  address?: string;
   placedAt: string;
 }
 
@@ -69,9 +83,13 @@ export interface StaffOrder {
   status: OrderStatus;
   items: { name: string; quantity: number; selectedOptions?: { optionName: string }[] }[];
   totalAmount: number;
-  paymentMethod: "cash" | "card";
+  paymentMethod: PaymentMethod;
+  paymentStatus?: PaymentStatus;
+  paidAt?: string | null;
   deliveryAddress?: DeliveryAddress;
   notes?: string;
+  /** Who is delivering it, once a rider has taken it. */
+  rider?: { name: string; phone: string } | null;
   createdAt: string;
 }
 

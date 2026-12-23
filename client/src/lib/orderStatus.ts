@@ -1,11 +1,12 @@
 // Ownership: Member 1 (project owner) — UI/UX.
-import type { OrderStatus, OrderType } from "../types/order";
+import type { OrderStatus, OrderType, TrackingOrder } from "../types/order";
 
 export const STATUS_LABEL: Record<OrderStatus, string> = {
+  awaiting_payment: "Not paid yet",
   pending: "Received",
   accepted: "Accepted",
   preparing: "Cooking",
-  ready_for_pickup: "Ready to collect",
+  ready_for_pickup: "Packed",
   ready_for_collection: "Ready to collect",
   out_for_delivery: "On the way",
   delivered: "Delivered",
@@ -17,10 +18,11 @@ export const STATUS_LABEL: Record<OrderStatus, string> = {
 };
 
 export const STATUS_HEADLINE: Record<OrderStatus, string> = {
+  awaiting_payment: "One step left: your payment",
   pending: "We have your order",
   accepted: "The kitchen has it",
   preparing: "Being cooked now",
-  ready_for_pickup: "Ready to collect",
+  ready_for_pickup: "Packed and waiting for the rider",
   ready_for_collection: "Ready to collect",
   out_for_delivery: "On its way to you",
   delivered: "Enjoy your meal",
@@ -32,10 +34,11 @@ export const STATUS_HEADLINE: Record<OrderStatus, string> = {
 };
 
 export const STATUS_DETAIL: Record<OrderStatus, string> = {
+  awaiting_payment: "We keep this order for 20 minutes.",
   pending: "We'll confirm it in a minute or two.",
   accepted: "Your dishes are next in line.",
   preparing: "Everything is cooked to order, so it takes a little while.",
-  ready_for_pickup: "Come to the counter by the door and give your order number.",
+  ready_for_pickup: "Your food is ready. A rider is about to pick it up.",
   ready_for_collection: "Come to the counter by the door and give your order number.",
   out_for_delivery: "Your rider has left the kitchen. Follow them on the map.",
   delivered: "Thank you for ordering with us.",
@@ -46,8 +49,20 @@ export const STATUS_DETAIL: Record<OrderStatus, string> = {
   cancelled: "Nothing has been charged. If this is a surprise, give us a call.",
 };
 
+/** A stopped order that was already paid online doesn't say "Nothing has been charged". */
+export function statusDetail(order: Pick<TrackingOrder, "status" | "paymentMethod" | "paymentStatus">): string {
+  if (isStopped(order.status) && order.paymentMethod === "online") {
+    if (order.paymentStatus === "paid") return "You already paid, so we'll refund the full amount to your card. Call us if you have a question.";
+    if (order.paymentStatus === "refunded") return "Your payment has been refunded. Your bank can take a few days to show it.";
+  }
+  return STATUS_DETAIL[order.status];
+}
+
+export const needsRefund = (order: Pick<TrackingOrder, "status" | "paymentMethod" | "paymentStatus">) =>
+  isStopped(order.status) && order.paymentMethod === "online" && order.paymentStatus === "paid";
+
 const STEPS: Record<OrderType, OrderStatus[]> = {
-  delivery: ["pending", "accepted", "preparing", "out_for_delivery", "delivered"],
+  delivery: ["pending", "accepted", "preparing", "ready_for_pickup", "out_for_delivery", "delivered"],
   takeaway: ["pending", "accepted", "preparing", "ready_for_collection", "collected"],
   dine_in: ["pending", "accepted", "preparing", "ready", "served"],
 };
@@ -57,7 +72,6 @@ export function stepsFor(orderType: OrderType): OrderStatus[] {
 }
 
 export function stepIndex(orderType: OrderType, status: OrderStatus): number {
-  if (status === "ready_for_pickup") return 3;
   return STEPS[orderType].indexOf(status);
 }
 
@@ -90,3 +104,23 @@ export const TYPE_LABEL: Record<OrderType, string> = {
   takeaway: "Collection",
   dine_in: "Dine in",
 };
+
+/** How long each step usually still needs, in seconds. */
+const TIME_LEFT: Partial<Record<OrderStatus, number>> = {
+  pending: 30 * 60,
+  accepted: 25 * 60,
+  preparing: 15 * 60,
+  ready_for_pickup: 0,
+  out_for_delivery: 0,
+};
+
+const HANDOVER = 5 * 60; // for the rider to take it
+
+/** When the order should be ready (or arrive), counted from when its current step began. */
+export function expectedAt(order: Pick<TrackingOrder, "status" | "orderType" | "statusHistory" | "createdAt">, travelSeconds = 0): Date | null {
+  const left = TIME_LEFT[order.status];
+  if (left === undefined) return null;
+  const began = order.statusHistory.findLast((entry) => entry.status === order.status)?.changedAt ?? order.createdAt;
+  const handover = order.orderType === "delivery" && order.status !== "out_for_delivery" ? HANDOVER : 0;
+  return new Date(new Date(began).getTime() + (left + handover + travelSeconds) * 1000);
+}

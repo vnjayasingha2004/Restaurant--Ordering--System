@@ -1,32 +1,16 @@
 import {
-    Request,
-    Response,
-    NextFunction,
-    RequestHandler
-} from "express";
-
-import {
     getOrders,
     getOrderDetails,
     getCustomerOrders
 } from "./orderManagement.service";
+import { getSalesSummary } from "./orderSales.service";
+import { markRefunded } from "../payments/payment.service";
 
 import { ApiError } from "../../utils/ApiError";
-
-function asyncHandler(
-    handler: (
-        req: Request,
-        res: Response,
-        next: NextFunction
-    ) => Promise<unknown>
-): RequestHandler {
-    return (req, res, next) => {
-        void handler(req, res, next).catch(next);
-    };
-}
+import { asyncHandler } from "../../utils/asyncHandler";
 
 export const getAll = asyncHandler(async (req, res) => {
-    const { status, orderType, limit } = req.query;
+    const { status, orderType, limit, refund } = req.query;
 
     if (
         (status !== undefined && typeof status !== "string") ||
@@ -39,7 +23,8 @@ export const getAll = asyncHandler(async (req, res) => {
     const orders = await getOrders({
         status,
         orderType,
-        limit: limit ? Number(limit) || 50 : undefined
+        limit: limit ? Number(limit) || 50 : undefined,
+        needsRefund: refund === "due"
     });
 
     res.status(200).json({
@@ -60,6 +45,32 @@ export const getMyOrders = asyncHandler(async (req, res) => {
         success: true,
         message: "Your orders retrieved successfully",
         data: orders
+    });
+});
+
+export const getSales = asyncHandler(async (req, res) => {
+    const { from, to } = req.query;
+
+    if (typeof from !== "string" || typeof to !== "string") {
+        throw new ApiError(400, "Choose the first and last date");
+    }
+
+    const summary = await getSalesSummary(from, to);
+
+    res.status(200).json({
+        success: true,
+        message: "Sales summary retrieved successfully",
+        data: summary
+    });
+});
+
+export const setRefunded = asyncHandler(async (req, res) => {
+    const order = await markRefunded(String(req.params.id));
+
+    res.status(200).json({
+        success: true,
+        message: "Order marked as refunded",
+        data: order
     });
 });
 

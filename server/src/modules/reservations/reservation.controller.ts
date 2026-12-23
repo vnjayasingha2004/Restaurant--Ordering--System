@@ -1,35 +1,21 @@
-
-import {
-    Request,
-    Response,
-    NextFunction,
-    RequestHandler
-} from "express";
+import { Request } from "express";
 
 import {
     getAvailableTables,
     createReservation,
+    createPhoneReservation,
+    moveReservation,
     cancelReservation,
     getCustomerReservations,
     getAllReservations,
     getReservationDetails,
     checkInReservation,
-    completeReservation
+    completeReservation,
+    markNoShow
 } from "./reservation.service";
 
 import { ApiError } from "../../utils/ApiError";
-
-function asyncHandler(
-    handler: (
-        req: Request,
-        res: Response,
-        next: NextFunction
-    ) => Promise<unknown>
-): RequestHandler {
-    return (req, res, next) => {
-        void handler(req, res, next).catch(next);
-    };
-}
+import { asyncHandler } from "../../utils/asyncHandler";
 
 function getParam(req: Request, name: string): string {
     const value = req.params[name];
@@ -83,6 +69,36 @@ export const create = asyncHandler(async (req, res) => {
     });
 });
 
+export const createByPhone = asyncHandler(async (req, res) => {
+    if (!req.user) {
+        throw new ApiError(401, "Authentication required");
+    }
+
+    const reservation = await createPhoneReservation(
+        req.user.id,
+        req.body
+    );
+
+    res.status(201).json({
+        success: true,
+        message: "Reservation created successfully",
+        data: reservation
+    });
+});
+
+export const moveTable = asyncHandler(async (req, res) => {
+    const reservation = await moveReservation(
+        getParam(req, "id"),
+        req.body.tableId
+    );
+
+    res.status(200).json({
+        success: true,
+        message: "Reservation moved",
+        data: reservation
+    });
+});
+
 export const getMine = asyncHandler(async (req, res) => {
     if (!req.user) {
         throw new ApiError(401, "Authentication required");
@@ -96,8 +112,14 @@ export const getMine = asyncHandler(async (req, res) => {
     });
 });
 
-export const getAll = asyncHandler(async (_req, res) => {
-    const reservations = await getAllReservations();
+export const getAll = asyncHandler(async (req, res) => {
+    const date = req.query.date;
+
+    if (date !== undefined && typeof date !== "string") {
+        throw new ApiError(400, "Invalid date");
+    }
+
+    const reservations = await getAllReservations(date);
 
     res.status(200).json({
         success: true,
@@ -133,7 +155,8 @@ export const cancel = asyncHandler(async (req, res) => {
 
     const reservation = await cancelReservation(
         getParam(req, "id"),
-        req.user.id
+        req.user.id,
+        req.user.role !== "customer"
     );
 
     res.status(200).json({
@@ -163,6 +186,18 @@ export const complete = asyncHandler(async (req, res) => {
     res.status(200).json({
         success: true,
         message: "Reservation completed successfully",
+        data: reservation
+    });
+});
+
+export const noShow = asyncHandler(async (req, res) => {
+    const reservation = await markNoShow(
+        getParam(req, "id")
+    );
+
+    res.status(200).json({
+        success: true,
+        message: "Reservation marked as a no-show",
         data: reservation
     });
 });

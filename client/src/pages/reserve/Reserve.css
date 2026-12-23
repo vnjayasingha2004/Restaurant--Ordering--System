@@ -310,7 +310,8 @@
 
 .booking__input:focus-visible {
   border-bottom-color: var(--wicker);
-  outline: none;
+  outline: 2px solid var(--color-focus);
+  outline-offset: 4px;
 }
 
 .booking__input option,
@@ -395,6 +396,7 @@
 
 /* ------------------------------------------------------------ Confirm panel */
 .confirm {
+  scroll-margin-top: calc(var(--header-height) + var(--space-s));
   display: grid;
   gap: var(--space-s);
   align-content: start;
@@ -571,7 +573,8 @@
 
 .confirm__notes:focus-visible {
   border-color: var(--wicker);
-  outline: none;
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
 }
 
 .confirm__error {
@@ -1004,6 +1007,10 @@
 }
 
 .plan__legend [data-key="taken"]::before {
+  background: #c62d22;
+}
+
+.plan__legend [data-key="small"]::before {
   border: 1px dashed var(--timber-soft);
   background: #e9dcc4;
 }
@@ -1050,6 +1057,12 @@
 
 .plan__table[data-shape="rect"] {
   border-radius: 6px;
+}
+
+.plan__table[data-taken] {
+  border: 1px solid #c62d22;
+  background: #c62d22;
+  color: #fff;
 }
 
 .plan__table[data-free] {
@@ -1287,5 +1300,13 @@ body:has(.reserve--3d) .site-footer {
 @media (hover: hover) and (pointer: fine) {
   .bottle-chip__remove:hover {
     background: color-mix(in srgb, currentColor 24%, transparent);
+  }
+}
+
+/* Tablets: the panel starts under the bar, so "Switch to simple view" stays in reach. */
+@media (min-width: 48.01rem) and (max-width: 72rem) {
+  .reserve--3d .confirm {
+    top: calc(var(--header-height) + var(--space-s) + 4rem);
+    max-height: calc(100% - var(--header-height) - var(--space-s) - var(--space-l) - 4rem);
   }
 }

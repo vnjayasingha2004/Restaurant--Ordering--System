@@ -55,6 +55,7 @@ export async function placeOrder(draft: OrderDraft, details: CheckoutDetails, ch
     trackingToken: data.data.trackingToken,
     orderType: details.orderType,
     home: details.deliveryAddress?.location,
+    address: details.deliveryAddress && `${details.deliveryAddress.addressLine1}, ${details.deliveryAddress.city}`,
     placedAt: new Date().toISOString(),
   };
   saveOrder(saved);
@@ -69,13 +70,40 @@ export async function getTracking(trackingToken: string, signal?: AbortSignal) {
   return data.data;
 }
 
-export async function getStaffOrders(signal?: AbortSignal) {
-  const { data } = await api.get<ApiEnvelope<StaffOrder[]>>("/orders", { params: { limit: 100 }, signal });
+export async function cancelOrder(trackingToken: string) {
+  const { data } = await api.patch<ApiEnvelope<TrackingOrder>>("/orders/track/cancel", undefined, {
+    headers: { "x-order-tracking-token": trackingToken },
+  });
   return data.data;
 }
 
-export async function setOrderStatus(orderId: string, status: OrderStatus) {
-  const { data } = await api.patch<ApiEnvelope<StaffOrder>>(`/orders/${orderId}/status`, { status });
+export interface Charges {
+  /** Whole rupees. */
+  deliveryFee: number;
+  onlinePayment: boolean;
+}
+
+export async function getCharges(signal?: AbortSignal) {
+  const { data } = await api.get<ApiEnvelope<Charges>>("/orders/charges", { signal });
+  return data.data;
+}
+
+const OPEN_STATUSES = "pending,accepted,preparing,ready_for_collection,ready_for_pickup,ready,out_for_delivery";
+const DONE_STATUSES = "delivered,collected,served,rejected,cancelled";
+
+export async function getStaffOrders(signal?: AbortSignal) {
+  const [open, done, refunds] = await Promise.all([
+    api.get<ApiEnvelope<StaffOrder[]>>("/orders", { params: { status: OPEN_STATUSES, limit: 100 }, signal }),
+    api.get<ApiEnvelope<StaffOrder[]>>("/orders", { params: { status: DONE_STATUSES, limit: 20 }, signal }),
+    api.get<ApiEnvelope<StaffOrder[]>>("/orders", { params: { refund: "due", limit: 100 }, signal }),
+  ]);
+  const finished = done.data.data;
+  const older = refunds.data.data.filter((order) => !finished.some((other) => other._id === order._id));
+  return [...open.data.data, ...finished, ...older];
+}
+
+export async function setOrderStatus(orderId: string, status: OrderStatus, note?: string) {
+  const { data } = await api.patch<ApiEnvelope<StaffOrder>>(`/orders/${orderId}/status`, { status, note });
   return data.data;
 }
 
@@ -92,4 +120,8 @@ export async function pickUpOrder(orderId: string) {
 export async function deliverOrder(orderId: string) {
   const { data } = await api.patch<ApiEnvelope<StaffOrder>>(`/orders/${orderId}/deliver`);
   return data.data;
+}
+
+export async function handBackOrder(orderId: string) {
+  await api.patch(`/orders/${orderId}/hand-back`);
 }

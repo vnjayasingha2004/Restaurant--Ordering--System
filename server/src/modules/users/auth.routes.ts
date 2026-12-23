@@ -2,7 +2,9 @@ import { Router } from "express";
 
 import {
     addAccount,
+    changeAccountStatus,
     forgot,
+    listTeam,
     login,
     logout,
     me,
@@ -14,6 +16,7 @@ import {
 
 import {
     accountSchema,
+    accountStatusSchema,
     emailOnlySchema,
     registerSchema,
     resetSchema,
@@ -73,6 +76,19 @@ router.post(
     rateLimit(20, 15, TOO_MANY),
     validate(resetSchema),
     reset
+);
+
+router.get(
+    "/accounts",
+    requireRole("admin"),
+    listTeam
+);
+
+router.patch(
+    "/accounts/:id",
+    requireRole("admin"),
+    validate(accountStatusSchema),
+    changeAccountStatus
 );
 
 router.post(

@@ -99,6 +99,7 @@ async function placeOrderOnTheWay(riderId) {
 
     await updateOrderStatus({ orderId, status: "accepted" });
     await updateOrderStatus({ orderId, status: "preparing" });
+    await updateOrderStatus({ orderId, status: "ready_for_pickup" });
     await pickUpOrder(orderId, riderId);
 
     return { orderId, trackingToken, orderNumber: order.orderNumber };

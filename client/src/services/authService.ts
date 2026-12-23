@@ -1,6 +1,7 @@
 // Ownership: Member 2 (authentication and roles).
 //
 // The server sends one-time codes by email. Responses contain only the address.
+import { forgetCheckout } from "../pages/checkout/checkoutMemory";
 import { api, type ApiEnvelope } from "./api";
 import { announceSessionChange, type SessionUser } from "./session";
 
@@ -23,7 +24,9 @@ export async function register(input: RegisterInput) {
 }
 
 export async function verifyEmail(email: string, code: string) {
-  await api.post("/auth/verify", { email, code });
+  const { data } = await api.post<ApiEnvelope<SessionUser>>("/auth/verify", { email, code });
+  announceSessionChange();
+  return data.data;
 }
 
 export async function resendCode(email: string) {
@@ -39,6 +42,7 @@ export async function signIn(identifier: string, password: string, remember: boo
 
 export async function signOut() {
   await api.post("/auth/logout");
+  forgetCheckout();
   announceSessionChange();
 }
 

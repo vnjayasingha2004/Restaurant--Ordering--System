@@ -10,6 +10,7 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 
 import { BRAND } from "../config/brand";
 import { RESTAURANT_PHONE, RESTAURANT_PHONE_LINK } from "../config/restaurant";
+import { PASSWORD_HINT, PASSWORD_PATTERN } from "../lib/password";
 import { describeFailure } from "../services/api";
 import { register, requestReset, resendCode, resetPassword, signIn, signOut, verifyEmail } from "../services/authService";
 import { useSession, type SessionUser, type UserRole } from "../services/session";
@@ -93,6 +94,8 @@ type PasswordFieldProps = {
 function PasswordField({ id, label, value, onChange, autoComplete }: PasswordFieldProps) {
   const [shown, setShown] = useState(false);
   const isNew = autoComplete === "new-password";
+  const isRepeat = label.startsWith("Confirm");
+  const hint = isNew && !isRepeat;
   return (
     <div>
       <label htmlFor={id}>{label}</label>
@@ -104,8 +107,10 @@ function PasswordField({ id, label, value, onChange, autoComplete }: PasswordFie
           type={shown ? "text" : "password"}
           autoComplete={autoComplete}
           maxLength={128}
-          minLength={isNew ? 15 : undefined}
-          placeholder={!isNew ? "Enter your password" : label.startsWith("Confirm") ? "Repeat your password" : "At least 15 characters"}
+          pattern={hint ? PASSWORD_PATTERN : undefined}
+          title={hint ? PASSWORD_HINT : undefined}
+          aria-describedby={hint ? `${id}-hint` : undefined}
+          placeholder={!isNew ? "Enter your password" : isRepeat ? "Repeat your password" : "At least 8 characters"}
           value={value}
           onChange={(event) => onChange(event.target.value)}
           required
@@ -120,6 +125,11 @@ function PasswordField({ id, label, value, onChange, autoComplete }: PasswordFie
           <Icon name={shown ? "eyeoff" : "eye"} />
         </button>
       </div>
+      {hint && (
+        <p id={`${id}-hint`} className="pass-hint">
+          {PASSWORD_HINT}
+        </p>
+      )}
     </div>
   );
 }
@@ -158,9 +168,9 @@ function Message({ text }: { text: string }) {
   );
 }
 
-export function SignInPage({ standalone = false }: { standalone?: boolean } = {}) {
+export function SignInPage() {
   const [params] = useSearchParams();
-  const next = standalone ? null : safeNext(params.get("next"));
+  const next = safeNext(params.get("next"));
   const navigate = useNavigate();
   const session = useSession();
 
@@ -168,7 +178,7 @@ export function SignInPage({ standalone = false }: { standalone?: boolean } = {}
   const [error, setError] = useState("");
   const [status, setStatus] = useState("");
   const [busy, setBusy] = useState(false);
-  const [notice, setNotice] = useState(standalone ? "Sign in to manage your orders and reservations." : "Sign in to your " + BRAND.name + " account.");
+  const [notice, setNotice] = useState(`Sign in to your ${BRAND.name} account.`);
   const [user, setUser] = useState<SessionUser | null>(null);
 
   const [identifier, setIdentifier] = useState("");
@@ -297,11 +307,14 @@ export function SignInPage({ standalone = false }: { standalone?: boolean } = {}
   const onVerify = (event: FormEvent) => {
     event.preventDefault();
     void run(async () => {
-      await verifyEmail(pendingEmail, code);
-      setIdentifier(pendingEmail);
+      const signedIn = await verifyEmail(pendingEmail, code);
       setPendingEmail("");
-      setNotice("Email checked. Sign in with your email or username.");
-      go("login");
+      if (next) {
+        navigate(next, { replace: true });
+        return;
+      }
+      setUser(signedIn);
+      go("home");
     });
   };
 
@@ -444,7 +457,7 @@ export function SignInPage({ standalone = false }: { standalone?: boolean } = {}
           <div className="pair">
             <label>
               Telephone
-              <input type="tel" autoComplete="tel" maxLength={25} required {...field("phone")} />
+              <input type="tel" autoComplete="tel" placeholder="077 123 4567" maxLength={25} required {...field("phone")} />
             </label>
             <label>
               Username
@@ -579,22 +592,16 @@ export function SignInPage({ standalone = false }: { standalone?: boolean } = {}
         <p className="intro">Signed in as {shownUser.name}.</p>
         <div className="panel">
           <strong>{profile.title}</strong>
-          {standalone ? (
-            <p>{shownUser.email} · Email verified</p>
-          ) : (
-            <ul>
-              {profile.can.map((line) => (
-                <li key={line}>{line}</li>
-              ))}
-            </ul>
-          )}
+          <ul>
+            {profile.can.map((line) => (
+              <li key={line}>{line}</li>
+            ))}
+          </ul>
         </div>
         <Message text={error} />
-        {!standalone && (
-          <button type="button" className="primary" onClick={() => navigate(next ?? profile.home)}>
-            {next ? "Back to where you were" : profile.go}
-          </button>
-        )}
+        <button type="button" className="primary" onClick={() => navigate(next ?? profile.home)}>
+          {next ? "Back to where you were" : profile.go}
+        </button>
         <button type="button" className="primary primary--quiet" onClick={onSignOut} disabled={busy}>
           Sign out
         </button>
@@ -635,15 +642,6 @@ export function SignInPage({ standalone = false }: { standalone?: boolean } = {}
       </svg>
 
       <div className="account">
-        {/* In the full website the shared navigation already includes this wordmark. */}
-        {standalone && (
-          <header className="signin__masthead">
-            <div className="signin__wordmark">
-              <span className="signin__name">{BRAND.short}</span>{" "}
-              <span className="signin__kind">{BRAND.name.slice(BRAND.short.length).trim()}</span>
-            </div>
-          </header>
-        )}
         <article>
           <section className={compact ? "signin__compact" : undefined}>
             <div className={activeScreen === "register" ? "signin__register" : undefined}>
@@ -656,14 +654,7 @@ export function SignInPage({ standalone = false }: { standalone?: boolean } = {}
           </section>
         </article>
         <footer className="account-foot">
-          {standalone ? (
-            <span className="signin__location">
-              <svg viewBox="0 0 40 24" width="36" height="22" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" aria-hidden="true">
-                <path d="M10 12a10 10 0 0 1 20 0M2 12h36m-30 4h24m-18 4h12"/>
-              </svg>
-              {BRAND.tagline}
-            </span>
-          ) : import.meta.env.DEV && activeScreen === "login" ? (
+          {import.meta.env.DEV && activeScreen === "login" ? (
             <button type="button" className="demo" onClick={() => dialogRef.current?.showModal()}>
               Try a test account
             </button>
@@ -672,7 +663,7 @@ export function SignInPage({ standalone = false }: { standalone?: boolean } = {}
               Trouble signing in? Call {RESTAURANT_PHONE}
             </a>
           )}
-          {!standalone && <span>We never share your details.</span>}
+          <span>We never share your details.</span>
         </footer>
       </div>
 
@@ -742,7 +733,7 @@ export function SignInPage({ standalone = false }: { standalone?: boolean } = {}
         </div>
       </section>
 
-      {!standalone && import.meta.env.DEV && (
+      {import.meta.env.DEV && (
         <dialog ref={dialogRef}>
           <button type="button" className="dialog-close" aria-label="Close" onClick={() => dialogRef.current?.close()}>
             ×

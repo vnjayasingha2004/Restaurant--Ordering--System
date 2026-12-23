@@ -7,7 +7,7 @@
 // other screens update at once.
 import { useEffect, useState } from "react";
 
-import { api, type ApiEnvelope } from "./api";
+import { api, SESSION_EVENT, type ApiEnvelope } from "./api";
 
 export type UserRole = "customer" | "staff" | "admin" | "courier";
 
@@ -18,10 +18,13 @@ export interface SessionUser {
   lastName: string;
   username: string;
   email: string;
+  phone: string;
   role: UserRole;
 }
 
-const SESSION_EVENT = "lakeside:session";
+export { SESSION_EVENT };
+
+const RETRY_MS = 10_000;
 
 export async function getCurrentUser(): Promise<SessionUser | null> {
   const { data } = await api.get<ApiEnvelope<SessionUser | null>>("/auth/me");
@@ -46,19 +49,25 @@ export function useSession(): SessionState {
 
   useEffect(() => {
     let alive = true;
+    let retry = 0;
     const load = () => {
+      window.clearTimeout(retry);
       getCurrentUser()
         .then((user) => {
           if (alive) setState(user ? { status: "signed-in", user } : { status: "signed-out" });
         })
         .catch(() => {
-          if (alive) setState({ status: "signed-out" });
+          if (!alive) return;
+          // No answer is not the same as signed out: keep who we knew and ask again.
+          setState((current) => (current.status === "signed-in" ? current : { status: "signed-out" }));
+          retry = window.setTimeout(load, RETRY_MS);
         });
     };
     load();
     window.addEventListener(SESSION_EVENT, load);
     return () => {
       alive = false;
+      window.clearTimeout(retry);
       window.removeEventListener(SESSION_EVENT, load);
     };
   }, []);

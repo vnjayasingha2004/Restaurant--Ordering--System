@@ -18,29 +18,43 @@ const SECTIONS: { title: string; body: string[] }[] = [
     ],
   },
   {
+    title: "If you pay online",
+    body: [
+      "You type your card on PayHere's own page. We never see the card number. We send PayHere your name, phone, email, address and the amount, and it tells us whether the payment went through.",
+    ],
+  },
+  {
     title: "When you book a table",
     body: [
       "We keep the date, time, number of guests and any note you add, such as an allergy or a high chair. Our floor staff see this on the evening of your booking.",
     ],
   },
   {
+    title: "If you make an account",
+    body: [
+      "We keep your name, email, phone number and username, and a scrambled version of your password that nobody can read back. We only email you codes: to check your address, or to choose a new password.",
+      "While you're signed in, one cookie keeps you signed in. It lasts until you close the browser or 12 hours pass, or 30 days if you tick Remember me.",
+    ],
+  },
+  {
     title: "Kept in your browser",
     body: [
-      "Your basket, a random guest number and your last few order numbers are saved in this browser, so you can find an order again without an account. Clearing your browser's site data removes them.",
+      "Your basket, a random guest number and your last few orders are saved in this browser, so you can find an order again without an account. After you order, your name, phone and address stay here too, so you don't have to type them next time. Signing out removes those details, and clearing your browser's site data removes everything.",
       "We don't use advertising or tracking cookies.",
     ],
   },
   {
     title: "Maps",
     body: [
-      "Maps are drawn with OpenStreetMap. When you drop a pin, its position is sent to OpenStreetMap's address search to fill in the street name. Your browser asks before sharing your location, and you can always tap the map instead.",
+      "Maps are drawn with OpenStreetMap. When you drop a pin, its position is sent to OpenStreetMap's address search to fill in the street name. To draw the route and work out the time, your pin and the rider's position are sent to OSRM, a public route service, without your name. Your browser asks before sharing your location, and you can always tap the map instead.",
       "While your delivery is on the way, the rider's phone shares its position so you can follow it. That stops when the order is delivered.",
     ],
   },
   {
     title: "Who sees it",
     body: [
-      "Only the restaurant's own team. We don't sell or pass your details to anyone else.",
+      "Only the restaurant's own team. We don't sell your details. PayHere gets what it needs for an online payment, and only the map services above get a location.",
+      "Orders and bookings stay in our records until you ask us to remove them.",
     ],
   },
 ];

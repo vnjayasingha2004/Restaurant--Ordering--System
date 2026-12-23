@@ -8,9 +8,10 @@ import { minutesAgo } from "../../lib/orderStatus";
 import { formatLkr } from "../../lib/price";
 import { describeFailure } from "../../services/api";
 import { emitWithReply, getLiveSocket } from "../../services/liveUpdates";
-import { deliverOrder, getRiderLists, pickUpOrder } from "../../services/orderService";
+import { deliverOrder, getRiderLists, handBackOrder, pickUpOrder } from "../../services/orderService";
 import type { LatLng, RiderLists, StaffOrder } from "../../types/order";
 import { previewOrders } from "./preview";
+import { useRiderAlerts } from "./useRiderAlerts";
 import { WorkGate } from "./WorkLayout";
 
 type Mode = "live" | "preview";
@@ -101,7 +102,24 @@ function useRiderLists(mode: Mode) {
     await load();
   };
 
-  return { lists, loading, error, live, pickUp, deliver };
+  const handBack = async (order: StaffOrder) => {
+    if (mode === "preview") {
+      setLists((current) => ({
+        waiting: [...current.waiting, { ...order, status: "ready_for_pickup" }],
+        mine: current.mine.filter((item) => item._id !== order._id),
+      }));
+      return;
+    }
+    try {
+      await handBackOrder(order._id);
+      setError(null);
+    } catch (failure) {
+      setError(describeFailure(failure).message);
+    }
+    await load();
+  };
+
+  return { lists, loading, error, live, pickUp, deliver, handBack };
 }
 
 function useLocationSharing(mode: Mode, orders: StaffOrder[], wanted: boolean) {
@@ -115,12 +133,18 @@ function useLocationSharing(mode: Mode, orders: StaffOrder[], wanted: boolean) {
     if (!active || mode === "preview" || !canLocate) return;
 
     let wakeLock: WakeLockSentinel | null = null;
-    navigator.wakeLock
-      ?.request("screen")
-      .then((lock) => {
-        wakeLock = lock;
-      })
-      .catch(() => undefined);
+    // The phone drops the lock whenever the screen is left, so ask again on the way back.
+    const keepAwake = () => {
+      if (document.visibilityState !== "visible") return;
+      navigator.wakeLock
+        ?.request("screen")
+        .then((lock) => {
+          wakeLock = lock;
+        })
+        .catch(() => undefined);
+    };
+    keepAwake();
+    document.addEventListener("visibilitychange", keepAwake);
 
     const watcher = navigator.geolocation.watchPosition(
       (found) => {
@@ -142,6 +166,7 @@ function useLocationSharing(mode: Mode, orders: StaffOrder[], wanted: boolean) {
 
     return () => {
       navigator.geolocation.clearWatch(watcher);
+      document.removeEventListener("visibilitychange", keepAwake);
       wakeLock?.release().catch(() => undefined);
     };
   }, [mode, active, canLocate, orderIds]);
@@ -160,11 +185,12 @@ const SHARING_TEXT: Record<Sharing, string> = {
   unsupported: "This browser can't share your location.",
 };
 
-function Confirmable({ label, confirm, onPress, disabled }: {
+function Confirmable({ label, confirm, onPress, disabled, quiet }: {
   label: string;
   confirm: string;
   onPress: () => Promise<void>;
   disabled?: boolean;
+  quiet?: boolean;
 }) {
   const [armed, setArmed] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -178,7 +204,7 @@ function Confirmable({ label, confirm, onPress, disabled }: {
   return (
     <button
       type="button"
-      className="button rider-card__main"
+      className={quiet ? "button button--ghost" : "button rider-card__main"}
       data-armed={armed ? "true" : undefined}
       disabled={disabled || busy}
       onClick={async () => {
@@ -197,7 +223,11 @@ function Confirmable({ label, confirm, onPress, disabled }: {
   );
 }
 
-function MyDelivery({ order, onDeliver }: { order: StaffOrder; onDeliver: () => Promise<void> }) {
+function MyDelivery({ order, onDeliver, onHandBack }: {
+  order: StaffOrder;
+  onDeliver: () => Promise<void>;
+  onHandBack: () => Promise<void>;
+}) {
   const address = order.deliveryAddress;
   const destination = address?.location ?? `${address?.addressLine1 ?? ""}, ${address?.city ?? ""}`;
 
@@ -206,7 +236,7 @@ function MyDelivery({ order, onDeliver }: { order: StaffOrder; onDeliver: () => 
       <header className="rider-card__head">
         <p className="rider-card__number numerals">#{order.orderNumber.slice(-4)}</p>
         <p className="rider-card__pay" data-cash={order.paymentMethod === "cash" ? "true" : undefined}>
-          {order.paymentMethod === "cash" ? "Collect cash" : "Card machine"}{" "}
+          {order.paymentMethod === "online" ? "Already paid" : order.paymentMethod === "cash" ? "Collect cash" : "Card machine"}{" "}
           <strong className="numerals">{formatLkr(order.totalAmount)}</strong>
         </p>
       </header>
@@ -225,7 +255,8 @@ function MyDelivery({ order, onDeliver }: { order: StaffOrder; onDeliver: () => 
           Call
         </a>
       </div>
-      <Confirmable label="Delivered" confirm="Tap again to confirm" onPress={onDeliver} />
+      <Confirmable label={order.paymentMethod === "online" ? "Delivered" : "Delivered and paid"} confirm="Tap again to confirm" onPress={onDeliver} />
+      <Confirmable quiet label="I can't deliver this" confirm="Tap again to hand it back" onPress={onHandBack} />
     </article>
   );
 }
@@ -257,21 +288,22 @@ function WaitingOrder({ order, onPickUp }: { order: StaffOrder; onPickUp: () => 
           setBusy(false);
         }}
       >
-        Pick up
+        Take this order
       </button>
     </article>
   );
 }
 
 function Deliveries({ mode }: { mode: Mode }) {
-  const { lists, loading, error, live, pickUp, deliver } = useRiderLists(mode);
+  const { lists, loading, error, live, pickUp, deliver, handBack } = useRiderLists(mode);
   const [wantSharing, setWantSharing] = useState(true);
   const { sharing, position } = useLocationSharing(mode, lists.mine, wantSharing);
+  const alerts = useRiderAlerts(lists.waiting, loading);
   const next = lists.mine[0];
 
   return (
     <div className="rider">
-      <title>Deliveries</title>
+      <title>{lists.waiting.length > 0 ? `(${lists.waiting.length}) Deliveries` : "Deliveries"}</title>
       <div className="rider__top">
         <h1 className="rider__title">Deliveries</h1>
         <p className="kitchen-board__live label" data-live={live ? "true" : undefined}>
@@ -290,6 +322,17 @@ function Deliveries({ mode }: { mode: Mode }) {
         <p className="work-empty">Loading deliveries…</p>
       ) : (
         <>
+          <section className="rider__alerts">
+            <p>
+              {alerts.on
+                ? "Alerts are on. Keep this screen open and it will ring when an order is ready."
+                : "Turn on alerts so your phone rings when an order is ready."}
+            </p>
+            <button type="button" className="button button--ghost" onClick={alerts.on ? alerts.turnOff : alerts.turnOn}>
+              {alerts.on ? "Turn off" : "Turn on alerts"}
+            </button>
+          </section>
+
           {lists.mine.length > 0 && (
             <section className="rider__share" data-surface="dark" aria-labelledby="share-title">
               <div className="rider__share-row">
@@ -326,9 +369,11 @@ function Deliveries({ mode }: { mode: Mode }) {
               With you <span className="numerals">{lists.mine.length}</span>
             </h2>
             {lists.mine.length === 0 ? (
-              <p className="kitchen-board__empty">Nothing on the bike. Pick up an order below.</p>
+              <p className="kitchen-board__empty">Nothing on the bike. Take an order below.</p>
             ) : (
-              lists.mine.map((order) => <MyDelivery key={order._id} order={order} onDeliver={() => deliver(order)} />)
+              lists.mine.map((order) => (
+                <MyDelivery key={order._id} order={order} onDeliver={() => deliver(order)} onHandBack={() => handBack(order)} />
+              ))
             )}
           </section>
 

@@ -7,12 +7,16 @@ const {
     Reservation
 } = require("../dist/modules/reservations/reservation.model");
 
+const { User } = require("../dist/modules/users/user.model");
+
 const {
     DiningTable
 } = require("../dist/modules/tables/table.model");
 
 const {
     createReservation,
+    createPhoneReservation,
+    moveReservation,
     getAvailableTables,
     cancelReservation
 } = require("../dist/modules/reservations/reservation.service");
@@ -20,7 +24,10 @@ const {
 const {
     checkInReservation,
     completeReservation,
-    finishTableCleaning
+    finishTableCleaning,
+    markNoShow,
+    getAllReservations,
+    releaseOldBookingLocks
 } = require("../dist/modules/reservations/reservation.service");
 
 
@@ -139,6 +146,20 @@ describe("Reservation Integration Tests", () => {
         const savedTable = await DiningTable.findById(table._id);
 
         expect(savedTable.bookingLocks).toHaveLength(1);
+    });
+
+    test("keeps the cellar bottle the guest asked for", async () => {
+        const table = await createTestTable();
+        const customerId = new mongoose.Types.ObjectId().toString();
+
+        const reservation = await createReservation(customerId, {
+            ...createBookingInput(table._id, getFutureTime(), 120),
+            cellarPick: "Barolo 2016"
+        });
+
+        const saved = await Reservation.findById(reservation._id);
+
+        expect(saved.cellarPick).toBe("Barolo 2016");
     });
 
     test("rejects overlapping reservations", async () => {
@@ -477,4 +498,202 @@ test("prevents a second check-in for the same reservation", async () => {
 });
 
 
+
+test("frees the rest of the slot when dining is completed", async () => {
+    const table = await createTestTable();
+
+    const customerId = new mongoose.Types.ObjectId().toString();
+
+    const reservation = await bookStartingIn(table, customerId, 10);
+
+    await checkInReservation(reservation._id.toString());
+    await completeReservation(reservation._id.toString());
+
+    const updatedTable = await DiningTable.findById(table._id);
+
+    expect(updatedTable.bookingLocks).toHaveLength(0);
+});
+
+test("marks a late booking as a no-show and frees the table", async () => {
+    const table = await createTestTable();
+
+    const customerId = new mongoose.Types.ObjectId().toString();
+
+    const reservation = await bookStartingIn(table, customerId, -31);
+
+    const result = await markNoShow(reservation._id.toString());
+
+    expect(result.status).toBe("no_show");
+
+    const updatedTable = await DiningTable.findById(table._id);
+
+    expect(updatedTable.bookingLocks).toHaveLength(0);
+});
+
+test("refuses a no-show before the guests are 30 minutes late", async () => {
+    const table = await createTestTable();
+
+    const customerId = new mongoose.Types.ObjectId().toString();
+
+    const reservation = await bookStartingIn(table, customerId, -10);
+
+    await expect(
+        markNoShow(reservation._id.toString())
+    ).rejects.toMatchObject({
+        statusCode: 409
+    });
+});
+
+test("lists only the bookings for the chosen day", async () => {
+    const table = await createTestTable();
+
+    const customerId = new mongoose.Types.ObjectId().toString();
+
+    const first = await createReservation(
+        customerId,
+        createBookingInput(table._id, getFutureTime(3), 60)
+    );
+
+    await createReservation(
+        customerId,
+        createBookingInput(table._id, getFutureTime(4), 60)
+    );
+
+    const day = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Colombo" })
+        .format(getFutureTime(3));
+
+    const list = await getAllReservations(day);
+    const ids = list.map((item) => item._id.toString());
+
+    expect(ids).toContain(first._id.toString());
+    expect(list.every((item) => item.startTime >= new Date(`${day}T00:00:00+05:30`))).toBe(true);
+    expect(list.every((item) => item.startTime < new Date(`${day}T23:59:59+05:30`))).toBe(true);
+
+    await expect(getAllReservations("not-a-date")).rejects.toMatchObject({
+        statusCode: 400
+    });
+});
+
+test("clears booking locks that ended more than a day ago", async () => {
+    const table = await createTestTable();
+
+    const old = new Date(Date.now() - 3 * 24 * 60 * 60 * 1000);
+
+    await DiningTable.updateOne(
+        { _id: table._id },
+        {
+            $push: {
+                bookingLocks: {
+                    reservationId: new mongoose.Types.ObjectId(),
+                    startTime: old,
+                    blockedUntil: new Date(old.getTime() + 2 * 60 * 60 * 1000)
+                }
+            }
+        }
+    );
+
+    await releaseOldBookingLocks();
+
+    const updatedTable = await DiningTable.findById(table._id);
+
+    expect(updatedTable.bookingLocks).toHaveLength(0);
+});
+
+    test("a customer can hold three upcoming bookings, even with parallel requests", async () => {
+        const stamp = new mongoose.Types.ObjectId().toString();
+        const user = await User.create({
+            firstName: "Limit",
+            lastName: "Test",
+            username: `limit_${stamp}`.slice(0, 32),
+            email: `${stamp}@limit-test.example`,
+            passwordHash: "not-used"
+        });
+        const customerId = user._id.toString();
+
+        try {
+            const tables = await Promise.all(Array.from({ length: 6 }, () => createTestTable()));
+            const results = await Promise.allSettled(tables.map(table =>
+                createReservation(customerId, createBookingInput(table._id, getFutureTime()))
+            ));
+
+            expect(results.filter(result => result.status === "fulfilled")).toHaveLength(3);
+            expect(await Reservation.countDocuments({ customerId })).toBe(3);
+
+            for (const result of results.filter(item => item.status === "rejected")) {
+                expect(result.reason.statusCode).toBe(409);
+            }
+        } finally {
+            await User.deleteOne({ _id: user._id });
+        }
+    });
+
+    test("sending the same booking twice keeps one booking", async () => {
+        const table = await createTestTable();
+        const customerId = new mongoose.Types.ObjectId().toString();
+        const input = createBookingInput(table._id, getFutureTime());
+
+        const first = await createReservation(customerId, input);
+        const second = await createReservation(customerId, input);
+
+        expect(String(second._id)).toBe(String(first._id));
+        expect(await Reservation.countDocuments({ customerId })).toBe(1);
+    });
+
+    test("staff can add and cancel a phone booking", async () => {
+        const table = await createTestTable();
+        const staffId = new mongoose.Types.ObjectId().toString();
+        const reservation = await createPhoneReservation(staffId, {
+            ...createBookingInput(table._id, getFutureTime()),
+            guestName: "Nimal Perera",
+            guestPhone: "077 123 4567"
+        });
+
+        expect(reservation.guestName).toBe("Nimal Perera");
+        expect(reservation.customerId).toBeUndefined();
+
+        const cancelled = await cancelReservation(String(reservation._id), staffId, true);
+        const freed = await DiningTable.findById(table._id);
+
+        expect(cancelled.status).toBe("cancelled");
+        expect(freed.bookingLocks).toHaveLength(0);
+    });
+
+    test("another customer cannot cancel someone's booking", async () => {
+        const table = await createTestTable();
+        const reservation = await createReservation(
+            new mongoose.Types.ObjectId().toString(),
+            createBookingInput(table._id, getFutureTime())
+        );
+
+        await expect(
+            cancelReservation(String(reservation._id), new mongoose.Types.ObjectId().toString())
+        ).rejects.toMatchObject({ statusCode: 404 });
+    });
+
+    test("moving a booking frees the old table and takes the new one", async () => {
+        const [from, to, small] = await Promise.all([
+            createTestTable(),
+            createTestTable(),
+            createTestTable(1)
+        ]);
+        const reservation = await createReservation(
+            new mongoose.Types.ObjectId().toString(),
+            createBookingInput(from._id, getFutureTime())
+        );
+        const id = String(reservation._id);
+
+        await expect(moveReservation(id, String(small._id))).rejects.toMatchObject({ statusCode: 409 });
+
+        await moveReservation(id, String(to._id));
+
+        const [oldTable, newTable, saved] = await Promise.all([
+            DiningTable.findById(from._id),
+            DiningTable.findById(to._id),
+            Reservation.findById(id)
+        ]);
+
+        expect(oldTable.bookingLocks).toHaveLength(0);
+        expect(newTable.bookingLocks).toHaveLength(1);
+        expect(String(saved.tableId)).toBe(String(to._id));
+    });
 });

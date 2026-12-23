@@ -23,6 +23,10 @@ export function mailConfig() {
     return result.data;
 }
 
+export function isMailReady() {
+    return settings.safeParse(process.env).success;
+}
+
 function createMailer() {
     const config = mailConfig();
     const implicitTLS = config.SMTP_PORT === 465;

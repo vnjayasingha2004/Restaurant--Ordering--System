@@ -1,29 +1,14 @@
-import {
-    Request,
-    Response,
-    NextFunction,
-    RequestHandler
-} from "express";
+import { Request } from "express";
 
 import {
     getDeliveries,
     pickUpOrder,
-    markDelivered
+    markDelivered,
+    handBackOrder
 } from "./orderDelivery.service";
 
 import { ApiError } from "../../utils/ApiError";
-
-function asyncHandler(
-    handler: (
-        req: Request,
-        res: Response,
-        next: NextFunction
-    ) => Promise<unknown>
-): RequestHandler {
-    return (req, res, next) => {
-        void handler(req, res, next).catch(next);
-    };
-}
+import { asyncHandler } from "../../utils/asyncHandler";
 
 function getRiderId(req: Request): string {
     if (!req.user) {
@@ -69,6 +54,16 @@ export const deliver = asyncHandler(async (req, res) => {
     res.status(200).json({
         success: true,
         message: "Order delivered",
+        data: order
+    });
+});
+
+export const handBack = asyncHandler(async (req, res) => {
+    const order = await handBackOrder(getOrderId(req), getRiderId(req));
+
+    res.status(200).json({
+        success: true,
+        message: "Order handed back",
         data: order
     });
 });

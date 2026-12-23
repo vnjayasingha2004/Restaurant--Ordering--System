@@ -50,6 +50,9 @@ jobs:
       - name: Lint
         run: npm run lint
 
+      - name: Unit tests
+        run: npm test
+
       # "build" runs the TypeScript check first, then the Vite build.
       - name: Type check and build
         run: npm run build
