@@ -48,7 +48,7 @@ can use a MongoDB Atlas cluster instead.
 
    The defaults in `.env` already match the Docker database. Before the next step,
    set `SEED_ACCOUNT_PASSWORD` in `server/.env` to a password with 8 or more
-   characters, including a capital letter, a small letter, a number and a symbol.
+   characters, including a capital letter, a small letter, a number and a special character.
    If you use Atlas, also put your database's name in the three
    `..._SEED_DATABASE` lines: the seed refuses to touch any other database.
 

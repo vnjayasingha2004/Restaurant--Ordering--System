@@ -18,7 +18,7 @@ async function main() {
 
     if (!password || !newPassword.safeParse(password).success) {
         throw new Error(
-            "Set SEED_ACCOUNT_PASSWORD to 8 or more characters, with a capital letter, a small letter, a number and a symbol."
+            "Set SEED_ACCOUNT_PASSWORD to 8 or more characters, with a capital letter, a small letter, a number and a special character."
         );
     }
 

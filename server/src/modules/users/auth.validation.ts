@@ -11,7 +11,7 @@ export const newPassword = z
     .regex(/[a-z]/, "Add a small letter to the password")
     .regex(/[A-Z]/, "Add a capital letter to the password")
     .regex(/[0-9]/, "Add a number to the password")
-    .regex(/[^A-Za-z0-9\s]/, "Add a symbol to the password, like . or !");
+    .regex(/[^A-Za-z0-9\s]/, "Add a special character to the password");
 
 const code = z.string().trim().regex(/^\d{6}$/, "Enter the six-digit code");
 
