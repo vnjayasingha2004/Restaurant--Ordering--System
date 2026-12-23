@@ -192,6 +192,7 @@ export function FloorPlan({ free, guestCount, selected, onSelect }: FloorPlanPro
                   className="plan__table"
                   data-shape={table.shape}
                   data-free={isFree ? "true" : undefined}
+                  data-taken={!isFree && table.seats >= guestCount ? "true" : undefined}
                   aria-pressed={selected === table.tableNumber}
                   disabled={!isFree}
                   onClick={() => onSelect(table.tableNumber)}
@@ -213,6 +214,7 @@ export function FloorPlan({ free, guestCount, selected, onSelect }: FloorPlanPro
       <ul className="plan__legend label" aria-hidden="true">
         <li data-key="free">Free</li>
         <li data-key="taken">Taken</li>
+        <li data-key="small">Too small</li>
         <li data-key="yours">Your table</li>
       </ul>
     </div>

@@ -40,14 +40,14 @@ export function ReserveDoor() {
   );
 
   return (
-    <section ref={rootRef} className="reserve" data-surface="dark" aria-labelledby="reserve-title">
-      <div className="reserve__inner container">
-        <div className="reserve__copy">
-          <p className="reserve__eyebrow label">Tables from 18.00</p>
-          <h2 id="reserve-title" className="reserve__title">
+    <section ref={rootRef} className="lake-door" data-surface="dark" aria-labelledby="reserve-title">
+      <div className="lake-door__inner container">
+        <div className="lake-door__copy">
+          <p className="lake-door__eyebrow label">Tables from 18.00</p>
+          <h2 id="reserve-title" className="lake-door__title">
             Watch the lake go gold.
           </h2>
-          <p className="reserve__text">
+          <p className="lake-door__text">
             Around half past six the sun drops behind the water and the room turns amber. Book early and the best seat
             in the house is yours.
           </p>

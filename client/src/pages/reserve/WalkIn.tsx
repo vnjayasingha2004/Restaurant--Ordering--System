@@ -19,6 +19,7 @@ import { Canvas, useFrame, useThree, type ThreeEvent } from "@react-three/fiber"
 import { useLenis } from "lenis/react";
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
+  ACESFilmicToneMapping,
   AgXToneMapping,
   Color,
   Euler,
@@ -35,8 +36,9 @@ import {
 import { Signature } from "../../components/motion/Signature";
 import { gsap } from "../../lib/gsap";
 import type { AvailableTable } from "../../types/reservation";
+import { dressEveningRoom, reflectRoom, type Candle } from "./eveningRoom";
 import { FLOOR_PLAN, tableName, type PlanTable } from "./roomLayout";
-import { DRACO_PATH, modelUrl } from "./walkInSupport";
+import { DRACO_PATH, EVENING_MODEL, modelUrl } from "./walkInSupport";
 
 export type WalkPhase = "outside" | "walking" | "room" | "seat" | "booked" | "leaving";
 
@@ -77,7 +79,7 @@ const LAKE = { color: "#0b1a24", emissive: "#04090d" };
 
 const WICKER = new Color("#c7a465");
 const CANDLE = new Color("#ff8a3d");
-const LIGHT = { candle: 1.1, candleBooked: 4.5, pendant: 5, canopy: 3, sconce: 3.5, oven: 3 };
+const LIGHT = { candle: 1.1, candleBooked: 4.5, eveningBooked: 2.2, pendant: 5, canopy: 3, sconce: 3.5, oven: 3 };
 
 type Pose = { position: Vector3; quaternion: Quaternion };
 
@@ -103,6 +105,8 @@ type TableParts = {
   baseColor: Color;
   glass: MeshStandardMaterial | null;
   candle: PointLight | null;
+  /** The evening model only: its candle, flame and all. */
+  flame: Candle | null;
 };
 
 function findLight(root: Object3D | undefined): PointLight | null {
@@ -124,23 +128,23 @@ function ownMaterial(root: Object3D | undefined): MeshStandardMaterial | null {
   return material;
 }
 
-function useRestaurant() {
-  // Pick the model once, so turning a tablet or resizing the window doesn't fetch the other one.
-  const [url] = useState(modelUrl);
+function useRestaurant(url: string) {
   const gltf = useGLTF(url, DRACO_PATH);
   const restaurant = useMemo(() => {
     // useGLTF caches one scene for the whole app. Work on a copy, so coming back
     // to the page starts with the doors shut and the tables in their own colours.
     const scene = gltf.scene.clone(true);
+    const evening = url === EVENING_MODEL ? dressEveningRoom(scene, FLOOR_PLAN.tables) : null;
     const tables = new Map<string, TableParts>();
     for (const plan of FLOOR_PLAN.tables) {
-      const top = ownMaterial(scene.getObjectByName(`Table_${plan.tableNumber}`));
+      const top = evening ? (evening.tops.get(plan.tableNumber) ?? null) : ownMaterial(scene.getObjectByName(`Table_${plan.tableNumber}`));
       tables.set(plan.tableNumber, {
         plan,
         top,
         baseColor: top?.color.clone() ?? new Color(),
         glass: ownMaterial(scene.getObjectByName(`CandleGlass_${plan.tableNumber}`)),
         candle: findLight(scene.getObjectByName(`Candle_${plan.tableNumber}`)),
+        flame: evening?.candles.get(plan.tableNumber) ?? null,
       });
     }
     const lights = { pendants: [] as PointLight[], outside: [] as PointLight[] };
@@ -180,7 +184,7 @@ function useRestaurant() {
     // Blue hour on the lake: deep, glossy water that mirrors the sky instead
     // of the flat, pale teal the Cycles material exports as.
     scene.traverse((child) => {
-      if (!(child instanceof Mesh)) return;
+      if (evening || !(child instanceof Mesh)) return;
       const material = child.material as MeshStandardMaterial;
       if (!material.name?.startsWith("Lake |")) return;
       material.color.set(LAKE.color);
@@ -200,11 +204,12 @@ function useRestaurant() {
       inside: poseOf(scene.getObjectByName(FLOOR_PLAN.cameras.inside)),
       seat: (tableNumber: string) => poseOf(scene.getObjectByName(`Seat_${tableNumber}`)),
     };
-    return { scene, tables, lights, doors, poses };
-  }, [gltf]);
+    return { scene, evening, tables, lights, doors, poses };
+  }, [gltf, url]);
 
   useEffect(
     () => () => {
+      restaurant.evening?.dispose();
       for (const table of restaurant.tables.values()) {
         table.top?.dispose();
         table.glass?.dispose();
@@ -267,6 +272,9 @@ function Tables({
         parts.candle.color.copy(CANDLE);
         tween(parts.candle, { intensity: lit, duration: 0.6, ease: "power2.out" });
       }
+      if (parts.flame) {
+        tween(parts.flame, { strength: isChosen && booked ? 1.8 : isFree || isChosen ? 1 : 0, duration: 0.6, ease: "power2.out" });
+      }
       if (parts.glass) {
         parts.glass.emissive.copy(CANDLE);
         tween(parts.glass, { emissiveIntensity: lit > 0 ? 1.4 : 0, duration: 0.6 });
@@ -277,6 +285,12 @@ function Tables({
         const target = parts.baseColor.clone().multiplyScalar(dim);
         tween(parts.top.color, { r: target.r, g: target.g, b: target.b, duration: 0.5 });
       }
+    }
+    const chosen = selected ? restaurant.tables.get(selected)?.plan : undefined;
+    if (restaurant.evening && chosen) {
+      const { bookedLight } = restaurant.evening;
+      bookedLight.position.copy(fromPlan(chosen.x, chosen.y, 1.15));
+      tween(bookedLight, { intensity: booked ? LIGHT.eveningBooked : 0, duration: 0.6, ease: "power2.out" });
     }
     // Booked: the rest of the room settles down around the chosen table.
     for (const pendant of restaurant.lights.pendants) {
@@ -531,16 +545,34 @@ function RoomLight() {
   );
 }
 
+/** The evening model has its lamps baked in, so it only needs an even fill. */
+function EveningLight() {
+  return (
+    <>
+      <hemisphereLight args={["#fffcf7", "#f9e7da", 4.24]} />
+      <directionalLight position={[-4, 8, 5]} intensity={0.54} color="#ffdbb1" />
+    </>
+  );
+}
+
 function Model({ restaurant, onReady }: { restaurant: Restaurant; onReady: () => void }) {
   const ready = useRef(onReady);
+  const get = useThree((state) => state.get);
+  useEffect(() => {
+    if (!restaurant.evening) return;
+    const { gl, scene, invalidate } = get();
+    const clear = reflectRoom(gl, scene);
+    invalidate();
+    return clear;
+  }, [restaurant, get]);
   useEffect(() => {
     ready.current();
   }, []);
   return <primitive object={restaurant.scene} />;
 }
 
-function Room(props: WalkInProps & { onPointing: (over: boolean) => void; onLooking: (looking: boolean) => void }) {
-  const restaurant = useRestaurant();
+function Room({ url, ...props }: WalkInProps & { url: string; onPointing: (over: boolean) => void; onLooking: (looking: boolean) => void }) {
+  const restaurant = useRestaurant(url);
   const interactive = props.phase === "room";
   return (
     <>
@@ -584,6 +616,9 @@ function Loading() {
 
 export function WalkIn(props: WalkInProps) {
   const lenis = useLenis();
+  // Pick the model once, so turning a tablet or resizing the window doesn't fetch the other one.
+  const [url] = useState(modelUrl);
+  const evening = url === EVENING_MODEL;
   const [dpr, setDpr] = useState(1.5);
   const [overTable, setOverTable] = useState(false);
   const [looking, setLooking] = useState(false);
@@ -605,8 +640,8 @@ export function WalkIn(props: WalkInProps) {
         gl={{ antialias: true, powerPreference: "high-performance" }}
         camera={{ fov: 56, near: 0.05, far: 160 }}
         onCreated={({ gl }) => {
-          gl.toneMapping = AgXToneMapping;
-          gl.toneMappingExposure = 0.9;
+          gl.toneMapping = evening ? ACESFilmicToneMapping : AgXToneMapping;
+          gl.toneMappingExposure = evening ? 0.98 : 0.9;
         }}
         aria-hidden="true"
       >
@@ -625,9 +660,9 @@ export function WalkIn(props: WalkInProps) {
           />
         )}
         <AdaptiveDpr />
-        <RoomLight />
+        {evening ? <EveningLight /> : <RoomLight />}
         <Suspense fallback={null}>
-          <Room {...props} onPointing={setOverTable} onLooking={setLooking} />
+          <Room {...props} url={url} onPointing={setOverTable} onLooking={setLooking} />
         </Suspense>
       </Canvas>
       <Loading />

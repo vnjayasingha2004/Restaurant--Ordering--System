@@ -1,8 +1,8 @@
 // Ownership: Member 1 (project owner) — UI/UX.
 //
 // The table you're sitting at: what you're booking, a note for the kitchen,
-// and the confirm button. The POST needs a signed-in customer; until sign-in
-// exists (Member 2) the server says 401 and this panel says so plainly.
+// and the confirm button. The POST needs a signed-in customer: a guest is sent
+// to sign in and comes back to the same table with their note still there.
 // Nothing is ever shown as booked unless the server booked it.
 // A bottle reserved from the cellar page is listed with the booking facts.
 // Over the 3D room the panel can be folded down to its title line, so it
@@ -13,7 +13,8 @@ import { Link } from "react-router-dom";
 import { ChevronIcon, CloseIcon } from "../../components/ui/icons";
 import type { ApiFailure } from "../../services/api";
 import type { BookingRequest, Reservation } from "../../types/reservation";
-import { durationLabel, guestsLabel, longDateLabel, timeLabel } from "./booking";
+import { matchesMedia, MEDIA } from "../../lib/media";
+import { durationLabel, guestsLabel, keepNote, longDateLabel, readNote, timeLabel } from "./booking";
 import { placeOf, tableName, type PlanTable } from "./roomLayout";
 
 export type ConfirmStatus =
@@ -23,6 +24,7 @@ export type ConfirmStatus =
   | { kind: "booked"; reservation: Reservation };
 
 const NOTES_MAX = 500;
+const STACKED = "(max-width: 63.99rem)"; // the panel sits under the plan
 
 type ConfirmPanelProps = {
   request: BookingRequest;
@@ -57,14 +59,25 @@ export function ConfirmPanel({
   onToggle,
 }: ConfirmPanelProps) {
   const id = useId();
-  const [notes, setNotes] = useState("");
+  const [notes, setNotes] = useState(readNote);
+  const panelRef = useRef<HTMLElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const booked = status.kind === "booked";
+  const in3D = onToggle !== undefined;
 
   // Focus follows the panel: its heading when it opens and when the booking lands.
   useEffect(() => {
     headingRef.current?.focus({ preventScroll: true });
-  }, [table.tableNumber, booked]);
+    if (in3D || !window.matchMedia(STACKED).matches) return;
+    panelRef.current?.scrollIntoView({
+      block: "start",
+      behavior: matchesMedia(MEDIA.reducedMotion) ? "auto" : "smooth",
+    });
+  }, [table.tableNumber, booked, in3D]);
+
+  useEffect(() => {
+    keepNote(booked ? "" : notes);
+  }, [notes, booked]);
 
   const failure = status.kind === "failed" ? status.failure : null;
 
@@ -84,6 +97,7 @@ export function ConfirmPanel({
 
   return (
     <aside
+      ref={panelRef}
       className="confirm"
       aria-labelledby={`${id}-title`}
       data-booked={booked ? "true" : undefined}
@@ -174,12 +188,22 @@ export function ConfirmPanel({
                 Change date, time or guests
               </button>
 
-              {failure?.kind === "auth" ? (
+              {failure?.kind === "auth" && failure.status === 403 ? (
+                <div className="confirm__state" role="status">
+                  <h3 className="confirm__state-title">Team accounts can't book here</h3>
+                  <p>Use the Bookings screen to add a table for a guest, or sign in with a guest account.</p>
+                  <div className="confirm__actions">
+                    <Link className="button" to="/staff/bookings">
+                      Open Bookings
+                    </Link>
+                  </div>
+                </div>
+              ) : failure?.kind === "auth" ? (
                 <div className="confirm__state" role="status">
                   <h3 className="confirm__state-title">Sign in to confirm your reservation</h3>
                   <p>
-                    Bookings are kept under your account, so we can remind you and you can change it later. Your table,
-                    date and time will be waiting when you come back.
+                    Bookings are kept under your account, so you can see or cancel them later. Your table, time and note
+                    will be waiting when you come back.
                   </p>
                   <div className="confirm__actions">
                     <Link className="button" to={signInHref}>
@@ -210,7 +234,7 @@ export function ConfirmPanel({
                   {failure && (
                     <p className="confirm__error" role="alert">
                       {failure.kind === "unreachable"
-                        ? "We couldn't reach the booking system, so nothing was booked. Please try again in a moment."
+                        ? "We lost the connection before we heard back. Press Confirm again: the same table is never booked twice for you."
                         : `That didn't go through: ${failure.message}. Nothing was booked.`}
                     </p>
                   )}

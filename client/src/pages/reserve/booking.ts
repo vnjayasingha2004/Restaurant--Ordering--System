@@ -138,3 +138,15 @@ export const guestsLabel = (count: number) => (count === 1 ? "1 guest" : `${coun
 export function summaryOf(request: BookingRequest): string {
   return `${dateLabel(request.date)} at ${timeLabel(request.time)}, ${guestsLabel(request.guestCount)}, ${durationLabel(request.durationMinutes)}`;
 }
+
+// ---------------------------------------------------------------- The note
+// Kept for this visit, so it is still there after signing in.
+
+const NOTE_KEY = "lakeside:booking-note";
+
+export const readNote = () => sessionStorage.getItem(NOTE_KEY) ?? "";
+
+export function keepNote(note: string) {
+  if (note) sessionStorage.setItem(NOTE_KEY, note);
+  else sessionStorage.removeItem(NOTE_KEY);
+}

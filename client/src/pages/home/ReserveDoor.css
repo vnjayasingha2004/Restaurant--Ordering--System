@@ -1,6 +1,6 @@
 /* Ownership: Member 1 (project owner) — UI/UX. */
 /* Dusk over the lake: deep water blue, with the last of the sun behind the doorway. */
-.reserve {
+.lake-door {
   padding-block: var(--space-2xl);
   background:
     radial-gradient(ellipse 45% 60% at 72% 55%, rgb(226 140 64 / 0.32), transparent 70%),
@@ -9,36 +9,36 @@
   color: var(--color-dark-text);
 }
 
-.reserve__eyebrow {
+.lake-door__eyebrow {
   margin: 0;
   color: #f0b46a;
 }
 
-.reserve__inner {
+.lake-door__inner {
   display: grid;
   gap: var(--space-xl);
   align-items: center;
 }
 
 @media (min-width: 64rem) {
-  .reserve__inner {
+  .lake-door__inner {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     gap: clamp(3rem, 8vw, 9rem);
   }
 }
 
-.reserve__copy {
+.lake-door__copy {
   display: grid;
   gap: var(--space-m);
   justify-items: start;
 }
 
-.reserve__title {
+.lake-door__title {
   font-size: var(--display-m);
   max-width: 11ch;
 }
 
-.reserve__text {
+.lake-door__text {
   max-width: 38ch;
   font-size: var(--text-l);
   color: color-mix(in srgb, var(--color-dark-text) 88%, transparent);
@@ -81,7 +81,7 @@
   backface-visibility: hidden;
 }
 
-.reserve[data-doors="closed"] .door__leaf {
+.lake-door[data-doors="closed"] .door__leaf {
   display: block;
 }
 
@@ -112,7 +112,7 @@
   left: 16px;
 }
 
-.reserve .button {
+.lake-door .button {
   --button-bg: #f0b46a;
   --button-fg: var(--timber);
   border-radius: 999px;

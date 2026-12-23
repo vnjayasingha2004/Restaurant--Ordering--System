@@ -1,0 +1,115 @@
+/* Ownership: Member 1 (project owner) — UI/UX. */
+.my-bookings {
+  display: grid;
+  align-content: start;
+  gap: var(--space-m);
+  max-width: 44rem;
+  min-height: calc(100dvh - var(--header-height));
+  padding-block: var(--space-2xl);
+}
+
+.my-bookings__title {
+  margin: 0;
+  font-size: var(--display-m);
+}
+
+.my-bookings__lead {
+  margin: 0;
+  max-width: 40ch;
+  font-size: var(--text-l);
+  color: var(--color-text-muted);
+}
+
+.my-bookings__signed-out {
+  display: grid;
+  gap: var(--space-m);
+}
+
+.my-bookings__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+}
+
+.my-bookings__muted {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.my-bookings__error {
+  margin: 0;
+  padding: var(--space-s);
+  border-left: 3px solid var(--chilli);
+  background: color-mix(in srgb, var(--chilli) 8%, transparent);
+}
+
+.my-bookings__group {
+  display: grid;
+  gap: var(--space-s);
+}
+
+.my-bookings__heading {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.my-bookings__list {
+  display: grid;
+  gap: var(--space-s);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.my-booking {
+  display: grid;
+  gap: var(--space-2xs);
+  padding: var(--space-s) var(--space-m);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-s);
+}
+
+.my-booking p {
+  margin: 0;
+}
+
+.my-booking[data-status="cancelled"],
+.my-booking[data-status="no_show"],
+.my-booking[data-status="completed"] {
+  color: var(--color-text-muted);
+}
+
+.my-booking__when {
+  font-family: var(--font-display);
+  font-size: var(--text-l);
+}
+
+.my-booking__notes {
+  font-size: var(--text-s);
+  color: var(--color-text-muted);
+}
+
+.my-booking__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-xs);
+  margin-top: var(--space-2xs);
+}
+
+.my-booking__cancel {
+  min-height: 2.75rem;
+  font-size: var(--text-s);
+}
+
+.my-bookings__help {
+  padding-top: var(--space-s);
+  border-top: 1px solid var(--color-line);
+  font-size: var(--text-s);
+}
+
+.my-booking__bottle {
+  font-size: var(--text-s);
+  color: var(--color-text-muted);
+}

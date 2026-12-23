@@ -5,7 +5,10 @@
 // that runs when someone points at a "Reserve" link (RootLayout).
 import { matchesMedia, MEDIA } from "../../lib/media";
 
-export const MODEL_URL = { desktop: "/models/lakeside.glb", mobile: "/models/lakeside-mobile.glb" } as const;
+/** The evening room, with its lighting baked in (see eveningRoom.ts). */
+export const EVENING_MODEL = "/models/lakeside-evening.glb";
+// The first desktop model is kept as a backup: set desktop to "/models/lakeside.glb" to go back to it.
+export const MODEL_URL: { desktop: string; mobile: string } = { desktop: EVENING_MODEL, mobile: "/models/lakeside-mobile.glb" };
 export const DRACO_PATH = "/draco/gltf/";
 
 const VIEW_KEY = "reserve:view";
