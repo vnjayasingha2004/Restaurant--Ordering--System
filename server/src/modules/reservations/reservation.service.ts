@@ -25,9 +25,10 @@ const BOOK_AHEAD_DAYS = 60;
 const SLOT_MINUTES = 30;
 const FIRST_SEATING = 18 * 60;
 const LAST_SEATING = 22 * 60 + 30;
+const CLOSING = 23 * 60 + 55;
 const MAX_UPCOMING_BOOKINGS = 3;
 
-function checkBookingTime(startTime: Date) {
+function checkBookingTime(startTime: Date, durationMinutes: number) {
     const latest = Date.now() + BOOK_AHEAD_DAYS * 24 * 60 * 60 * 1000;
 
     if (startTime.getTime() > latest) {
@@ -47,6 +48,10 @@ function checkBookingTime(startTime: Date) {
     if (!onTheHalfHour || !inSeatingHours) {
         throw new ApiError(400, "Tables can be booked from 18.00 to 22.30");
     }
+
+    if (minutes + durationMinutes > CLOSING) {
+        throw new ApiError(400, "We close at 23.55. Choose an earlier time or a shorter stay");
+    }
 }
 
 export async function getAvailableTables(input: {
@@ -60,11 +65,11 @@ export async function getAvailableTables(input: {
         throw new ApiError(400, "Invalid reservation time");
     }
 
-    checkBookingTime(startTime);
-
     if (!allowedDurations.includes(input.durationMinutes)) {
         throw new ApiError(400, "Invalid reservation duration");
     }
+
+    checkBookingTime(startTime, input.durationMinutes);
 
     if (!Number.isInteger(input.guestCount) || input.guestCount < 1) {
         throw new ApiError(400, "Invalid guest count");
@@ -136,7 +141,7 @@ async function bookTable(
         throw new ApiError(400, "Cannot reserve a table in the past");
     }
 
-    checkBookingTime(startTime);
+    checkBookingTime(startTime, data.durationMinutes);
 
     const endTime = new Date(
         startTime.getTime() + data.durationMinutes * 60 * 1000

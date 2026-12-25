@@ -3,7 +3,7 @@
 // Booking request helpers: Colombo dates and times, the seating slots, the
 // request <-> URL round trip, and display labels. The restaurant keeps
 // Colombo time (+05:30, no daylight saving), whatever the diner's clock says.
-import { DURATIONS, type BookingRequest, type DurationMinutes } from "../../types/reservation";
+import { DURATIONS, type BookingRequest, type DurationMinutes } from "../../types/reservation.ts";
 
 const TIMEZONE = "Asia/Colombo";
 const OFFSET = "+05:30";
@@ -11,6 +11,7 @@ export const MAX_GUESTS = 6; // the largest table seats six
 export const BOOK_AHEAD_DAYS = 60;
 const FIRST_SEATING = 18 * 60; // 18.00
 const LAST_SEATING = 22 * 60 + 30; // 22.30
+const CLOSING = 23 * 60 + 55; // 23.55
 const SLOT_STEP = 30;
 const MIN_NOTICE = 30; // minutes from now
 
@@ -55,6 +56,18 @@ export function slotsFor(date: string, now = new Date()): Slot[] {
   return slots;
 }
 
+/** How long guests can stay from this time and still leave before we close. */
+export function durationsFor(time: string): DurationMinutes[] {
+  const [hours, minutes] = time.split(":").map(Number);
+  const start = hours * 60 + minutes;
+  return DURATIONS.filter((duration) => start + duration <= CLOSING);
+}
+
+/** The stay they asked for, or the longest one that still fits before closing. */
+export function fitDuration(time: string, wanted: DurationMinutes): DurationMinutes {
+  return durationsFor(time).findLast((duration) => duration <= wanted) ?? DURATIONS[0];
+}
+
 export function dateRange(now = new Date()): { min: string; max: string } {
   const min = colomboDate(now);
   return { min, max: addDays(min, BOOK_AHEAD_DAYS) };
@@ -69,7 +82,8 @@ export function defaultRequest(now = new Date()): BookingRequest {
     slots = slotsFor(date, now);
   }
   const dinner = slots.find((slot) => slot.time === "19:00");
-  return { date, time: (dinner ?? slots[0]).time, guestCount: 2, durationMinutes: 90 };
+  const { time } = dinner ?? slots[0];
+  return { date, time, guestCount: 2, durationMinutes: fitDuration(time, 90) };
 }
 
 /** ISO start time with Colombo's offset, as the API wants it. */
@@ -90,7 +104,8 @@ export function requestFromSearch(params: URLSearchParams, now = new Date()): Bo
   if (!Number.isInteger(guestCount) || guestCount < 1 || guestCount > MAX_GUESTS) return null;
   if (!DURATIONS.includes(durationMinutes)) return null;
   if (!slotsFor(date, now).some((slot) => slot.time === time)) return null;
-  return { date, time, guestCount, durationMinutes };
+  // An old link may ask for a stay that runs past closing: shorten it, keep the rest.
+  return { date, time, guestCount, durationMinutes: fitDuration(time, durationMinutes) };
 }
 
 export function searchFromRequest(request: BookingRequest, table?: string): URLSearchParams {
