@@ -78,6 +78,10 @@
 }
 
 .shelf-button {
+  --tick-top: calc(50% - 0.35rem);
+  --tick-right: auto;
+  --tick-left: 0.55rem;
+  --tick-size: 0.7rem;
   min-height: 2.75rem;
   padding: 0 var(--space-m);
   border: 1px solid color-mix(in srgb, var(--wicker) 40%, transparent);
@@ -93,12 +97,6 @@
 
 .shelf-button:active {
   transform: scale(0.97);
-}
-
-.shelf-button[aria-pressed="true"] {
-  border-color: var(--wicker);
-  background: var(--wicker);
-  color: var(--timber);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -342,20 +340,6 @@
   flex-wrap: wrap;
   gap: var(--space-xs);
   margin-top: var(--space-m);
-}
-
-.bottle .bottle__reserve {
-  border-color: #f0b46a;
-  background: #f0b46a;
-  color: var(--timber);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .bottle .bottle__reserve:hover {
-    border-color: #f6c88c;
-    background: #f6c88c;
-    color: var(--timber);
-  }
 }
 
 .bottle__small {

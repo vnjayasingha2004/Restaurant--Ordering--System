@@ -8,11 +8,13 @@ import { addPhoneBooking } from "../../services/adminService";
 import { describeFailure } from "../../services/api";
 import { getAvailability } from "../../services/reservationService";
 import type { BookingRow } from "../../types/admin";
-import { DURATIONS, type AvailableTable, type BookingRequest, type DurationMinutes } from "../../types/reservation";
+import { type AvailableTable, type BookingRequest, type DurationMinutes } from "../../types/reservation";
 import {
   clockLabel,
   colomboDate,
   durationLabel,
+  durationsFor,
+  fitDuration,
   guestsLabel,
   MAX_GUESTS,
   slotsFor,
@@ -71,7 +73,7 @@ export function PhoneBooking({ date, onDone, onClose }: { date: string; onDone: 
   const slots = slotsFor(date);
   const [time, setTime] = useState("19:00");
   const [guestCount, setGuestCount] = useState(2);
-  const [durationMinutes, setDuration] = useState<DurationMinutes>(90);
+  const [wantedMinutes, setDuration] = useState<DurationMinutes>(90);
   const [tableId, setTableId] = useState("");
   const [guest, setGuest] = useState({ guestName: "", guestPhone: "", notes: "" });
   const [busy, setBusy] = useState(false);
@@ -89,6 +91,7 @@ export function PhoneBooking({ date, onDone, onClose }: { date: string; onDone: 
   }
 
   const slot = slots.some((option) => option.time === time) ? time : slots[0].time;
+  const durationMinutes = fitDuration(slot, wantedMinutes);
   const request: BookingRequest = { date, time: slot, guestCount, durationMinutes };
 
   const save = async (event: FormEvent) => {
@@ -137,7 +140,7 @@ export function PhoneBooking({ date, onDone, onClose }: { date: string; onDone: 
       <label className="admin-field">
         <span className="label">Stay</span>
         <select value={durationMinutes} onChange={(event) => setDuration(Number(event.target.value) as DurationMinutes)}>
-          {DURATIONS.map((minutes) => (
+          {durationsFor(slot).map((minutes) => (
             <option key={minutes} value={minutes}>
               {durationLabel(minutes)}
             </option>
@@ -194,11 +197,12 @@ export function MoveTable({ booking, onMove, onClose }: {
 }) {
   const [tableId, setTableId] = useState("");
   const [busy, setBusy] = useState(false);
+  const time = clockLabel(booking.startTime).replace(".", ":");
   const request: BookingRequest = {
     date: colomboDate(new Date(booking.startTime)),
-    time: clockLabel(booking.startTime).replace(".", ":"),
+    time,
     guestCount: booking.guestCount,
-    durationMinutes: booking.durationMinutes,
+    durationMinutes: fitDuration(time, booking.durationMinutes),
   };
 
   return (

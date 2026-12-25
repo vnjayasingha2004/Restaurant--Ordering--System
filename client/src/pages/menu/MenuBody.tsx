@@ -18,6 +18,9 @@ import { MealBoard } from "./MealBoard";
 import { MenuSection, type OpenDish } from "./MenuSection";
 import { PopularStrip } from "./PopularStrip";
 
+/** A tab can jump past dozens of dishes at once. They share half a second, so the last one isn't left waiting. */
+const spread = (count: number, step: number) => Math.min(step, 0.5 / count);
+
 type Selected = { item: MenuItem; flipState: Flip.FlipState | null };
 
 type ListingProps = {
@@ -42,7 +45,7 @@ function Listing({ categories, activePeriod, onOpen, onQuickAdd }: ListingProps)
           ScrollTrigger.batch([...frames, ...rows], {
             start: "top 92%",
             once: true,
-            onEnter: (batch) => gsap.to(batch, { opacity: 1, duration: 0.4, stagger: 0.04, ease: "none" }),
+            onEnter: (batch) => gsap.to(batch, { opacity: 1, duration: 0.4, stagger: spread(batch.length, 0.04), ease: "none" }),
           });
           return;
         }
@@ -54,14 +57,14 @@ function Listing({ categories, activePeriod, onOpen, onQuickAdd }: ListingProps)
             gsap.to(batch, {
               clipPath: "inset(0% 0% 0% 0%)",
               duration: 1,
-              stagger: 0.09,
+              stagger: spread(batch.length, 0.09),
               ease: EASE.inOut,
               clearProps: "clipPath",
             });
             gsap.fromTo(
               batch.map((frame) => frame.querySelector("img")),
               { scale: 1.18 },
-              { scale: 1, duration: 1.4, stagger: 0.09, ease: EASE.out, clearProps: "transform" },
+              { scale: 1, duration: 1.4, stagger: spread(batch.length, 0.09), ease: EASE.out, clearProps: "transform" },
             );
           },
         });
@@ -71,7 +74,7 @@ function Listing({ categories, activePeriod, onOpen, onQuickAdd }: ListingProps)
           start: "top 94%",
           once: true,
           onEnter: (batch) =>
-            gsap.to(batch, { opacity: 1, y: 0, duration: 0.6, stagger: 0.05, ease: EASE.out, clearProps: "transform" }),
+            gsap.to(batch, { opacity: 1, y: 0, duration: 0.6, stagger: spread(batch.length, 0.05), ease: EASE.out, clearProps: "transform" }),
         });
       });
       return () => mm.revert();

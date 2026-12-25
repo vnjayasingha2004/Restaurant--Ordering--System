@@ -32,7 +32,7 @@
     );
   }
 
-  .hero[data-intro="pending"] :is(.hero__word-art, .hero__script) {
+  .hero[data-intro="pending"] :is(.hero__word-art, .hero__script, .hero__actions) {
     visibility: hidden;
   }
 }
@@ -98,6 +98,21 @@
   rotate: -6deg;
 }
 
+/* Order or book without scrolling: bottom right, level with the word and clear
+ * of the candle in the middle. */
+.hero__actions {
+  position: absolute;
+  right: var(--gutter);
+  bottom: clamp(2rem, 7vh, 4.5rem);
+  display: flex;
+  gap: var(--space-s);
+}
+
+/* The outline button stands on a moving photo, so it gets a smoked ground. */
+.hero__actions .button--ghost {
+  background: color-mix(in srgb, var(--timber) 45%, transparent);
+}
+
 /* Phones: the candle fills the bottom of a tall screen, so the word moves up
  * into the evening sky and stacks, "Lake" over "side". */
 @media (max-width: 47.99rem) {
@@ -122,5 +137,18 @@
 
   .hero__script {
     margin: -0.2em 0 0 22%;
+  }
+
+  .hero__actions {
+    left: var(--gutter);
+    bottom: max(var(--space-m), env(safe-area-inset-bottom));
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-xs);
+  }
+
+  .hero__actions .button {
+    padding-inline: 0.5rem;
+    letter-spacing: 0.1em;
   }
 }

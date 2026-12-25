@@ -395,6 +395,48 @@ describe("Reservation Integration Tests", () => {
     });
 
 
+describe("Closing time", () => {
+    const cases = [
+        ["22:30", 60, true],
+        ["22:30", 90, false],
+        ["19:30", 240, true],
+        ["20:00", 240, false]
+    ];
+
+    test.each(cases)("a table at %s for %i minutes: allowed is %s", async (clock, durationMinutes, allowed) => {
+        const table = await createTestTable();
+        const startTime = getFutureTime(2, clock);
+
+        const attempts = [
+            () => getAvailableTables({
+                startTime: startTime.toISOString(),
+                durationMinutes,
+                guestCount: 2
+            }),
+            () => createReservation(
+                new mongoose.Types.ObjectId().toString(),
+                createBookingInput(table._id, startTime, durationMinutes)
+            ),
+            () => createPhoneReservation(new mongoose.Types.ObjectId().toString(), {
+                ...createBookingInput(table._id, getFutureTime(3, clock), durationMinutes),
+                guestName: "Late Guest",
+                guestPhone: "077 123 4567"
+            })
+        ];
+
+        for (const attempt of attempts) {
+            if (allowed) {
+                await expect(attempt()).resolves.toBeDefined();
+            } else {
+                await expect(attempt()).rejects.toMatchObject({
+                    statusCode: 400,
+                    message: "We close at 23.55. Choose an earlier time or a shorter stay"
+                });
+            }
+        }
+    });
+});
+
 test("allows check-in 10 minutes before reservation", async () => {
     const table = await createTestTable();
 

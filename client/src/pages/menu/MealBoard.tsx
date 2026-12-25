@@ -112,7 +112,7 @@ export function MealBoard({ activePeriod, nextPeriod, period }: MealBoardProps) 
 
       <p className="board__note" aria-live="polite">
         {period === activePeriod
-          ? `Everything below can be ordered now.`
+          ? `Order from this menu until ${viewing.until}. Anything sold out is marked.`
           : `You're reading the ${viewing.name.toLowerCase()} menu. ${viewing.name} dishes can be ordered from ${viewing.from} to ${viewing.until}; pizza, short eats, sweets and drinks can be ordered any time.`}
       </p>
     </section>

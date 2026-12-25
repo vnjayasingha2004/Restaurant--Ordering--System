@@ -189,7 +189,7 @@ function BottleDialog({ bottle, onClosed }: BottleDialogProps) {
             </div>
           </dl>
           <div className="bottle__actions">
-            <Link className="button bottle__reserve" to={`/reserve?bottle=${bottle.id}`}>
+            <Link className="button" to={`/reserve?bottle=${bottle.id}`}>
               Reserve it with a table
             </Link>
             <button type="button" className="button button--ghost" onClick={close}>

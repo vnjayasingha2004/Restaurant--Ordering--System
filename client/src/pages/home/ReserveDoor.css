@@ -111,10 +111,3 @@
 .door__leaf--right .door__handle {
   left: 16px;
 }
-
-.lake-door .button {
-  --button-bg: #f0b46a;
-  --button-fg: var(--timber);
-  border-radius: 999px;
-  padding-inline: 1.6rem;
-}

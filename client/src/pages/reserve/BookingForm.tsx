@@ -7,8 +7,8 @@
 import { useId, useMemo, useState } from "react";
 
 import { RESTAURANT_PHONE, RESTAURANT_PHONE_LINK } from "../../config/restaurant";
-import { DURATIONS, type BookingRequest, type DurationMinutes } from "../../types/reservation";
-import { dateRange, durationLabel, MAX_GUESTS, slotsFor, timeLabel, type Slot } from "./booking";
+import { type BookingRequest, type DurationMinutes } from "../../types/reservation";
+import { dateRange, durationLabel, durationsFor, fitDuration, MAX_GUESTS, slotsFor, timeLabel, type Slot } from "./booking";
 
 type BookingFormProps = {
   initial: BookingRequest;
@@ -29,6 +29,8 @@ export function BookingForm({ initial, submitLabel, onSubmit, onCancel }: Bookin
   const { min, max } = useMemo(() => dateRange(), []);
   const slots = useMemo(() => slotsFor(request.date), [request.date]);
   const timeIsValid = slots.some((slot) => slot.time === request.time);
+  // Late tables have shorter stays. The first choice is kept in case the time changes back.
+  const durationMinutes = fitDuration(request.time, request.durationMinutes);
 
   const setDate = (date: string) => {
     const next = slotsFor(date);
@@ -42,7 +44,7 @@ export function BookingForm({ initial, submitLabel, onSubmit, onCancel }: Bookin
       className="booking"
       onSubmit={(event) => {
         event.preventDefault();
-        if (timeIsValid) onSubmit(request);
+        if (timeIsValid) onSubmit({ ...request, durationMinutes });
       }}
     >
       <div className="booking__row">
@@ -94,10 +96,10 @@ export function BookingForm({ initial, submitLabel, onSubmit, onCancel }: Bookin
           <select
             id={`${id}-for`}
             className="booking__input"
-            value={request.durationMinutes}
+            value={durationMinutes}
             onChange={(event) => setRequest({ ...request, durationMinutes: Number(event.target.value) as DurationMinutes })}
           >
-            {DURATIONS.map((minutes) => (
+            {durationsFor(request.time).map((minutes) => (
               <option key={minutes} value={minutes}>
                 {durationLabel(minutes)}
               </option>
@@ -123,8 +125,8 @@ export function BookingForm({ initial, submitLabel, onSubmit, onCancel }: Bookin
           ))}
         </div>
         <p className="booking__hint">
-          Tables from 18.00 to 22.30. Booking for more than six? Call us on{" "}
-          <a className="numerals" href={RESTAURANT_PHONE_LINK}>
+          Tables from 18.00 to 22.30, and we close at 23.55. Booking for more than six? Call us on{" "}
+          <a className="numerals tap" href={RESTAURANT_PHONE_LINK}>
             {RESTAURANT_PHONE}
           </a>{" "}
           and we'll set up the long table.

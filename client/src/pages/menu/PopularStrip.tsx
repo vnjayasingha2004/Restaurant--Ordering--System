@@ -2,12 +2,14 @@
 //
 // A dark band above the listing with the dishes people order most. The server
 // counts them: this week's best sellers for everyone, and the dishes this
-// browser's guest id has ordered at least twice ("your usual"). Nothing to
-// show (a quiet week, a new guest) means no band at all.
+// browser's guest id has ordered at least twice ("your usual"). With
+// fewer than three (a quiet week) there is no band: one lonely dish looks as if
+// nobody orders.
 import { formatLkr } from "../../lib/price";
 import type { MenuCategory, MenuItem } from "../../types/menu";
 import type { OpenDish } from "./MenuSection";
 
+const MIN_DISHES = 3;
 const MAX_DISHES = 4;
 
 type PopularStripProps = {
@@ -43,7 +45,7 @@ function DishLink({ item, position, isYours, onOpen }: { item: MenuItem; positio
 
 export function PopularStrip({ categories, onOpen }: PopularStripProps) {
   const { yours, dishes } = pickDishes(categories);
-  if (dishes.length === 0) return null;
+  if (dishes.length < MIN_DISHES) return null;
 
   return (
     <section className="popular" data-surface="dark" aria-labelledby="popular-title">

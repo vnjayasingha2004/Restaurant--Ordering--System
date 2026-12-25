@@ -66,7 +66,7 @@ export function PaymentStep({ order, trackingToken }: { order: TrackingOrder; tr
               : "The kitchen starts once your payment is through."}
       </p>
       {error && <p className="order-track__error">{error}</p>}
-      <button type="button" className="button" onClick={pay} disabled={busy}>
+      <button type="button" className="button" onClick={pay} disabled={busy} aria-busy={busy}>
         {busy ? "Opening PayHere…" : "Pay now"}
       </button>
     </div>

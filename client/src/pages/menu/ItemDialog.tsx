@@ -232,7 +232,7 @@ export function ItemDialog({ item, flipState, onClosed, activePeriod }: ItemDial
                   Add<span className="dish__add-long"> to order</span>
                 </span>
               )}
-              <span className="dish__add-price numerals">{formatLkr(unit * quantity)}</span>
+              <span className="button__price numerals">{formatLkr(unit * quantity)}</span>
             </button>
           </div>
           <p id={priceNoteId} className="dish__note">
