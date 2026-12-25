@@ -416,7 +416,7 @@ export function SignInPage() {
             </button>
           </div>
           <Message text={error} />
-          <button className="primary" disabled={busy}>
+          <button className="button primary" disabled={busy} aria-busy={busy}>
             {busy ? "Signing in…" : "Sign in"}
             {!busy && (
               <svg className="signin__arrow" viewBox="0 0 22 14" aria-hidden="true">
@@ -474,7 +474,7 @@ export function SignInPage() {
           <PasswordField id="newPassword" label="Password" value={newPassword} onChange={setNewPassword} autoComplete="new-password" />
           <PasswordField id="confirm" label="Confirm password" value={confirm} onChange={setConfirm} autoComplete="new-password" />
           <Message text={error} />
-          <button className="primary" disabled={busy}>
+          <button className="button primary" disabled={busy} aria-busy={busy}>
             {busy ? "Creating…" : "Create account"}
           </button>
         </form>
@@ -507,7 +507,7 @@ export function SignInPage() {
             />
           </label>
           <Message text={error} />
-          <button className="primary" disabled={busy}>
+          <button className="button primary" disabled={busy} aria-busy={busy}>
             Verify email
           </button>
         </form>
@@ -539,7 +539,7 @@ export function SignInPage() {
             />
           </label>
           <Message text={error} />
-          <button className="primary" disabled={busy}>
+          <button className="button primary" disabled={busy} aria-busy={busy}>
             Send reset code
           </button>
         </form>
@@ -570,7 +570,7 @@ export function SignInPage() {
           <PasswordField id="replacement" label="New password" value={newPassword} onChange={setNewPassword} autoComplete="new-password" />
           <PasswordField id="repeat" label="Confirm password" value={confirm} onChange={setConfirm} autoComplete="new-password" />
           <Message text={error} />
-          <button className="primary" disabled={busy}>
+          <button className="button primary" disabled={busy} aria-busy={busy}>
             Update password
           </button>
         </form>
@@ -596,10 +596,10 @@ export function SignInPage() {
           </ul>
         </div>
         <Message text={error} />
-        <button type="button" className="primary" onClick={() => navigate(next ?? profile.home)}>
+        <button type="button" className="button primary" onClick={() => navigate(next ?? profile.home)}>
           {next ? "Back to where you were" : profile.go}
         </button>
-        <button type="button" className="primary primary--quiet" onClick={onSignOut} disabled={busy}>
+        <button type="button" className="button button--ghost primary" onClick={onSignOut} disabled={busy}>
           Sign out
         </button>
       </>
@@ -750,7 +750,7 @@ export function SignInPage() {
               ))}
             </select>
           </label>
-          <button type="button" className="primary" onClick={fillTestAccount}>
+          <button type="button" className="button primary" onClick={fillTestAccount}>
             Fill in the username
           </button>
         </dialog>

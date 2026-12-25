@@ -21,6 +21,7 @@ import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from "react
 import { useNavigate, useSearchParams } from "react-router-dom";
 
 import { CloseIcon } from "../components/ui/icons";
+import { BRAND } from "../config/brand";
 import { bottleById, bottleLabel } from "../data/cellar";
 import { matchesMedia, MEDIA } from "../lib/media";
 import { signInHref, useSession } from "../services/session";
@@ -216,7 +217,7 @@ export function ReservePage() {
   const signedOut = session.status === "signed-out";
 
   const ask = (
-    <div className="reserve__ask" data-mode={view}>
+    <div className="reserve__ask" data-surface="dark" data-mode={view}>
       <h1 className="reserve__title">{formTitle}</h1>
       <p className="reserve__lead">
         {is3D
@@ -313,6 +314,7 @@ export function ReservePage() {
   if (is3D) {
     return (
       <section className="reserve reserve--3d" data-surface="dark" data-header="clear" data-phase={phase} aria-label="Reserve a table">
+        <title>{`Reserve a table · ${BRAND.name}`}</title>
         <Suspense fallback={<div className="walkin walkin--waiting" aria-hidden="true" />}>
           <WalkIn
             phase={phase}
@@ -362,6 +364,7 @@ export function ReservePage() {
 
   return (
     <section className="reserve reserve--plan" data-surface="light" data-phase={phase} aria-label="Reserve a table">
+      <title>{`Reserve a table · ${BRAND.name}`}</title>
       <div className="container reserve__plan-inner">
         {reason && <p className="reserve__why">{WHY_2D[reason]}</p>}
         {asking && ask}

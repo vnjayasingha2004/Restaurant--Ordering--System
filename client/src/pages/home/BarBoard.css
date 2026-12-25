@@ -127,17 +127,6 @@
 }
 
 /* Into the full collection: the same amber as the reserve door. */
-.bar .bar__more {
+.bar__more {
   justify-self: start;
-  border-color: #f0b46a;
-  background: #f0b46a;
-  color: var(--timber);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .bar .bar__more:hover {
-    border-color: #f6c88c;
-    background: #f6c88c;
-    color: var(--timber);
-  }
 }

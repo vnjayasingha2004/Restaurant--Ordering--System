@@ -35,7 +35,7 @@ export function WorkLayout() {
         Skip to content
       </a>
       <header className="work-bar">
-        <Link className="work-bar__brand" to="/">
+        <Link className="work-bar__brand tap" to="/">
           <span className="work-bar__name">{BRAND.short}</span>
           <span className="label work-bar__tag">Team</span>
         </Link>

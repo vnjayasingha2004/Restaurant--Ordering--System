@@ -23,11 +23,11 @@ const KITCHEN: { title: string; text: string }[] = [
   },
   {
     title: "Fish",
-    text: "Someone from the kitchen goes to the market most mornings. What they find decides the fish curry and the specials, so the board changes more than the printed menu does.",
+    text: "Someone from the kitchen goes to the market every morning. What they find decides the fish curry and the specials, so the board changes more than the printed menu does.",
   },
   {
     title: "The oven",
-    text: "The wood oven was built for the pizzas, but it ends up roasting aubergines for the moju, blistering chillies and finishing the crab. Most nights it runs from five until we close.",
+    text: "The wood oven was built for the pizzas, but it ends up roasting aubergines for the moju, blistering chillies and finishing the crab. We light it before we open and it burns until we close, so you can have a pizza at any time of day.",
   },
 ];
 

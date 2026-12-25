@@ -30,6 +30,10 @@
       transparent 60%
     ),
     var(--glass-dark-tint);
+  /* The same glass, smoked darker, for panels with small text over the bright
+   * 3D room: at least 4.5:1 wherever the lamps shine through. */
+  --glass-smoked: linear-gradient(155deg, rgb(255 255 255 / 0.05) 0%, transparent 45%),
+    color-mix(in srgb, var(--garden-night) 88%, transparent);
   --glass-dark-edge:
     inset 0 1px 0.5px rgb(255 255 255 / 0.34), inset 0 -1px 1px rgb(255 255 255 / 0.08),
     inset 0 0 0 1px rgb(255 255 255 / 0.1), 0 18px 40px -18px rgb(0 0 0 / 0.55);
@@ -51,6 +55,7 @@
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   :root {
     --glass-dark-tint: color-mix(in srgb, var(--garden-night) 94%, transparent);
+    --glass-smoked: color-mix(in srgb, var(--garden-night) 94%, transparent);
     --glass-light-tint: color-mix(in srgb, var(--lime) 96%, transparent);
   }
 }
@@ -59,6 +64,7 @@
   :root {
     --glass-filter: none;
     --glass-dark-tint: var(--garden-night);
+    --glass-smoked: var(--garden-night);
     --glass-light-tint: var(--lime);
   }
 }

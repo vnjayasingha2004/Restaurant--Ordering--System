@@ -8,12 +8,13 @@
 //
 // Entrance: the view is first seen through the arched doorway the preloader
 // drew, which opens to full bleed as the clip starts; the letters rise into
-// place and the script line is written in.
+// place, the script line is written in and the two buttons fade up.
 //
 // Phones, reduced motion and Save-Data get the last frame as a still photo
 // instead of the video (no 2 MB download, no movement).
 import { useRef, useState } from "react";
 import { preload } from "react-dom";
+import { Link } from "react-router-dom";
 
 import duskVideo from "../../assets/video/hero-dusk.mp4";
 import { Photo } from "../../components/ui/Photo";
@@ -58,7 +59,8 @@ export function Hero() {
       const word = root?.querySelector<HTMLElement>(".hero__word-art");
       const wordParts = root?.querySelectorAll<HTMLElement>(".hero__word-part");
       const script = root?.querySelector<HTMLElement>(".hero__script");
-      if (!root || !media || !view || !word || !wordParts?.length || !script) return;
+      const actions = root?.querySelector<HTMLElement>(".hero__actions");
+      if (!root || !media || !view || !word || !wordParts?.length || !script || !actions) return;
 
       const startVideo = () => {
         const video = videoRef.current;
@@ -74,7 +76,7 @@ export function Hero() {
         if (reduce || !playIntro) {
           playedThisSession = true;
           gsap.set(root, { attr: { "data-intro": "done" } });
-          gsap.fromTo([word, script], { autoAlpha: 0 }, { autoAlpha: 1, duration: reduce ? 0.4 : 0.6, stagger: 0.05 });
+          gsap.fromTo([word, script, actions], { autoAlpha: 0 }, { autoAlpha: 1, duration: reduce ? 0.4 : 0.6, stagger: 0.05 });
           if (!reduce) startVideo();
           return;
         }
@@ -110,7 +112,8 @@ export function Hero() {
             0.9,
           )
           // The pen writes the line left to right, like the signature.
-          .to(script, { clipPath: "inset(-30% 0% -30% -6%)", duration: 1.2, ease: EASE.inOut }, 1.5);
+          .to(script, { clipPath: "inset(-30% 0% -30% -6%)", duration: 1.2, ease: EASE.inOut }, 1.5)
+          .fromTo(actions, { autoAlpha: 0, y: 16 }, { autoAlpha: 1, y: 0, duration: 0.7, ease: EASE.out }, 1.3);
 
         whenIntroDone().then(() => timeline.play());
         return () => split.revert();
@@ -188,6 +191,14 @@ export function Hero() {
           <p className="hero__script" aria-hidden="true">
             Stay for the sunset
           </p>
+        </div>
+        <div className="hero__actions">
+          <Link className="button" to="/menu">
+            Order now
+          </Link>
+          <Link className="button button--ghost" to="/reserve">
+            Reserve a table
+          </Link>
         </div>
       </div>
     </section>

@@ -28,6 +28,8 @@ What the three reference sites taught us, and what we take (ideas, never layouts
 | `--garden` | `#1F3B2E` | Brand: courtyard green. Buttons, bands, the page curtain |
 | `--garden-night` | `#10211A` | Night bands behind the photo chapters |
 | `--wicker` | `#C7A465` | Hairlines, numerals and details on dark grounds |
+| `--amber` | `#F0B46A` | The main button on dark grounds and photos. Never text on lime |
+| `--garden-pale` | `#A9CDB6` | The edge and tick of a selected option on dark grounds |
 | `--chilli` | `#B4432B` | Spice level only. Never a background, never a button |
 
 Why these, from the research:
@@ -60,11 +62,34 @@ Why these, from the research:
 
 - **Abhaya Libre** for display and dish names: a calm, high-contrast serif, designed in Sri Lanka.
   The site is English only; dishes carry English names.
-- **Pinyon Script** only for the restaurant's name, written by hand on the opening scene, the
-  curtain between pages and the waiting states (`src/components/motion/Signature.tsx`).
+- **Pinyon Script** only as the restaurant's own hand: its name on the opening scene, the curtain
+  between pages and the waiting states (`src/components/motion/Signature.tsx`), the line across the
+  hero, and the sign-off on a confirmed booking.
 - **Schibsted Grotesk** for interface text: sturdy and plain, with a little newspaper character.
 - Navigation and small labels: 12–13px, uppercase, +0.14em tracking, like a printed menu.
 - No eyebrow labels above headings. A heading carries its own weight.
+
+## Buttons and selected options
+
+One button for the whole site (`.button` in `src/styles/base.css`): square shoulders, 48px high,
+small capitals. The colours come from the ground it stands on (`data-surface`, in `tokens.css`).
+
+| | On light | On dark and on photos |
+|---|---|---|
+| Main | `--garden` with `--lime` text (10.5:1) | `--amber` with `--timber` text (9.7:1) |
+| Second (`.button--ghost`) | green outline | cream outline |
+| Selected option | pale green tint, green edge, tick | pale green tint, `--garden-pale` edge, tick |
+
+- The filled button is the one thing on a screen that should stand out: "Order now" in the header,
+  "Place order" at checkout. A second choice beside it is always the outline.
+- States: a darker fill under the pointer, `scale(0.97)` when pressed, a focus ring, faded when
+  disabled, and a turning ring with new words while it waits (`aria-busy`).
+- **Selected is not "press me".** A chosen option (delivery, payment, guests, cellar shelf) never
+  wears the solid button colour, and the tick means it does not depend on colour alone.
+- The last button of an order carries its price: "Place order · Rs. 2,350". It follows the delivery
+  charge, and shows no amount until that charge is known.
+- Every control gives a finger about 44px. Links set as small text keep their size and get an unseen
+  area around them (`.link-draw` and `.tap` in `interactions.css`).
 
 ## Motion rules (Emil Kowalski's design-engineering rules, applied)
 
@@ -94,11 +119,13 @@ Why these, from the research:
 ## Liquid glass
 
 The material for controls that float over content, never for content itself: the header once
-scrolled (tinted with the section underneath), its two buttons, the menu's sticky category bar,
+scrolled (tinted with the section underneath), its menu button on phones, the menu's sticky category bar,
 the basket pill, the panels and table tags over the 3D room, and the opening's Skip button. One
 recipe in `src/styles/glass.css`: the backdrop blurred and saturated, a thin tint in the site's
 colours, a specular sheen from the top-left and a lit top rim. With "reduce transparency" or no
 `backdrop-filter` support the tint goes nearly opaque, so contrast never depends on what is behind.
+Panels with small text over the 3D room use the darker `--glass-smoked`: at least 4.5:1 even in
+front of a lamp.
 
 ## Rolling figures
 
@@ -112,19 +139,12 @@ motion the reels already rest on their digits.
 Every section has its own job; nothing is listed twice (the services appear once, in the day
 chapters; each dish is named in one place only).
 
-1. **Hero**: the type is the design. A huge "Lakeside" stands *behind* the bowl and the
-   chillies and herbs come up through the letters; "Stay for the sunset" is written across the
-   front in the signature's script. Nothing else: one line of copy and the two actions (the opening
-   hours live in the footer). On arrival the arched doorway opens, the letters rise out from behind
-   the bowl and come into focus, and the script line is written in. Scroll and pointer move the word
-   and the bowl at different speeds, so they read as separate planes.
-   - How the depth works: the photograph twice, with the word between. The top copy is cut to the
-     food by `src/assets/hero-bowl-mask.svg`, traced on the photo's own 800 x 1200 frame.
-   - The word and script are placed in the photo's units (`--u`, container query units in
-     `Hero.css`), so they land on the same spot of the dish at every screen size. Phones stack
-     "Lake" over "side".
-   - **If the hero photograph changes, trace the mask again** and keep `HERO_FOCUS` in `Hero.tsx`
-     in step with `--focus-x` / `--focus-y`.
+1. **Hero**: a window table as the sky over the lake turns from blue to gold. The clip plays once
+   and rests on its last frame; phones, reduced motion and Save-Data get that frame as a still.
+   "Lakeside" sits in the dark of the table edge with "Stay for the sunset" written across it. Two
+   actions, no more: "Order now" (filled) and "Reserve a table" (outline), bottom right on wide
+   screens and along the bottom on phones, clear of the word and the candle. On arrival the arched
+   doorway opens, the letters rise, the script is written in and the buttons fade up.
 2. **Story**: the room beside the lake (window tables, sunset), the food, and four promises.
    The words light up as you read down (scrubbed, like a lamp carried along the line).
 3. **The day**: pinned photo chapters, one meal per screen, with its hours, one line on the mood
@@ -158,11 +178,15 @@ chapters; each dish is named in one place only).
    clicking glides there (Lenis) and moves focus to its heading.
 4. **Sections**: dishes with photographs are cards (the frame opens as it scrolls in; it lifts
    and the photo zooms on hover); dishes without one follow as a printed list with dotted
-   leaders. Sold out: greyed, a "Sold out" ribbon, no add button.
+   leaders. Sold out: greyed, a "Sold out" ribbon, no add button. On phones each card is a short
+   row: a small photo, then the name, spice, price and add button. The description waits in the
+   dialog. This took the menu from about 40 phone screens to 13.
 5. **Dish dialog**: the card's photo flies into the dialog (Flip); options respect min/max;
    the price on the button is an estimate.
-6. **Basket**: a bar rises once something is added; the drawer holds the lines and an estimated
-   total. Checkout needs sign-in; until accounts exist it shows "Sign in required"
+6. **Most ordered this week**: shown only with three dishes or more. One lonely dish looks as if
+   nobody orders.
+7. **Basket**: a bar rises once something is added; the drawer holds the lines and an estimated
+   total. At checkout on phones, the button and its total stay at the foot of the screen. Checkout needs sign-in; until accounts exist it shows "Sign in required"
    (`src/services/session.ts` is the integration point).
 
 Data comes only through `src/services/menuService.ts` (mock today). In development, add
@@ -186,8 +210,9 @@ You book a table by walking into the dining room at blue hour.
    view). The URL keeps the choice (`?date&time&guests&for&table`).
 5. **Confirming**: the booking is made only by the server. Not signed in: "Sign in to confirm",
    with a link that brings you back to the same table. Lost connection: it says so and asks
-   you to press Confirm again; the server never books the same table twice for you. Booked: that table's candle warms up, and "Back to home" walks you out
-   through the door.
+   you to press Confirm again; the server never books the same table twice for you. Booked: that table's candle warms up and
+   the panel turns into the reserved card that waits on the table, with the table, day, time and
+   guests large enough to read at a glance. "Back to home" walks you out through the door.
 
 **The simple view.** A 2D floor plan (`FloorPlan.tsx`) with the same tables as real buttons.
 It is used when there is no WebGL, when the device asks for reduced motion, on low-end devices
@@ -265,10 +290,11 @@ system fonts as the display face, hot-linked images.
 
 Also never the template "tells" that pile up into a site nobody designed (each looks harmless
 alone; together they make a site look generic):
-- An arrow on every button. Only the one main action on a screen gets one (the hero's "Order now").
+- An arrow on every button. Only the one main action in a section gets one, and never a button that already shows a price.
 - Numbered sections or lists ("01", "02") when the order means nothing.
 - Dots between words in visible copy. Write it as a sentence ("Tue 15 Dec at 19.00, 2 guests");
-  the browser tab title is the only place for "·".
+  the browser tab title and the price on a button ("Place order · Rs. 2,350") are the only places
+  for "·".
 - A coloured bar down the left of a callout. Use a hairline above it, as the rest of the site does.
 - Made-up figures. Every number on the page (the oven's 450°, 90 s, 48 h) must be one the kitchen
   can stand behind.

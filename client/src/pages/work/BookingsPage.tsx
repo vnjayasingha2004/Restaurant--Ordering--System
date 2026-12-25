@@ -257,7 +257,7 @@ function BookingCard({ booking, now, strict, onMove, onCancel, onMoveTo }: {
         {guest.phone && (
           <>
             {", "}
-            <a className="order-card__phone numerals" href={`tel:${guest.phone.replace(/[^\d+]/g, "")}`}>
+            <a className="order-card__phone numerals tap" href={`tel:${guest.phone.replace(/[^\d+]/g, "")}`}>
               {guest.phone}
             </a>
           </>

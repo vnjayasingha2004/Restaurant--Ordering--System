@@ -112,9 +112,8 @@
   text-underline-offset: 0.5em;
 }
 
-/* Glass pills: a faint tint of the text colour, the backdrop blurred, a lit
- * top edge. */
-.site-header__order,
+/* The menu button is glass: a faint tint of the text colour, the backdrop
+ * blurred, a lit top edge. "Order now" is the solid .button beside it. */
 .site-header__toggle {
   border: 1px solid color-mix(in srgb, currentColor 32%, transparent);
   background: color-mix(in srgb, currentColor 7%, transparent);
@@ -123,32 +122,6 @@
     inset 0 -1px 1px rgb(255 255 255 / 0.06);
   -webkit-backdrop-filter: var(--glass-filter);
   backdrop-filter: var(--glass-filter);
-}
-
-.site-header__order {
-  display: inline-block;
-  padding: 0.55rem 1rem;
-  border-radius: 999px;
-  text-decoration: none;
-  transition:
-    transform var(--duration-press) var(--ease-out),
-    background-color var(--duration-ui) ease,
-    color var(--duration-ui) ease;
-}
-
-.site-header__order:active {
-  transform: scale(0.97);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .site-header__order:hover {
-    background: var(--header-fg);
-    color: var(--lime);
-  }
-
-  .site-header[data-surface="dark"] .site-header__order:hover {
-    color: var(--timber);
-  }
 }
 
 /* Phones: "Sign in" stays beside the menu button, outside the drawer. */
@@ -161,7 +134,7 @@
   display: none;
   justify-self: end;
   padding: 0.55rem 1rem;
-  border-radius: 999px;
+  border-radius: var(--radius-s);
 }
 
 @media (max-width: 74.99rem) {
@@ -243,24 +216,23 @@
 
   .site-header__order {
     font-family: var(--font-text);
-    font-size: var(--text-xs);
-    letter-spacing: var(--tracking-label);
-    text-transform: uppercase;
     margin-top: var(--space-xs);
   }
 }
 
 /* Bigger tap areas without changing how the links look. */
 .site-header__links a,
-.site-header__account:not(.site-header__account--compact),
-.site-header__order {
+.site-header__account:not(.site-header__account--compact) {
   display: inline-flex;
 }
 
 .site-header__links a,
 .site-header__account,
-.site-header__toggle,
-.site-header__order {
+.site-header__toggle {
   min-height: 2.75rem;
   align-items: center;
+}
+
+.site-header__links .site-header__order {
+  min-height: var(--button-height);
 }

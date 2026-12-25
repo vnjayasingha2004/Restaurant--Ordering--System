@@ -154,12 +154,6 @@
   color: color-mix(in srgb, currentColor 70%, transparent);
 }
 
-.checkout__choice input:checked + span {
-  border-color: var(--garden);
-  background: var(--garden);
-  color: var(--lime);
-}
-
 .checkout__choice input:focus-visible + span {
   outline: 2px solid var(--color-focus);
   outline-offset: 2px;
@@ -207,6 +201,11 @@
   border-left: 3px solid var(--chilli);
   background: color-mix(in srgb, var(--chilli) 8%, transparent);
   font-size: var(--text-s);
+}
+
+.checkout__bar {
+  display: grid;
+  gap: var(--space-s);
 }
 
 .checkout__submit {
@@ -306,6 +305,33 @@
 
   .checkout__submit {
     justify-self: stretch;
+  }
+}
+
+/* Phones: the button and its total stay at the foot of the screen, with any
+ * problem from the kitchen right above it. The page is longer by the height of
+ * the bar, and a field that takes focus stops above it. A phone keyboard opens
+ * over the bar, so it never sits on the field being filled in. */
+@media (max-width: 47.99rem) {
+  .checkout__bar {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: calc(var(--z-header) - 1);
+    padding: var(--space-xs) var(--gutter) max(var(--space-s), env(safe-area-inset-bottom));
+    border-top: 1px solid var(--color-line);
+    background: var(--color-bg);
+  }
+
+  .checkout__error {
+    padding-block: var(--space-xs);
+  }
+
+  body:has(.checkout__bar) {
+    padding-bottom: 5rem;
+  }
+
+  html:has(.checkout__bar) {
+    scroll-padding-block: calc(var(--header-height) + var(--space-s)) 7rem;
   }
 }
 

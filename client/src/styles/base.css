@@ -22,6 +22,11 @@ html {
   scrollbar-width: thin;
 }
 
+/* Things waiting off to the side to slide in must not make the page wider. */
+main {
+  overflow-x: clip;
+}
+
 body {
   min-height: 100dvh;
   background: var(--color-bg);
@@ -80,10 +85,6 @@ a {
   outline-offset: 3px;
 }
 
-[data-surface="dark"] :focus-visible {
-  outline-color: var(--wicker);
-}
-
 ::selection {
   background: var(--garden);
   color: var(--lime);
@@ -137,16 +138,16 @@ a {
   transform: none;
 }
 
-/* One button style for the whole site: small, square-shouldered, garden green.
+/* One button for the whole site: one shape, one height. The colours come from
+ * the ground it stands on (tokens.css): green on light, amber on dark.
+ * .button--ghost is the second choice, an outline only.
  * Press feedback per Emil Kowalski: scale(0.97) in 160ms. */
 .button {
-  --button-bg: var(--garden);
-  --button-fg: var(--lime);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.6em;
-  min-height: 2.75rem;
+  min-height: var(--button-height);
   padding: 0.75rem 1.35rem;
   border: 1px solid var(--button-bg);
   border-radius: var(--radius-s);
@@ -165,31 +166,64 @@ a {
     border-color var(--duration-ui) ease;
 }
 
-.button:active {
-  transform: scale(0.97);
-}
-
 .button--ghost {
+  border-color: var(--button-outline);
   background: transparent;
-  color: var(--button-bg);
-}
-
-[data-surface="dark"] .button {
-  --button-bg: var(--lime);
-  --button-fg: var(--timber);
+  color: var(--button-outline);
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .button:hover {
-    background: var(--timber);
-    border-color: var(--timber);
-    color: var(--lime);
+  .button:not(:disabled):hover {
+    border-color: var(--button-bg-hover);
+    background: var(--button-bg-hover);
   }
 
-  [data-surface="dark"] .button:hover {
-    background: var(--wicker);
-    border-color: var(--wicker);
-    color: var(--timber);
+  .button--ghost:not(:disabled):hover {
+    border-color: var(--button-outline);
+    background: color-mix(in srgb, var(--button-outline) 12%, transparent);
+  }
+
+  .button:hover .button__arrow {
+    transform: translateX(3px);
+  }
+}
+
+.button:not(:disabled):active {
+  transform: scale(0.97);
+  filter: brightness(0.92);
+}
+
+.button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* Waiting for an answer: still solid, with a turning ring before the words. */
+.button[aria-busy="true"] {
+  opacity: 0.85;
+  cursor: progress;
+}
+
+.button[aria-busy="true"]::before {
+  content: "";
+  flex: none;
+  width: 1em;
+  height: 1em;
+  border: 2px solid color-mix(in srgb, currentColor 35%, transparent);
+  border-top-color: currentColor;
+  border-radius: 50%;
+  animation: button-wait 0.8s linear infinite;
+}
+
+@keyframes button-wait {
+  to {
+    rotate: 1turn;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button[aria-busy="true"]::before {
+    animation: none;
   }
 }
 
@@ -199,22 +233,34 @@ a {
   transition: transform var(--duration-ui) var(--ease-out);
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .button:hover .button__arrow {
-    transform: translateX(3px);
-  }
+/* An amount on a button keeps its own case: "Rs.", not "RS.". */
+.button__price {
+  font-size: var(--text-s);
+  letter-spacing: 0.02em;
+  text-transform: none;
 }
 
-.button:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-  transform: none;
+/* A selected option is not a button to press next, so it never looks like one:
+ * a pale green tint, a green edge and a tick. */
+:is(.checkout__choice, .booking__chip) input:checked + span,
+.shelf-button[aria-pressed="true"] {
+  position: relative;
+  border-color: var(--chosen-line);
+  background: var(--chosen-bg);
+  box-shadow: inset 0 0 0 1px var(--chosen-line);
+  color: var(--chosen-fg);
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .button:disabled:hover {
-    background: var(--button-bg);
-    border-color: var(--button-bg);
-    color: var(--button-fg);
-  }
+:is(.checkout__choice, .booking__chip) input:checked + span::after,
+.shelf-button[aria-pressed="true"]::after {
+  content: "";
+  position: absolute;
+  top: var(--tick-top, 0.9rem);
+  right: var(--tick-right, 0.9rem);
+  left: var(--tick-left, auto);
+  width: var(--tick-size, 1.1rem);
+  height: var(--tick-size, 1.1rem);
+  background: var(--chosen-line);
+  -webkit-mask: var(--tick) center / contain no-repeat;
+  mask: var(--tick) center / contain no-repeat;
 }

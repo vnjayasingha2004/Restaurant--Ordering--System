@@ -264,7 +264,7 @@ export function CheckoutPage() {
         <title>{`Checkout · ${BRAND.name}`}</title>
         <section className="checkout checkout--empty container">
           <h1 className="checkout__title">Your basket is empty</h1>
-          <p className="checkout__lead">Pick a few dishes from tonight's menu first.</p>
+          <p className="checkout__lead">Pick a few dishes from the menu first.</p>
           <Link className="button" to="/menu">
             See the menu <ArrowIcon className="button__arrow" />
           </Link>
@@ -275,6 +275,8 @@ export function CheckoutPage() {
 
   const isDelivery = form.orderType === "delivery";
   const total = isDelivery && deliveryFee !== null ? estimate + deliveryFee : estimate;
+  // Until the delivery charge arrives, the button doesn't promise an amount.
+  const totalKnown = !isDelivery || deliveryFee !== null;
 
   return (
     <>
@@ -493,16 +495,23 @@ export function CheckoutPage() {
             />
           </label>
 
-          {error && (
-            <p className="checkout__error" role="alert">
-              {error}
-            </p>
-          )}
-
-          <button type="submit" className="button checkout__submit" disabled={sending}>
-            {paysOnline ? (sending ? "Opening PayHere…" : "Continue to payment") : sending ? "Sending to the kitchen…" : "Place order"}
-            {!sending && <ArrowIcon className="button__arrow" />}
-          </button>
+          <div className="checkout__bar">
+            {error && (
+              <p className="checkout__error" role="alert">
+                {error}
+              </p>
+            )}
+            <button type="submit" className="button checkout__submit" disabled={sending} aria-busy={sending}>
+              {sending ? (
+                paysOnline ? "Opening PayHere…" : "Sending to the kitchen…"
+              ) : (
+                <span>
+                  {paysOnline ? "Continue to payment" : "Place order"}
+                  {totalKnown && <span className="button__price numerals"> · {formatLkr(total)}</span>}
+                </span>
+              )}
+            </button>
+          </div>
           <p className="checkout__privacy">
             We use your name, phone and address only to make and bring this order.{" "}
             <Link className="link-draw" to="/privacy">

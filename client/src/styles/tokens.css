@@ -12,6 +12,9 @@
   --garden-night: #10211a; /* night bands */
   --wicker: #c7a465; /* hairlines and numerals on dark */
   --wicker-soft: #e3cf9f;
+  --amber: #f0b46a; /* main buttons on dark grounds and photos; never text on lime */
+  --amber-soft: #f6c88c; /* the same button under the pointer */
+  --garden-pale: #a9cdb6; /* a selected option on dark grounds */
   --chilli: #b4432b; /* spice level only, never a ground or a button */
 
   /* Roles */
@@ -22,7 +25,6 @@
   --color-brand: var(--garden);
   --color-on-brand: var(--lime);
   --color-line: color-mix(in srgb, var(--timber) 14%, transparent);
-  --color-focus: var(--garden);
   --color-dark-bg: var(--garden-night);
   --color-dark-text: #efe7d8;
   --color-dark-muted: #b9ad98;
@@ -54,6 +56,8 @@
   --max-width: 92rem;
   --header-height: 4.25rem;
   --radius-s: 2px;
+  --button-height: 3rem;
+  --tick: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m2.5 8.5 3.7 3.7 7.3-8'/%3E%3C/svg%3E");
 
   /* Motion (Emil Kowalski's curves; mirrored in src/lib/gsap.ts) */
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
@@ -68,11 +72,28 @@
   --z-preloader: 1100;
 }
 
-/* On dark grounds every focus ring, including custom ones drawn on a child, is wicker. */
-[data-surface="dark"] {
-  --color-focus: var(--wicker);
-}
-
+/* What changes with the ground. Buttons and selected options read these, so
+ * the nearest data-surface decides how they look.
+ * On dark grounds every focus ring, including custom ones drawn on a child, is wicker. */
+:root,
 [data-surface="light"] {
   --color-focus: var(--garden);
+  --button-bg: var(--garden);
+  --button-fg: var(--lime);
+  --button-bg-hover: var(--timber);
+  --button-outline: var(--garden);
+  --chosen-bg: color-mix(in srgb, var(--garden) 11%, var(--lime));
+  --chosen-line: var(--garden);
+  --chosen-fg: var(--timber);
+}
+
+[data-surface="dark"] {
+  --color-focus: var(--wicker);
+  --button-bg: var(--amber);
+  --button-fg: var(--timber);
+  --button-bg-hover: var(--amber-soft);
+  --button-outline: var(--color-dark-text);
+  --chosen-bg: color-mix(in srgb, var(--garden-pale) 20%, transparent);
+  --chosen-line: var(--garden-pale);
+  --chosen-fg: var(--color-dark-text);
 }

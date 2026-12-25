@@ -253,7 +253,7 @@ function OrderCard({ order, now, fresh, onMove }: {
       <footer className="order-card__foot">
         <p className="order-card__customer">
           {order.customerName} ·{" "}
-          <a className="order-card__phone numerals" href={`tel:${order.customerPhone.replace(/\s/g, "")}`}>
+          <a className="order-card__phone numerals tap" href={`tel:${order.customerPhone.replace(/\s/g, "")}`}>
             {order.customerPhone}
           </a>
           {" · "}

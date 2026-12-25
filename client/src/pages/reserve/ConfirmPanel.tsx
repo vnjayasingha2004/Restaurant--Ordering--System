@@ -5,6 +5,8 @@
 // to sign in and comes back to the same table with their note still there.
 // Nothing is ever shown as booked unless the server booked it.
 // A bottle reserved from the cellar page is listed with the booking facts.
+// Once booked, the panel becomes the card that waits on the table: the table,
+// the day, the time and the guests, large enough to read at a glance.
 // Over the 3D room the panel can be folded down to its title line, so it
 // stops covering the view; the rest stays one tap away.
 import { useEffect, useId, useRef, useState } from "react";
@@ -14,7 +16,7 @@ import { ChevronIcon, CloseIcon } from "../../components/ui/icons";
 import type { ApiFailure } from "../../services/api";
 import type { BookingRequest, Reservation } from "../../types/reservation";
 import { matchesMedia, MEDIA } from "../../lib/media";
-import { durationLabel, guestsLabel, keepNote, longDateLabel, readNote, timeLabel } from "./booking";
+import { durationLabel, keepNote, longDateLabel, readNote, timeLabel } from "./booking";
 import { placeOf, tableName, type PlanTable } from "./roomLayout";
 
 export type ConfirmStatus =
@@ -101,6 +103,7 @@ export function ConfirmPanel({
       className="confirm"
       aria-labelledby={`${id}-title`}
       data-booked={booked ? "true" : undefined}
+      data-surface={booked ? "light" : undefined}
       data-collapsed={collapsed ? "true" : undefined}
     >
       {booked ? (
@@ -113,12 +116,31 @@ export function ConfirmPanel({
           </div>
           <div id={`${id}-body`} className="confirm__body" inert={collapsed}>
             <div className="confirm__body-inner">
-              <p className="confirm__lead">
-                {tableName(table.tableNumber)}, {longDateLabel(request.date)} at{" "}
-                <span className="numerals">{timeLabel(request.time)}</span>, {guestsLabel(request.guestCount)} for{" "}
-                {durationLabel(request.durationMinutes)}. We'll light the candle before you arrive
-                {bottle ? <>, and your {bottle} will be ready at the table.</> : "."}
-              </p>
+              <div className="ticket">
+                <p className="ticket__table">{tableName(table.tableNumber)}</p>
+                <p className="ticket__place">{placeOf(table)}</p>
+                <dl className="ticket__facts">
+                  <div className="ticket__date">
+                    <dt className="label">Date</dt>
+                    <dd>{longDateLabel(request.date)}</dd>
+                  </div>
+                  <div>
+                    <dt className="label">Time</dt>
+                    <dd>{timeLabel(request.time)}</dd>
+                  </div>
+                  <div>
+                    <dt className="label">Guests</dt>
+                    <dd>{request.guestCount}</dd>
+                  </div>
+                </dl>
+                <p className="ticket__note">
+                  The table is yours for {durationLabel(request.durationMinutes)}. We'll light the candle before you
+                  arrive{bottle ? <>, and your {bottle} will be ready.</> : "."}
+                </p>
+                <p className="ticket__sign" aria-hidden="true">
+                  See you by the lake
+                </p>
+              </div>
               <div className="confirm__actions">
                 <button type="button" className="button" onClick={onHome}>
                   Back to home

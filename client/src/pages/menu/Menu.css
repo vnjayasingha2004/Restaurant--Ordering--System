@@ -485,11 +485,6 @@
   }
 }
 
-/* Drinks are photographed upright; on phones they keep that shape so the bottle isn't cut. */
-.menu-card[data-tall] .menu-card__media {
-  aspect-ratio: 4 / 5;
-}
-
 .menu-card__media img {
   width: 100%;
   height: 100%;
@@ -505,6 +500,12 @@
   padding: 0.4rem 0.75rem;
   border-radius: 999px;
   background: color-mix(in srgb, var(--lime) 92%, transparent);
+  color: var(--garden);
+}
+
+/* The same label as text, for the phone rows. */
+.menu-card__tag {
+  display: none;
   color: var(--garden);
 }
 
@@ -664,9 +665,72 @@
   font-weight: 600;
 }
 
+/* ------------------------------------------------------------ Phones
+ * Short rows instead of full-width photos, so the whole menu is a quick
+ * scroll. The small photo keeps the dialog's 4:3, so it still grows into it. */
+@media (max-width: 47.99rem) {
+  .menu-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    border-top: 1px solid var(--color-line);
+  }
+
+  .menu-grid > li {
+    border-bottom: 1px solid var(--color-line);
+  }
+
+  .menu-card {
+    grid-template-columns: 7rem minmax(0, 1fr);
+    grid-template-rows: auto;
+    align-items: center;
+    padding-block: 0.75rem;
+  }
+
+  .menu-card__body {
+    grid-template-rows: none;
+    gap: var(--space-2xs);
+  }
+
+  .menu-card__name {
+    font-size: 1.3rem;
+  }
+
+  .menu-card__description,
+  .menu-card__badge {
+    display: none;
+  }
+
+  .menu-card__tag {
+    display: block;
+    letter-spacing: 0.06em;
+  }
+
+  .menu-card__foot {
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  .menu-card__ribbon {
+    top: auto;
+    bottom: 0;
+    padding: 0.25rem 0.5rem;
+    letter-spacing: 0.06em;
+  }
+
+  .menu-section {
+    padding-block: var(--space-l) var(--space-m);
+  }
+
+  .menu-grid + .menu-list > li:first-child {
+    margin-top: -1px;
+  }
+}
+
 /* ------------------------------------------------------------ Printed list */
-.menu-grid + .menu-list {
-  margin-top: var(--space-xl);
+@media (min-width: 48rem) {
+  .menu-grid + .menu-list {
+    margin-top: var(--space-xl);
+  }
 }
 
 .menu-list {
@@ -833,11 +897,6 @@
   .dish-add:hover .dish-add__plus {
     transform: rotate(90deg);
   }
-}
-
-.menu-row .dish-add {
-  width: 2.25rem;
-  height: 2.25rem;
 }
 
 /* ------------------------------------------------------------ Empty, loading, error */

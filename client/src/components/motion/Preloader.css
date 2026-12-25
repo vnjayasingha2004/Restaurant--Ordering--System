@@ -43,6 +43,7 @@
   position: absolute;
   right: var(--gutter);
   bottom: var(--space-m);
+  min-height: 2.75rem;
   padding: 0.5rem 1rem;
   border: 0;
   border-radius: 999px;

@@ -120,7 +120,7 @@
 }
 
 .kitchen-board__filter {
-  min-height: 2.5rem;
+  min-height: 2.75rem;
   padding: 0 var(--space-s);
   border: 0;
   border-radius: var(--radius-s);
@@ -217,8 +217,9 @@
 
 .order-card__head {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
-  gap: var(--space-xs);
+  gap: var(--space-2xs) var(--space-xs);
 }
 
 .order-card__head p {
@@ -245,6 +246,7 @@
 
 .order-card__time {
   margin-left: auto !important;
+  white-space: nowrap;
   font-size: var(--text-s);
   color: var(--color-text-muted);
 }
@@ -372,7 +374,8 @@
   .kitchen-board__columns {
     grid-auto-flow: column;
     grid-template-columns: none;
-    grid-auto-columns: minmax(17rem, 85%);
+    grid-auto-columns: min(92%, 22rem);
+    gap: var(--space-s);
     overflow-x: auto;
     scroll-snap-type: x mandatory;
     padding-bottom: var(--space-s);

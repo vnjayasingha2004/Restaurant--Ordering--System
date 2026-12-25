@@ -110,7 +110,7 @@ function BookingItem({ booking, onCancel }: { booking: BookingRow; onCancel?: ()
       <div className="my-booking__foot">
         <span className="label my-booking__status">{STATUS_TEXT[booking.status]}</span>
         {onCancel && (
-          <button type="button" className="button button--ghost my-booking__cancel" disabled={busy} onClick={press}>
+          <button type="button" className="button button--ghost my-booking__cancel" disabled={busy} aria-busy={busy} onClick={press}>
             {busy ? "Cancelling…" : armed ? "Tap again to cancel" : "Cancel booking"}
           </button>
         )}

@@ -135,7 +135,7 @@ export function Header() {
       data-menu-open={menuOpen}
     >
       <div className="site-header__inner">
-        <Link to="/" className="site-header__logo" aria-label={`${BRAND.name}, home`}>
+        <Link to="/" className="site-header__logo tap" aria-label={`${BRAND.name}, home`}>
           <span className="site-header__logo-name">{BRAND.short}</span>
           <span className="site-header__logo-kind">Restaurant</span>
         </Link>
@@ -168,7 +168,7 @@ export function Header() {
               <AccountLink className="site-header__account link-roll" rolling />
             </li>
             <li>
-              <Link to="/menu" className="site-header__order">
+              <Link to="/menu" className="button site-header__order">
                 Order now
               </Link>
             </li>

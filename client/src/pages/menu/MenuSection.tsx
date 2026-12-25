@@ -11,6 +11,9 @@
 // (CSS, fine pointers only). Sold out: greyed, a "Sold out" ribbon, no add
 // button and no detail dialog. From a meal that isn't on now: readable and
 // openable, but instead of an add button it says when it can be ordered.
+//
+// Phones: a card is a short row, with a small photo beside the name, spice, price
+// and add button. The description waits in the dialog (Menu.css, "Phones").
 import { useEffect, useRef, useState } from "react";
 
 import { CheckIcon, PlusIcon } from "../../components/ui/icons";
@@ -111,7 +114,12 @@ function Price({ item }: { item: MenuItem }) {
 function MenuCard({ item, onOpen, onQuickAdd, activePeriod, wide }: ItemProps & { wide: Wide | null }) {
   const imageRef = useRef<HTMLImageElement>(null);
   // Drawn wide, the photo has a different shape from the dialog's, so it opens without flying across.
-  const image = () => (wide && window.matchMedia("(min-width: 82rem)").matches ? null : imageRef.current);
+  // The same goes for an upright drink photo in a phone row.
+  const tall = hasTallPhoto(item.id);
+  const image = () => {
+    const reshaped = (wide && window.matchMedia("(min-width: 82rem)").matches) || (tall && !window.matchMedia("(min-width: 48rem)").matches);
+    return reshaped ? null : imageRef.current;
+  };
   const orderable = canOrderNow(item, activePeriod);
   const label = popularityLabel(item);
 
@@ -121,7 +129,7 @@ function MenuCard({ item, onOpen, onQuickAdd, activePeriod, wide }: ItemProps & 
       className="menu-card"
       data-sold-out={item.isSoldOut ? "true" : undefined}
       data-later={!item.isSoldOut && !orderable ? "true" : undefined}
-      data-tall={hasTallPhoto(item.id) ? "true" : undefined}
+      data-tall={tall ? "true" : undefined}
     >
       <div className="menu-card__media">
         <img
@@ -139,6 +147,7 @@ function MenuCard({ item, onOpen, onQuickAdd, activePeriod, wide }: ItemProps & 
         )}
       </div>
       <div className="menu-card__body">
+        {!item.isSoldOut && label && <span className="menu-card__tag label">{label}</span>}
         <h3 className="menu-card__name">
           {item.isSoldOut ? (
             item.name
