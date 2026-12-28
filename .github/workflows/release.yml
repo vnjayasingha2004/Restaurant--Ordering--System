@@ -1,10 +1,4 @@
-# Makes a release when a version tag is pushed, for example:
-#
-#   git tag v1.0.0
-#   git push origin v1.0.0
-#
-# It runs the full CI first. If that passes, it builds the client and
-# the server and attaches both as zip files to a GitHub release.
+# Runs the checks, then publishes a release when a version tag such as v1.0.0 is pushed.
 
 name: Release
 
