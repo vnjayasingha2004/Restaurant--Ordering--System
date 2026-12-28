@@ -1,8 +1,4 @@
-# Checks the client and the server.
-#
-# Runs on every pull request, on pushes to main, and can be started by
-# hand from the Actions tab. The release workflow also calls it, so a
-# release is only made from code that passes these checks.
+# Checks the client and the server on every pull request and push to main.
 
 name: CI
 
@@ -16,7 +12,6 @@ on:
 permissions:
   contents: read
 
-# If someone pushes again while a run is going, stop the old run.
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
@@ -53,7 +48,6 @@ jobs:
       - name: Unit tests
         run: npm test
 
-      # "build" runs the TypeScript check first, then the Vite build.
       - name: Type check and build
         run: npm run build
 
@@ -73,11 +67,10 @@ jobs:
       run:
         working-directory: server
 
-    # Throwaway values for the test run only. Nothing here is a real secret.
+    # Test values only, not real secrets.
     env:
       PORT: 5000
       CLIENT_URL: http://localhost:5173
-      # directConnection talks straight to the one MongoDB server below.
       MONGODB_URI: mongodb://127.0.0.1:27017/restaurant_ordering_ci?directConnection=true
       MONGODB_TEST_URI: mongodb://127.0.0.1:27017/restaurant_ordering_test?directConnection=true
       ORDER_TRACKING_SECRET: ci-only-tracking-secret-not-used-anywhere-else
@@ -100,8 +93,7 @@ jobs:
       - name: Lint
         run: npm run lint
 
-      # Bookings and orders use transactions, and MongoDB only allows
-      # those on a replica set, so start a one-node replica set.
+      # Bookings and orders use transactions, which need a replica set.
       - name: Start MongoDB
         working-directory: .
         run: |
@@ -131,8 +123,6 @@ jobs:
           docker logs --tail 40 mongo
           exit 1
 
-      # Fails in a few seconds with the real error, instead of every
-      # test timing out after 30 seconds.
       - name: Check the server can reach MongoDB
         run: |
           node -e "
@@ -145,11 +135,6 @@ jobs:
       - name: Type check
         run: npm run typecheck
 
-      # "pretest" builds the server first, so this also covers the build.
-      # The test script runs Jest with --experimental-vm-modules. Without it
-      # the MongoDB driver can't load Node's "os" module inside Jest, sends
-      # an empty handshake, and MongoDB 7 refuses the connection.
-      # "coverage" is the same test run, plus a table of how much code it reached.
       - name: Run tests with coverage
         run: npm run coverage
 
