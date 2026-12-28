@@ -103,8 +103,10 @@ After filling them in, `npm run mail:check` tells you if they work.
 | `server` | `npm run mail:check`| Test the email settings               |
 | `server` | `npm run pay:test`  | Pretend PayHere took a payment        |
 | `server` | `npm run dev`       | Start the API with auto-reload        |
+| `server` | `npm run lint`      | Lint the code                         |
 | `server` | `npm run typecheck` | Type check only                       |
 | `server` | `npm test`          | Build, then run the Jest tests        |
+| `server` | `npm run coverage`  | The same tests, plus how much of the code they reach |
 
 The server tests need `MONGODB_TEST_URI` to point at a database called
 `restaurant_ordering_test`. They refuse to run against any other database.
