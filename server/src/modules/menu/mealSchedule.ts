@@ -114,9 +114,3 @@ export function getOrderableMenuPeriods(
 
     return [currentPeriod, "all_day"];
 }
-
-export function getMenuPeriodsForTime(
-    date: Date = new Date()
-): MenuPeriod[] {
-    return getOrderableMenuPeriods(date);
-}

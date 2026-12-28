@@ -36,7 +36,7 @@ const {
     markDelivered,
     handBackOrder
 } = require("../dist/modules/orders/orderDelivery.service");
-const { cancelTrackedOrder } = require("../dist/modules/orders/orderTracking.service");
+const { cancelTrackedOrder, getOrderTracking } = require("../dist/modules/orders/orderTracking.service");
 const { getSalesSummary } = require("../dist/modules/orders/orderSales.service");
 const { User } = require("../dist/modules/users/user.model");
 
@@ -386,6 +386,11 @@ describe("Staff and Rider Order Tests", () => {
         expect(String(orders[0]._id)).toBe(String(mine._id));
         expect(orders[0].guestId).toBeUndefined();
         expect(orders[0].trackingTokenHash).toBeUndefined();
+        expect(orders[0].idempotencyKey).toBeUndefined();
+
+        const tracked = await getOrderTracking(orders[0].trackingToken);
+
+        expect(tracked.orderNumber).toBe(mine.orderNumber);
     });
 
     test("a guest order is not linked to any customer", async () => {

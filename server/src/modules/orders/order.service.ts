@@ -30,6 +30,7 @@ type CreateOrderInput = {
 
     orderType: OrderType;
     paymentMethod: PaymentMethod;
+    expectedTotal?: number;
 
     deliveryAddress?: {
         addressLine1: string;
@@ -92,12 +93,9 @@ function getTrackingSecret(): string {
     return secret;
 }
 
-function generateTrackingToken(
-    guestId: string,
-    idempotencyKey: string
-): string {
+export function generateTrackingToken(scopedKey: string): string {
     return createHmac("sha256", getTrackingSecret())
-        .update(`${guestId}:${idempotencyKey}`)
+        .update(scopedKey)
         .digest("hex");
 }
 
@@ -201,6 +199,24 @@ function validateSelectedOptions(
     return selectedOptions;
 }
 
+async function unavailableDishes(itemIds: string[]) {
+    const dishes = await MenuItem.find({
+        itemId: { $in: itemIds },
+        isActive: true
+    })
+        .select("name")
+        .lean() as unknown as { name: string }[];
+
+    const names = dishes.map(dish => dish.name).join(", ");
+
+    return new ApiError(
+        409,
+        names
+            ? `Not available right now: ${names}. Take it out of your order to continue.`
+            : "A dish in your order is no longer on the menu. Take it out to continue."
+    );
+}
+
 export async function createOrder(
     guestId: string,
     input: CreateOrderInput,
@@ -235,10 +251,7 @@ export async function createOrder(
 
     const scopedKey = `${guestId}:${key}`;
 
-    const trackingToken = generateTrackingToken(
-        guestId,
-        key
-    );
+    const trackingToken = generateTrackingToken(scopedKey);
 
     const trackingTokenHash = hashTrackingToken(
         trackingToken
@@ -281,7 +294,7 @@ export async function createOrder(
     }
 
     if (
-        !["delivery", "takeaway", "dine_in"].includes(
+        !["delivery", "takeaway"].includes(
             input.orderType
         )
     ) {
@@ -389,9 +402,8 @@ export async function createOrder(
     );
 
     if (menuMap.size !== requestedIds.length) {
-        throw new ApiError(
-            409,
-            "One or more dishes are unavailable for ordering right now"
+        throw await unavailableDishes(
+            requestedIds.filter(id => !menuMap.has(id))
         );
     }
 
@@ -410,17 +422,14 @@ export async function createOrder(
         )
     );
 
-    for (const item of storedItems) {
-        if (
-            !activeCategoryIds.has(
-                String(item.categoryId)
-            )
-        ) {
-            throw new ApiError(
-                409,
-                "One or more dishes are currently unavailable"
-            );
-        }
+    const hiddenItems = storedItems.filter(
+        item => !activeCategoryIds.has(String(item.categoryId))
+    );
+
+    if (hiddenItems.length > 0) {
+        throw await unavailableDishes(
+            hiddenItems.map(item => item.itemId)
+        );
     }
 
     let subtotal = 0;
@@ -506,6 +515,16 @@ export async function createOrder(
         throw new ApiError(
             400,
             "Order total is too large"
+        );
+    }
+
+    if (
+        input.expectedTotal !== undefined &&
+        input.expectedTotal !== totalAmount
+    ) {
+        throw new ApiError(
+            409,
+            `A price has changed. Your order now comes to Rs. ${totalAmount.toLocaleString("en-US")}. Check it, then place it again.`
         );
     }
 

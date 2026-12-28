@@ -255,6 +255,31 @@ describe("Online Payment Tests", () => {
         await expect(markRefunded(orderId)).rejects.toMatchObject({ statusCode: 409 });
     });
 
+    test("a second payment for the same order shows up as a refund", async () => {
+        const { order } = await placeOnlineOrder();
+        const second = signedNotice(order, { payment_id: "320025000002" });
+
+        await sendNotice(signedNotice(order));
+        await Promise.all([sendNotice(second), sendNotice(second)]);
+
+        const saved = await read(order);
+        const [refund] = await getOrders({ needsRefund: true });
+
+        expect(saved.status).toBe("pending");
+        expect(saved.paymentId).toBe("320025000001");
+        expect(saved.extraPayments).toHaveLength(1);
+        expect(refund.orderNumber).toBe(order.orderNumber);
+        expect(notifyOrderCreated).toHaveBeenCalledTimes(1);
+
+        await markRefunded(String(saved._id));
+
+        const settled = await read(order);
+
+        expect(settled.paymentStatus).toBe("paid");
+        expect(settled.extraPayments[0].refundedAt).not.toBeNull();
+        await expect(markRefunded(String(saved._id))).rejects.toMatchObject({ statusCode: 409 });
+    });
+
     test("handing over keeps the time of the online payment", async () => {
         const { order } = await placeOnlineOrder();
 

@@ -5,6 +5,7 @@ import { Server as HttpServer } from "node:http";
 import { getOrderTracking } from "../modules/orders/orderTracking.service";
 import { updateRiderLocation } from "../modules/orders/orderLocation.service";
 import { getSessionUser } from "../modules/users/auth.service";
+import { getClientUrl } from "../utils/clientUrl";
 import { readCookie, SESSION_COOKIE } from "../utils/cookies";
 
 interface ReservationCreatedPayload {
@@ -109,8 +110,7 @@ const MAX_WATCHED_ORDERS = 20;
 let io: RestaurantSocketServer | null = null;
 
 export function initializeSocket(httpServer: HttpServer) {
-    const clientUrl =
-        process.env.CLIENT_URL || "http://localhost:5173";
+    const clientUrl = getClientUrl();
 
     io = new Server(httpServer, {
         cors: {
@@ -167,7 +167,13 @@ export function initializeSocket(httpServer: HttpServer) {
             try {
                 const order = await getOrderTracking(String(trackingToken));
 
-                await socket.join(`order:${order.orderNumber}`);
+                const room = `order:${order.orderNumber}`;
+
+                if (socket.rooms.has(room)) {
+                    socket.data.watching = (socket.data.watching ?? 1) - 1;
+                }
+
+                await socket.join(room);
 
                 reply({
                     success: true,

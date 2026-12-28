@@ -34,7 +34,8 @@ const app = require("../dist/app").default;
 const { User } = require("../dist/modules/users/user.model");
 const { Order } = require("../dist/modules/orders/order.model");
 const { Session } = require("../dist/modules/users/session.model");
-const { AuthCode } = require("../dist/modules/users/authCode.model");
+const { AuthCode, CodeCount } = require("../dist/modules/users/authCode.model");
+const { issueCode } = require("../dist/modules/users/otp.service");
 const { createAccount, setAccountActive } = require("../dist/modules/users/auth.service");
 
 jest.setTimeout(30000);
@@ -119,7 +120,8 @@ describe("Auth Integration Tests", () => {
         await Promise.all([
             User.init(),
             Session.init(),
-            AuthCode.init()
+            AuthCode.init(),
+            CodeCount.init()
         ]);
     });
 
@@ -133,6 +135,7 @@ describe("Auth Integration Tests", () => {
 
             await Session.deleteMany({ userId: { $in: ids } });
             await AuthCode.deleteMany({ userId: { $in: ids } });
+            await CodeCount.deleteMany({ userId: { $in: ids } });
             await User.deleteMany({ _id: { $in: ids } });
         }
 
@@ -368,6 +371,40 @@ describe("Auth Integration Tests", () => {
             .send({ email: person.email });
 
         expect(resend.status).toBe(429);
+    });
+
+    test("Stops sending codes after ten in one day", async () => {
+        const person = newPerson();
+
+        await request(app).post("/api/auth/register").set("X-Forwarded-For", "10.9.9.9").send(person).expect(201);
+
+        const user = await User.findOne({ email: person.email });
+        const today = { userId: user._id, purpose: "verify-email" };
+        const waitAMinute = () => AuthCode.updateOne(
+            { userId: user._id },
+            { sentAt: new Date(Date.now() - 61000) }
+        );
+
+        await expect(issueCode(user._id, person.email, "verify-email"))
+            .rejects.toMatchObject({ statusCode: 429 });
+        expect((await CodeCount.findOne(today)).count).toBe(1);
+
+        for (let sent = 2; sent <= 10; sent++) {
+            await waitAMinute();
+            await issueCode(user._id, person.email, "verify-email");
+        }
+
+        await waitAMinute();
+        await expect(issueCode(user._id, person.email, "verify-email"))
+            .rejects.toMatchObject({
+                statusCode: 429,
+                message: "Too many codes today. Try again tomorrow, or call us."
+            });
+
+        await request(app)
+            .post("/api/auth/verify").set("X-Forwarded-For", "10.9.9.9")
+            .send({ email: person.email, code: deliveredCode(person) })
+            .expect(200);
     });
 
     test("Signs out", async () => {

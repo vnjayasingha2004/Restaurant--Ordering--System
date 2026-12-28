@@ -1,11 +1,12 @@
 import { createHmac, randomBytes } from "node:crypto";
 import { Types } from "mongoose";
 import { ApiError } from "../../utils/ApiError";
-import { AuthCode, CodePurpose } from "./authCode.model";
+import { AuthCode, CodeCount, CodePurpose } from "./authCode.model";
 import { CODE_MINUTES, isMailReady, sendCodeEmail } from "./email";
 import { newCode } from "./password";
 
 const MAX_TRIES = 5;
+const MAX_CODES_A_DAY = 10;
 const COOLDOWN = 60_000;
 const INACTIVE = "This code is no longer active. Ask for a new one.";
 
@@ -28,11 +29,42 @@ function digest(userId: Types.ObjectId, purpose: CodePurpose, nonce: string, cod
         .digest("hex");
 }
 
+// Counted apart from the code itself, because a code is deleted after ten minutes.
+async function countCode(userId: Types.ObjectId, purpose: CodePurpose, now: number) {
+    const today = { userId, purpose, day: new Date(now).toISOString().slice(0, 10) };
+    const addOne = () => CodeCount.updateOne(
+        { ...today, count: { $lt: MAX_CODES_A_DAY } },
+        {
+            $inc: { count: 1 },
+            $setOnInsert: { expiresAt: new Date(now + 48 * 60 * 60_000) }
+        },
+        { upsert: true }
+    );
+    const isDuplicate = (error: unknown) => (error as { code?: number }).code === 11000;
+
+    // The first clash can be two first requests at once. A second clash means the limit is reached.
+    try {
+        await addOne().catch(error => {
+            if (isDuplicate(error)) return addOne();
+            throw error;
+        });
+    } catch (error) {
+        if (isDuplicate(error)) {
+            throw new ApiError(429, "Too many codes today. Try again tomorrow, or call us.");
+        }
+        throw error;
+    }
+
+    return () => CodeCount.updateOne(today, { $inc: { count: -1 } });
+}
+
 export async function issueCode(userId: Types.ObjectId, email: string, purpose: CodePurpose) {
     const now = Date.now();
     const code = newCode();
     const nonce = randomBytes(16).toString("hex");
     const codeHash = digest(userId, purpose, nonce, code);
+
+    const uncount = await countCode(userId, purpose, now);
 
     // Only one sender can claim the slot. A second upsert hits the compound unique index.
     try {
@@ -50,6 +82,7 @@ export async function issueCode(userId: Types.ObjectId, email: string, purpose: 
         }, { upsert: true });
     } catch (error) {
         if ((error as { code?: number }).code === 11000) {
+            await uncount();
             throw new ApiError(429, "Wait one minute between code requests.");
         }
         throw error;

@@ -321,8 +321,35 @@ describe("Orders Integration Tests", () => {
                 `checkout-${randomUUID()}`
             )
         ).rejects.toMatchObject({
-            statusCode: 409
+            statusCode: 409,
+            message: expect.stringContaining(menuItem.name)
         });
+    });
+
+    test("stops when the total is not the one the guest saw", async () => {
+        const { menuItem } = await createTestMenuItem();
+
+        const guestId = createGuestId();
+        const key = `checkout-${randomUUID()}`;
+
+        await expect(
+            createOrder(
+                guestId,
+                createCheckoutInput(menuItem.itemId, { expectedTotal: 1800 }),
+                key
+            )
+        ).rejects.toMatchObject({
+            statusCode: 409,
+            message: expect.stringContaining("Rs. 2,000")
+        });
+
+        const { order } = await createOrder(
+            guestId,
+            createCheckoutInput(menuItem.itemId, { expectedTotal: 2000 }),
+            key
+        );
+
+        expect(order.totalAmount).toBe(2000);
     });
 
     test("rejects invalid customization options", async () => {

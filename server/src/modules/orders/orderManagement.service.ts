@@ -10,6 +10,7 @@ import {
     type OrderType,
     type PaymentMethod
 } from "./order.model";
+import { generateTrackingToken } from "./order.service";
 import { User } from "../users/user.model";
 
 const HIDDEN_FIELDS = "-idempotencyKey -guestId -trackingTokenHash";
@@ -53,6 +54,7 @@ async function addRiders<T extends WithRider>(orders: T[]) {
 
 export async function getOrders(options: GetOrdersOptions = {}) {
     const filter: {
+        $or?: object[];
         status?: { $in: OrderStatus[] };
         orderType?: OrderType;
         paymentMethod?: PaymentMethod;
@@ -80,9 +82,14 @@ export async function getOrders(options: GetOrdersOptions = {}) {
     }
 
     if (options.needsRefund) {
-        filter.status = { $in: ["rejected", "cancelled"] };
         filter.paymentMethod = "online";
-        filter.paymentStatus = "paid";
+        filter.$or = [
+            {
+                status: { $in: ["rejected", "cancelled"] },
+                paymentStatus: "paid"
+            },
+            { extraPayments: { $elemMatch: { refundedAt: null } } }
+        ];
     }
 
     const limit = Math.min(Math.max(options.limit ?? 50, 1), 100);
@@ -101,11 +108,18 @@ export async function getCustomerOrders(customerId: string) {
         throw new ApiError(400, "Invalid customer ID");
     }
 
-    return Order.find({ customerId })
-        .select(`${HIDDEN_FIELDS} -courierId -riderLocation -statusHistory.changedBy`)
+    const orders = await Order.find({ customerId })
+        .select("-guestId -trackingTokenHash -courierId -riderLocation -extraPayments -statusHistory.changedBy")
         .sort({ createdAt: -1 })
         .limit(50)
         .lean();
+
+    return orders.map(({ idempotencyKey, ...order }) => ({
+        ...order,
+        trackingToken: idempotencyKey
+            ? generateTrackingToken(idempotencyKey)
+            : null
+    }));
 }
 
 export async function getOrderDetails(orderId: string) {

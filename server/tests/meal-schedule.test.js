@@ -1,7 +1,7 @@
 
 const {
     getCurrentMealPeriod,
-    getMenuPeriodsForTime
+    getOrderableMenuPeriods
 } = require("../dist/modules/menu/mealSchedule");
 
 describe("Sri Lankan meal schedule", () => {
@@ -33,7 +33,7 @@ describe("Sri Lankan meal schedule", () => {
     test("returns only the current meal and all-day items", () => {
         const time = new Date("2026-12-07T06:00:00Z");
 
-        expect(getMenuPeriodsForTime(time)).toEqual([
+        expect(getOrderableMenuPeriods(time)).toEqual([
             "lunch",
             "all_day"
         ]);
@@ -43,7 +43,7 @@ describe("Sri Lankan meal schedule", () => {
         const time = new Date("2026-12-07T18:00:00Z");
 
         expect(getCurrentMealPeriod(time)).toBe("dinner");
-        expect(getMenuPeriodsForTime(time)).toEqual([
+        expect(getOrderableMenuPeriods(time)).toEqual([
             "dinner",
             "all_day"
         ]);
@@ -53,7 +53,7 @@ describe("Sri Lankan meal schedule", () => {
         const time = new Date("2026-12-07T18:45:00Z");
 
         expect(getCurrentMealPeriod(time)).toBe(null);
-        expect(getMenuPeriodsForTime(time)).toEqual([]);
+        expect(getOrderableMenuPeriods(time)).toEqual([]);
     });
 
 });

@@ -469,7 +469,19 @@ test("rejects check-in more than 15 minutes early", async () => {
     });
 });
 
-test("rejects check-in more than 30 minutes late", async () => {
+test("seats guests who come more than 30 minutes late", async () => {
+    const table = await createTestTable();
+
+    const customerId = new mongoose.Types.ObjectId().toString();
+
+    const reservation = await bookStartingIn(table, customerId, -31);
+
+    const result = await checkInReservation(reservation._id.toString());
+
+    expect(result.status).toBe("seated");
+});
+
+test("rejects check-in after the booking has ended", async () => {
     const table = await createTestTable();
 
     const customerId = new mongoose.Types.ObjectId().toString();
@@ -483,11 +495,14 @@ test("rejects check-in more than 30 minutes late", async () => {
         )
     );
 
-    const lateStartTime = new Date(Date.now() - 31 * 60 * 1000);
-
     await Reservation.updateOne(
         { _id: reservation._id },
-        { $set: { startTime: lateStartTime } }
+        {
+            $set: {
+                startTime: new Date(Date.now() - 121 * 60 * 1000),
+                endTime: new Date(Date.now() - 60 * 1000)
+            }
+        }
     );
 
     await expect(
