@@ -97,6 +97,9 @@ jobs:
       - name: Install packages
         run: npm ci
 
+      - name: Lint
+        run: npm run lint
+
       # Bookings and orders use transactions, and MongoDB only allows
       # those on a replica set, so start a one-node replica set.
       - name: Start MongoDB
@@ -146,8 +149,9 @@ jobs:
       # The test script runs Jest with --experimental-vm-modules. Without it
       # the MongoDB driver can't load Node's "os" module inside Jest, sends
       # an empty handshake, and MongoDB 7 refuses the connection.
-      - name: Run tests
-        run: npm test
+      # "coverage" is the same test run, plus a table of how much code it reached.
+      - name: Run tests with coverage
+        run: npm run coverage
 
       - name: Keep the built server
         if: github.ref == 'refs/heads/main'

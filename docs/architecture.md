@@ -40,8 +40,8 @@ it locally.
 ## CI/CD
 
 - **CI** (`.github/workflows/ci.yml`) runs on every pull request and every
-  push to `main`. It lints, tests and builds the client, then type checks, builds
-  and tests the server against a real MongoDB.
+  push to `main`. It lints, tests and builds the client, then lints, type checks,
+  builds and tests the server against a real MongoDB, with test coverage.
 - **Release** (`.github/workflows/release.yml`) runs when a `v*` tag is
   pushed. It runs CI, then publishes the built client and server as a
   GitHub release.
