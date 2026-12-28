@@ -62,7 +62,7 @@ let preloaded = false;
 export function preloadWalkIn() {
   if (preloaded || preferredView() !== "3d") return;
   preloaded = true;
-  void loadWalkIn();
+  void loadWalkIn().catch(() => undefined);
   void fetch(modelUrl(), { priority: "low" } as RequestInit).catch(() => {
     preloaded = false;
   });

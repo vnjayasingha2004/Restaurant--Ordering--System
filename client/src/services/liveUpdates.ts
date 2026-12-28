@@ -30,6 +30,21 @@ export function getLiveSocket(): Socket {
   return socket;
 }
 
+/** Runs when staff change a dish or mark it sold out. Several changes in a row count as one. */
+export function onMenuChanged(run: () => void): () => void {
+  const live = getLiveSocket();
+  let timer = 0;
+  const onChange = () => {
+    window.clearTimeout(timer);
+    timer = window.setTimeout(run, 500);
+  };
+  live.on("menu:changed", onChange);
+  return () => {
+    window.clearTimeout(timer);
+    live.off("menu:changed", onChange);
+  };
+}
+
 export function emitWithReply(event: string, ...args: unknown[]): Promise<JoinReply> {
   return new Promise((resolve) => {
     getLiveSocket()

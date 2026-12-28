@@ -22,7 +22,7 @@
 .live-map .leaflet-control-attribution {
   background: color-mix(in srgb, var(--lime) 85%, transparent);
   color: var(--timber-soft);
-  font-size: 0.625rem;
+  font-size: var(--text-xs);
 }
 
 .live-map .leaflet-bar.leaflet-control-zoom a {

@@ -2,13 +2,14 @@
 //
 // Menu: only the meal being served now plus the all-day dishes, exactly as the
 // server sends them (services/menuService.ts). The page asks again whenever
-// the tab comes back into view, so a menu left open over a service change
-// catches up.
+// the tab comes back into view or the kitchen changes a dish, so a menu left
+// open catches up.
 import { Suspense, useEffect, useRef } from "react";
 import { Await, useLoaderData, useRevalidator } from "react-router-dom";
 
 import { SplitReveal } from "../components/motion/SplitReveal";
 import { BRAND } from "../config/brand";
+import { onMenuChanged } from "../services/liveUpdates";
 import { MenuBody } from "./menu/MenuBody";
 import type { MenuLoaderData } from "./menu/menuLoader";
 import { MenuError, MenuSkeleton } from "./menu/MenuStates";
@@ -16,7 +17,7 @@ import "./menu/Menu.css";
 import "./menu/ItemDialog.css";
 import "./menu/Cart.css";
 
-function useRevalidateOnReturn() {
+function useFreshMenu() {
   const revalidator = useRevalidator();
   const revalidate = useRef(revalidator.revalidate);
 
@@ -29,13 +30,17 @@ function useRevalidateOnReturn() {
       if (document.visibilityState === "visible") void revalidate.current();
     };
     document.addEventListener("visibilitychange", onVisible);
-    return () => document.removeEventListener("visibilitychange", onVisible);
+    const stop = onMenuChanged(() => void revalidate.current());
+    return () => {
+      stop();
+      document.removeEventListener("visibilitychange", onVisible);
+    };
   }, []);
 }
 
 export function MenuPage() {
   const { menu } = useLoaderData() as MenuLoaderData;
-  useRevalidateOnReturn();
+  useFreshMenu();
 
   return (
     <>

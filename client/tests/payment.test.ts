@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { expectedAt, needsRefund, statusDetail } from "../src/lib/orderStatus.ts";
+import { expectedAt, paymentsToRefund, statusDetail } from "../src/lib/orderStatus.ts";
 
 test("a stopped order says what happens to money that was paid online", () => {
   assert.match(statusDetail({ status: "cancelled", paymentMethod: "cash", paymentStatus: "pending" }), /Nothing has been charged/);
@@ -11,9 +11,9 @@ test("a stopped order says what happens to money that was paid online", () => {
 });
 
 test("only a stopped order that was paid online needs a refund", () => {
-  assert.equal(needsRefund({ status: "cancelled", paymentMethod: "online", paymentStatus: "paid" }), true);
-  assert.equal(needsRefund({ status: "preparing", paymentMethod: "online", paymentStatus: "paid" }), false);
-  assert.equal(needsRefund({ status: "cancelled", paymentMethod: "online", paymentStatus: "pending" }), false);
+  assert.equal(paymentsToRefund({ status: "cancelled", paymentMethod: "online", paymentStatus: "paid" }), 1);
+  assert.equal(paymentsToRefund({ status: "preparing", paymentMethod: "online", paymentStatus: "paid" }), 0);
+  assert.equal(paymentsToRefund({ status: "cancelled", paymentMethod: "online", paymentStatus: "pending" }), 0);
 });
 
 test("an unpaid order has no expected time yet", () => {

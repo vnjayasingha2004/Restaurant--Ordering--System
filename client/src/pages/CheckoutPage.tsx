@@ -1,7 +1,7 @@
 // Ownership: Member 1 (project owner) — UI/UX.
 //
 // Checkout. For delivery the pin comes first: dropping it (or "Use my
-// location") fills in the street and area, which the guest can still correct.
+// location") fills in the street and area, but never replaces what the guest typed.
 // We only deliver within DELIVERY_RADIUS_KM of the kitchen, all inside Colombo,
 // so there is no district to fill in.
 import { useEffect, useRef, useState, type FormEvent } from "react";
@@ -12,7 +12,8 @@ import { SplitReveal } from "../components/motion/SplitReveal";
 import { ArrowIcon } from "../components/ui/icons";
 import { BRAND } from "../config/brand";
 import { DELIVERY_RADIUS_KM, RESTAURANT_LOCATION } from "../config/restaurant";
-import { lookUpAddress } from "../lib/geocode";
+import { fillAddress, isOnStreet } from "../lib/fillAddress";
+import { lookUpAddress, type FoundAddress } from "../lib/geocode";
 import { distanceInMetres } from "../lib/map";
 import { formatLkr } from "../lib/price";
 import { useCharges } from "../lib/useCharges";
@@ -49,12 +50,13 @@ const OUTSIDE_AREA = `We only deliver within ${DELIVERY_RADIUS_KM} km of the res
 
 const isOutsideArea = (pin: LatLng) => distanceInMetres(RESTAURANT_LOCATION, pin) > DELIVERY_RADIUS_KM * 1000;
 
-type Lookup = "idle" | "looking" | "found" | "missed";
+type Lookup = "idle" | "looking" | "found" | "kept" | "missed";
 
 const LOOKUP_TEXT: Record<Lookup, string> = {
   idle: "Drop a pin so your rider can find you. We'll fill in the address from it.",
   looking: "Finding the street…",
-  found: "We filled in the address from the pin. Check it, and drag the pin if it's not quite right.",
+  found: "We filled in the street from the pin. Add your house number, and drag the pin if it's not quite right.",
+  kept: "Got the pin. We kept the address you typed.",
   missed: "We couldn't find a street name there. Please type it in below.",
 };
 
@@ -94,7 +96,7 @@ const invalidProps = (field: Field, errors: FieldErrors) =>
 
 export function CheckoutPage() {
   const navigate = useNavigate();
-  const { lines, count, estimate, toOrderDraft, clear } = useCart();
+  const { lines, count, estimate, unavailable, repriced, refresh, setOpen, toOrderDraft, clear } = useCart();
   const session = useSession();
   const charges = useCharges();
   const deliveryFee = charges?.deliveryFee ?? null;
@@ -104,6 +106,10 @@ export function CheckoutPage() {
   const [locating, setLocating] = useState(false);
   const [lookup, setLookup] = useState<Lookup>("idle");
   const lookupRef = useRef<AbortController | null>(null);
+  const lastFill = useRef({ addressLine1: "", city: "" });
+  // What is in the form when the street name arrives, a moment after the pin.
+  const typedRef = useRef(form);
+  const [pinStreet, setPinStreet] = useState<FoundAddress | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [sending, setSending] = useState(false);
@@ -123,8 +129,11 @@ export function CheckoutPage() {
 
   const ordered = useRef(false);
   useEffect(() => {
+    typedRef.current = form;
     if (!ordered.current) keepDraft({ form, pin });
   }, [form, pin]);
+
+  useEffect(() => void refresh(), [refresh]);
 
   const clearError = (...fields: Field[]) =>
     setFieldErrors((current) => {
@@ -149,18 +158,22 @@ export function CheckoutPage() {
     const controller = new AbortController();
     lookupRef.current = controller;
     setLookup("looking");
+    setPinStreet(null);
     lookUpAddress(at, controller.signal)
       .then((found) => {
         if (controller.signal.aborted) return;
         if (!found) return setLookup("missed");
-        setForm((current) => ({
-          ...current,
-          addressLine1: found.street || current.addressLine1,
-          city: found.area || current.city,
-        }));
+        const before = lastFill.current;
+        lastFill.current = { addressLine1: found.street, city: found.area };
+        setForm((current) => {
+          const { addressLine1, city } = fillAddress(current, before, found);
+          return { ...current, addressLine1, city };
+        });
+        setPinStreet(found);
         if (found.street) clearError("addressLine1");
         if (found.area) clearError("city");
-        setLookup(found.street ? "found" : "missed");
+        const filled = fillAddress(typedRef.current, before, found).addressLine1 === found.street;
+        setLookup(filled ? "found" : found.street || typedRef.current.addressLine1 ? "kept" : "missed");
       })
       .catch(() => {
         if (!controller.signal.aborted) setLookup("missed");
@@ -200,6 +213,16 @@ export function CheckoutPage() {
     ask(true);
   };
 
+  const pinDiffers = pinStreet !== null && !isOnStreet(form.addressLine1, pinStreet.street);
+
+  // The guest's own choice to replace what they typed.
+  const takePinAddress = () => {
+    if (!pinStreet) return;
+    setForm((current) => ({ ...current, addressLine1: pinStreet.street, city: pinStreet.area || current.city }));
+    clearError("addressLine1", "city");
+    document.getElementById("checkout-addressLine1")?.focus();
+  };
+
   // A remembered "Pay online" only counts while the restaurant offers it.
   const paymentMethod = form.paymentMethod === "online" && !charges?.onlinePayment ? "cash" : form.paymentMethod;
   const paysOnline = paymentMethod === "online";
@@ -212,6 +235,10 @@ export function CheckoutPage() {
     if (first) {
       setError(null);
       document.getElementById(`checkout-${first}`)?.focus();
+      return;
+    }
+    if (unavailable.size > 0) {
+      setError("Something in your order can't be made right now. Take it out under Change something, then place the order.");
       return;
     }
 
@@ -238,7 +265,7 @@ export function CheckoutPage() {
     setError(null);
     try {
       const draft = toOrderDraft();
-      const saved = await placeOrder(draft, details, checkoutKeyFor({ draft, details }));
+      const saved = await placeOrder(draft, details, checkoutKeyFor({ draft, details }), totalKnown ? total : undefined);
       ordered.current = true;
       keepAfterOrder({ form, pin });
       // If PayHere can't be opened now, the tracking page has its own Pay now button.
@@ -254,9 +281,16 @@ export function CheckoutPage() {
           ? "We lost the connection before the kitchen answered. Press the button again: the same order is never made twice."
           : reason.message,
       );
+      // A price or a dish changed: show the order as it stands now.
+      if (reason.kind === "rejected" && reason.status === 409) await refresh();
       setSending(false);
     }
   };
+
+  const isDelivery = form.orderType === "delivery";
+  const total = isDelivery && deliveryFee !== null ? estimate + deliveryFee : estimate;
+  // Until the delivery charge arrives, the button doesn't promise an amount.
+  const totalKnown = !isDelivery || deliveryFee !== null;
 
   if (lines.length === 0) {
     return (
@@ -272,11 +306,6 @@ export function CheckoutPage() {
       </>
     );
   }
-
-  const isDelivery = form.orderType === "delivery";
-  const total = isDelivery && deliveryFee !== null ? estimate + deliveryFee : estimate;
-  // Until the delivery charge arrives, the button doesn't promise an amount.
-  const totalKnown = !isDelivery || deliveryFee !== null;
 
   return (
     <>
@@ -322,6 +351,7 @@ export function CheckoutPage() {
                 </span>
               </label>
             </div>
+            <p className="checkout__area-note">We start cooking as soon as you order.</p>
           </fieldset>
 
           <fieldset className="checkout__group">
@@ -395,6 +425,15 @@ export function CheckoutPage() {
                 />
                 <FieldError field="addressLine1" errors={fieldErrors} />
               </label>
+              {pinDiffers && (
+                <p className="checkout__pin-differs" role="status">
+                  Your pin is on {pinStreet.street}. Move the pin if that's not where you are, or{" "}
+                  <button type="button" className="link-draw" onClick={takePinAddress}>
+                    use {pinStreet.street}
+                  </button>
+                  .
+                </p>
+              )}
               <label className="checkout__field">
                 <span className="label checkout__field-label">Area or town</span>
                 <input
@@ -529,6 +568,11 @@ export function CheckoutPage() {
                 <span className="checkout__line-name">
                   {line.name}
                   {line.optionNames.length > 0 && <small>{line.optionNames.join(", ")}</small>}
+                  {unavailable.has(line.key) ? (
+                    <small className="checkout__line-alert">Can't be ordered right now</small>
+                  ) : (
+                    repriced.has(line.key) && <small className="checkout__line-alert">The price has changed</small>
+                  )}
                 </span>
                 <span className="numerals">{formatLkr(line.unitEstimate * line.quantity)}</span>
               </li>
@@ -559,9 +603,9 @@ export function CheckoutPage() {
                 ? "Nothing to pay now. You pay the rider when your food arrives."
                 : "Nothing to pay now. You pay at the counter when you collect."}
           </p>
-          <Link className="checkout__back link-draw" to="/menu">
+          <button type="button" className="checkout__back link-draw" onClick={() => setOpen(true)}>
             Change something
-          </Link>
+          </button>
         </aside>
       </section>
     </>

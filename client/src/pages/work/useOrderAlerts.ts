@@ -1,8 +1,8 @@
 // Ownership: Member 1 (project owner) — UI/UX.
 //
-// Tells the rider about a new order: two short tones, a buzz, and a system
-// notification where the browser allows it. Browsers only play sound after a
-// tap, so the rider turns alerts on once at the start of a shift.
+// Tells the kitchen or a rider about a new order: two short tones, a buzz, and
+// a system notification where the browser allows it. Browsers only play sound
+// after a tap, so alerts are turned on once at the start of a shift.
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import type { StaffOrder } from "../../types/order";
@@ -22,19 +22,20 @@ function playTones(audio: AudioContext) {
   });
 }
 
-function notify(order: StaffOrder) {
+type Message = (order: StaffOrder) => { title: string; body: string };
+
+function notify(order: StaffOrder, message: Message) {
   if (!("Notification" in window) || Notification.permission !== "granted") return;
   try {
-    new Notification("An order is ready to deliver", {
-      body: `#${order.orderNumber.slice(-4)} to ${order.deliveryAddress?.city ?? "the customer"}`,
-      tag: order._id,
-    });
+    const { title, body } = message(order);
+    new Notification(title, { body, tag: order._id });
   } catch {
     // Chrome on Android doesn't allow this from a page. The sound and buzz still work.
   }
 }
 
-export function useRiderAlerts(waiting: StaffOrder[], loading: boolean) {
+/** `message` must stay the same function between renders. `ringEvery` rings again (ms) while an order still waits. */
+export function useOrderAlerts(waiting: StaffOrder[], loading: boolean, message: Message, ringEvery?: number) {
   const [on, setOn] = useState(false);
   const audio = useRef<AudioContext | null>(null);
   const known = useRef<Set<string> | null>(null);
@@ -48,8 +49,17 @@ export function useRiderAlerts(waiting: StaffOrder[], loading: boolean) {
     if (fresh.length === 0) return;
     if (audio.current) playTones(audio.current);
     navigator.vibrate?.([200, 100, 200]);
-    fresh.forEach(notify);
-  }, [waiting, loading, on]);
+    fresh.forEach((order) => notify(order, message));
+  }, [waiting, loading, on, message]);
+
+  const someoneWaits = waiting.length > 0;
+  useEffect(() => {
+    if (!on || !ringEvery || !someoneWaits) return;
+    const timer = window.setInterval(() => {
+      if (audio.current) playTones(audio.current);
+    }, ringEvery);
+    return () => window.clearInterval(timer);
+  }, [on, ringEvery, someoneWaits]);
 
   // Phones stop a page once the screen sleeps, so keep it awake while alerts are on.
   useEffect(() => {

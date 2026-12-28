@@ -17,7 +17,7 @@
 // so refreshing, going back, and the sign-in round trip all return here.
 // A bottle chosen on the cellar page rides along as ?bottle=<id> and is sent
 // with the booking.
-import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 
 import { CloseIcon } from "../components/ui/icons";
@@ -29,9 +29,10 @@ import { createReservation, getAvailability, type Availability } from "../servic
 import type { ApiFailure } from "../services/api";
 import type { BookingRequest } from "../types/reservation";
 import { BookingForm } from "./reserve/BookingForm";
-import { defaultRequest, requestFromSearch, searchFromRequest, startTimeOf, summaryOf } from "./reserve/booking";
+import { defaultRequest, requestFromSearch, searchFromRequest, STACKED, startTimeOf, summaryOf } from "./reserve/booking";
 import { ConfirmPanel, type ConfirmStatus } from "./reserve/ConfirmPanel";
 import { FloorPlan } from "./reserve/FloorPlan";
+import { RoomBoundary } from "./reserve/RoomBoundary";
 import { tableByNumber } from "./reserve/roomLayout";
 import { TableList } from "./reserve/TableList";
 import { useTableAvailabilityUpdates } from "./reserve/useTableAvailabilityUpdates";
@@ -67,6 +68,8 @@ export function ReservePage() {
   const [skip, setSkip] = useState(0);
   const [confirm, setConfirm] = useState<ConfirmStatus>({ kind: "idle" });
   const [struggling, setStruggling] = useState(false);
+  const [roomFailed, setRoomFailed] = useState(false);
+  const leftTable = useRef<string | null>(null);
   const [refresh, setRefresh] = useState(0);
   const is3D = view === "3d";
   const session = useSession();
@@ -128,6 +131,12 @@ export function ReservePage() {
     if (is3D) window.scrollTo(0, 0);
   }, [is3D, phase]);
 
+  // The dark room and the light plan swap places without a page change: tell the header to look again.
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => window.dispatchEvent(new Event("resize")));
+    return () => cancelAnimationFrame(frame);
+  }, [is3D]);
+
   const onArrived = useCallback(() => setArrived(true), []);
 
   // ---------------------------------------------------------- Actions
@@ -150,6 +159,7 @@ export function ReservePage() {
   };
 
   const standUp = () => {
+    leftTable.current = seatedAt;
     setSelected(null);
     setConfirm({ kind: "idle" });
     if (request) writeUrl(request, null);
@@ -191,10 +201,23 @@ export function ReservePage() {
     rememberView(mode);
     setView(mode);
     setStruggling(false);
+    setRoomFailed(false);
     // The 3D room starts at the door again.
     setArrived(false);
     setModelReady(false);
   };
+
+  // Back to choosing: return to the table you left. On phones the plan is above the panel, so scroll up to it.
+  useEffect(() => {
+    const table = leftTable.current;
+    if (seatedAt || !table) return;
+    leftTable.current = null;
+    document.querySelector<HTMLElement>(`.reserve [data-table="${table}"]`)?.focus({ preventScroll: true });
+    if (is3D || !matchesMedia(STACKED)) return;
+    document
+      .querySelector(".reserve .plan-wrap")
+      ?.scrollIntoView({ block: "start", behavior: matchesMedia(MEDIA.reducedMotion) ? "auto" : "smooth" });
+  }, [seatedAt, is3D]);
 
   // Escape stands you up from the table.
   useEffect(() => {
@@ -281,7 +304,7 @@ export function ReservePage() {
         Change
       </button>
       <button type="button" className="reserve__link link-draw" onClick={() => switchView(is3D ? "plan" : "3d")}>
-        {is3D ? "Switch to simple view" : "Walk in instead"}
+        {is3D ? "Switch to simple view" : "See the room in 3D"}
       </button>
     </div>
   );
@@ -315,22 +338,29 @@ export function ReservePage() {
     return (
       <section className="reserve reserve--3d" data-surface="dark" data-header="clear" data-phase={phase} aria-label="Reserve a table">
         <title>{`Reserve a table · ${BRAND.name}`}</title>
-        <Suspense fallback={<div className="walkin walkin--waiting" aria-hidden="true" />}>
-          <WalkIn
-            phase={phase}
-            free={free}
-            guestCount={request?.guestCount ?? 2}
-            selected={seatedAt}
-            panelFolded={panelFolded}
-            focused={focused}
-            skip={skip}
-            onReady={() => setModelReady(true)}
-            onArrived={onArrived}
-            onLeft={() => navigate("/")}
-            onSelect={choose}
-            onStruggling={() => setStruggling(true)}
-          />
-        </Suspense>
+        <RoomBoundary
+          onFail={() => {
+            setView("plan");
+            setRoomFailed(true);
+          }}
+        >
+          <Suspense fallback={<div className="walkin walkin--waiting" aria-hidden="true" />}>
+            <WalkIn
+              phase={phase}
+              free={free}
+              guestCount={request?.guestCount ?? 2}
+              selected={seatedAt}
+              panelFolded={panelFolded}
+              focused={focused}
+              skip={skip}
+              onReady={() => setModelReady(true)}
+              onArrived={onArrived}
+              onLeft={() => navigate("/")}
+              onSelect={choose}
+              onStruggling={() => setStruggling(true)}
+            />
+          </Suspense>
+        </RoomBoundary>
 
         {asking && ask}
         {phase === "outside" && !asking && request && (
@@ -366,7 +396,13 @@ export function ReservePage() {
     <section className="reserve reserve--plan" data-surface="light" data-phase={phase} aria-label="Reserve a table">
       <title>{`Reserve a table · ${BRAND.name}`}</title>
       <div className="container reserve__plan-inner">
-        {reason && <p className="reserve__why">{WHY_2D[reason]}</p>}
+        {roomFailed ? (
+          <p className="reserve__why" role="status">
+            The 3D room didn't load, so here is the floor plan.
+          </p>
+        ) : (
+          reason && <p className="reserve__why">{WHY_2D[reason]}</p>
+        )}
         {asking && ask}
         {status}
         {bar}

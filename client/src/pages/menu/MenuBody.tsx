@@ -2,16 +2,16 @@
 //
 // The menu once it has loaded: the service board with its meal tabs, the
 // most-ordered dishes, the heat key, then the listing (sticky category bar and sections), with the dish
-// dialog and basket on top. The listing is keyed by meal, so choosing another
+// dialog and the basket bar on top. The listing is keyed by meal, so choosing another
 // meal brings its dishes in fresh: each card's frame opens from the bottom
 // while the photo settles from a slight zoom.
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 
 import { EASE, Flip, gsap, MOTION_CONDITIONS, ScrollTrigger, useGSAP } from "../../lib/gsap";
 import { makeCartLine, useCart } from "../../providers/cart";
 import type { MealPeriod, MenuCategory, MenuItem, MenuResponse } from "../../types/menu";
 import { SpiceKey } from "../home/SpiceKey";
-import { CartBar, CartDrawer } from "./Cart";
+import { CartBar } from "./Cart";
 import { CategoryNav } from "./CategoryNav";
 import { ItemDialog } from "./ItemDialog";
 import { MealBoard } from "./MealBoard";
@@ -108,12 +108,6 @@ export function MenuBody({ menu }: { menu: MenuResponse }) {
   const { add } = useCart();
   const [selected, setSelected] = useState<Selected | null>(null);
 
-  const soldOutIds = useMemo(
-    () =>
-      new Set(menu.categories.flatMap((category) => category.items.filter((item) => item.isSoldOut).map((item) => item.id))),
-    [menu],
-  );
-
   const open = useCallback<OpenDish>((item, image) => {
     setSelected({ item, flipState: image ? Flip.getState(image) : null });
   }, []);
@@ -146,7 +140,6 @@ export function MenuBody({ menu }: { menu: MenuResponse }) {
         />
       )}
       <CartBar />
-      <CartDrawer activePeriod={menu.activePeriod} soldOutIds={soldOutIds} />
     </div>
   );
 }

@@ -353,6 +353,18 @@
   max-width: 14ch;
 }
 
+.order-track-list__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+}
+
+.order-track__cancel {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-xs);
+}
+
 .order-track-list__orders {
   display: grid;
   gap: var(--space-xs);

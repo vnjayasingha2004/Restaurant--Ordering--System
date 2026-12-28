@@ -124,6 +124,7 @@ export function BookingForm({ initial, submitLabel, onSubmit, onCancel }: Bookin
             </label>
           ))}
         </div>
+        {request.guestCount > 2 && <p className="booking__hint">The tables by the lake windows seat two.</p>}
         <p className="booking__hint">
           Tables from 18.00 to 22.30, and we close at 23.55. Booking for more than six? Call us on{" "}
           <a className="numerals tap" href={RESTAURANT_PHONE_LINK}>

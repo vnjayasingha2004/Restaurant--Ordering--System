@@ -329,6 +329,23 @@ function Tables({
           </mesh>
         );
       })}
+      {interactive &&
+        free &&
+        FLOOR_PLAN.tables
+          .filter((table) => free.has(table.tableNumber) && table.tableNumber !== labelled)
+          .map((table) => (
+            <Html
+              key={table.tableNumber}
+              position={fromPlan(table.x, table.y, 1.3)}
+              center
+              zIndexRange={[9, 1]}
+              style={{ pointerEvents: "none" }}
+            >
+              <span className="table-dot numerals" aria-hidden="true">
+                {tableName(table.tableNumber)}
+              </span>
+            </Html>
+          ))}
       {labelled && <TableLabel table={restaurant.tables.get(labelled)!.plan} free={free} guestCount={guestCount} />}
     </group>
   );

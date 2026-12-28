@@ -1,7 +1,7 @@
 // Ownership: Member 1 (project owner) — UI/UX.
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
-import { minutesAgo, needsRefund, STATUS_LABEL, TYPE_LABEL } from "../../lib/orderStatus";
+import { minutesAgo, paymentsToRefund, STATUS_LABEL, TYPE_LABEL } from "../../lib/orderStatus";
 import { formatLkr } from "../../lib/price";
 import { describeFailure } from "../../services/api";
 import { emitWithReply, getLiveSocket } from "../../services/liveUpdates";
@@ -10,6 +10,7 @@ import { markRefunded } from "../../services/paymentService";
 import { useSession } from "../../services/session";
 import type { OrderStatus, StaffOrder } from "../../types/order";
 import { previewOrders } from "./preview";
+import { useOrderAlerts } from "./useOrderAlerts";
 import { WorkGate } from "./WorkLayout";
 
 type Mode = "live" | "preview";
@@ -221,7 +222,7 @@ function OrderCard({ order, now, fresh, onMove }: {
   };
 
   return (
-    <article className="order-card" data-type={order.orderType} data-fresh={fresh ? "true" : undefined}>
+    <article className="order-card" data-type={order.orderType} data-status={order.status} data-fresh={fresh ? "true" : undefined}>
       <header className="order-card__head">
         <p className="order-card__number numerals">#{order.orderNumber.slice(-4)}</p>
         <p className="order-card__type label">{TYPE_LABEL[order.orderType]}</p>
@@ -324,11 +325,24 @@ function OrderCard({ order, now, fresh, onMove }: {
   );
 }
 
+/** A new order rings again every minute until someone accepts or rejects it. */
+const RING_AGAIN = 60_000;
+
+const newOrderMessage = (order: StaffOrder) => {
+  const dishes = order.items.reduce((sum, item) => sum + item.quantity, 0);
+  return {
+    title: "New order",
+    body: `#${order.orderNumber.slice(-4)}, ${dishes} ${dishes === 1 ? "dish" : "dishes"}, ${TYPE_LABEL[order.orderType].toLowerCase()}`,
+  };
+};
+
 function Board({ mode }: { mode: Mode }) {
   const { orders, loading, error, live, move, refunded } = useStaffOrders(mode);
   const session = useSession();
   const isAdmin = session.status === "signed-in" && session.user.role === "admin";
   const now = useNow();
+  const newOrders = useMemo(() => orders.filter((order) => order.status === "pending"), [orders]);
+  const alerts = useOrderAlerts(newOrders, loading, newOrderMessage, RING_AGAIN);
   const [filter, setFilter] = useState<"all" | "delivery" | "takeaway">("all");
   const known = useRef<Set<string> | null>(null);
   const [freshIds, setFreshIds] = useState<Set<string>>(new Set());
@@ -347,12 +361,11 @@ function Board({ mode }: { mode: Mode }) {
 
   const shown = orders.filter((order) => filter === "all" || order.orderType === filter);
   const done = shown.filter((order) => DONE.includes(order.status));
-  const refunds = orders.filter(needsRefund);
-  const waiting = shown.filter((order) => order.status === "pending").length;
+  const refunds = orders.filter((order) => paymentsToRefund(order) > 0);
 
   return (
     <div className="kitchen-board">
-      <title>{waiting > 0 ? `(${waiting}) Kitchen orders` : "Kitchen orders"}</title>
+      <title>{newOrders.length > 0 ? `(${newOrders.length}) Kitchen orders` : "Kitchen orders"}</title>
       <div className="kitchen-board__top">
         <div>
           <h1 className="kitchen-board__title">Kitchen orders</h1>
@@ -382,18 +395,33 @@ function Board({ mode }: { mode: Mode }) {
         </p>
       )}
 
+      <section className="work-alerts kitchen-board__alerts" aria-label="Sound alerts">
+        <p>
+          {alerts.on
+            ? "Alerts are on. This screen rings for each new order, and every minute until it's accepted."
+            : "Turn on alerts so this screen rings when an order comes in."}
+        </p>
+        <button type="button" className={`button ${alerts.on ? "button--ghost" : ""}`} onClick={alerts.on ? alerts.turnOff : alerts.turnOn}>
+          {alerts.on ? "Turn off" : "Turn on alerts"}
+        </button>
+      </section>
+
       {refunds.length > 0 && (
         <section className="refunds" aria-labelledby="refunds-title">
           <h2 id="refunds-title" className="label">
             To refund ({refunds.length})
           </h2>
-          <p>These guests paid online, but their order was stopped. {isAdmin ? "Refund them in PayHere first, then mark it here." : "Tell a manager, who can refund them in PayHere."}</p>
+          <p>These guests paid online, but their order was stopped or they paid twice. {isAdmin ? "Refund them in PayHere first, then mark it here." : "Tell a manager, who can refund them in PayHere."}</p>
           <ul role="list">
             {refunds.map((order) => (
               <li key={order._id}>
                 <span className="numerals">{order.orderNumber}</span>
                 <span>{order.customerName}</span>
-                <span className="numerals">{formatLkr(order.totalAmount)}</span>
+                <span className="numerals">
+                  {formatLkr(order.totalAmount)}
+                  {paymentsToRefund(order) > 1 && ` × ${paymentsToRefund(order)}`}
+                </span>
+                {(order.extraPayments ?? []).some((payment) => !payment.refundedAt) && <span>Paid twice</span>}
                 {isAdmin && (
                   <button type="button" className="button button--ghost order-card__quiet" onClick={() => refunded(order)}>
                     Mark as refunded

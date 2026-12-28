@@ -1,14 +1,14 @@
 // Ownership: Member 1 (project owner) — UI/UX.
 //
-// The basket on the menu page.
-//   CartBar     a slim bar that rises from the bottom once something is in the
+// The basket.
+//   CartBar     on the menu page: a slim bar that rises from the bottom once something is in the
 //               basket; the count settles with a small bump on every add.
-//   CartDrawer  the basket itself (native modal <dialog>, slides in from the
+//   CartDrawer  on every page (RootLayout): the basket itself (native modal <dialog>, slides in from the
 //               right): lines, quantities, the total and checkout.
 //               Guests can check out; signing in keeps the order with an
 //               account (see services/session.ts).
-import { useCallback, useLayoutEffect, useRef } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useCallback, useEffect, useLayoutEffect, useRef } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 
 import { BasketIcon, CloseIcon } from "../../components/ui/icons";
 import { EASE, gsap, useGSAP } from "../../lib/gsap";
@@ -16,10 +16,11 @@ import { matchesMedia, MEDIA } from "../../lib/media";
 import { formatLkr } from "../../lib/price";
 import { useCharges } from "../../lib/useCharges";
 import { useCart, type CartLine } from "../../providers/cart";
-import type { MealPeriod } from "../../types/menu";
 import { signInHref, useSession } from "../../services/session";
 import { QuantityStepper } from "./QuantityStepper";
 import { useModal } from "./useModal";
+import "./ItemDialog.css";
+import "./Cart.css";
 
 const dishes = (count: number) => `${count} ${count === 1 ? "dish" : "dishes"}`;
 
@@ -57,7 +58,7 @@ export function CartBar() {
   );
 }
 
-function Line({ line, served }: { line: CartLine; served: boolean }) {
+function Line({ line, served, repriced }: { line: CartLine; served: boolean; repriced: boolean }) {
   const { setQuantity, remove } = useCart();
   return (
     <li className="basket-line" data-unserved={served ? undefined : "true"}>
@@ -65,6 +66,7 @@ function Line({ line, served }: { line: CartLine; served: boolean }) {
         <p className="basket-line__name">{line.name}</p>
         {line.optionNames.length > 0 && <p className="basket-line__options">{line.optionNames.join(", ")}</p>}
         {!served && <p className="basket-line__warning">Can’t be ordered right now. Remove it to check out.</p>}
+        {served && repriced && <p className="basket-line__warning">The price has changed since you added this.</p>}
       </div>
       <p className="basket-line__price numerals">{formatLkr(line.unitEstimate * line.quantity)}</p>
       <div className="basket-line__controls">
@@ -83,6 +85,7 @@ function Line({ line, served }: { line: CartLine; served: boolean }) {
 
 function Checkout({ blocked, onCheckout }: { blocked: boolean; onCheckout: () => void }) {
   const session = useSession();
+  const { pathname, search } = useLocation();
 
   if (session.status === "loading") {
     return (
@@ -100,10 +103,10 @@ function Checkout({ blocked, onCheckout }: { blocked: boolean; onCheckout: () =>
         </button>
         <p id="basket-gate-title" className="basket__gate-text">
           No account needed: you can follow your order live from this device.{" "}
-          <Link className="link-draw" to={signInHref("/menu")}>
+          <Link className="link-draw" to={signInHref(`${pathname}${search}`)}>
             Sign in
           </Link>{" "}
-          to keep it with your account.
+          first to find it again on any device.
         </p>
       </div>
     );
@@ -116,21 +119,23 @@ function Checkout({ blocked, onCheckout }: { blocked: boolean; onCheckout: () =>
   );
 }
 
-type DrawerProps = {
-  /** The server's activePeriod. */
-  activePeriod: MealPeriod | null;
-  /** Dishes the latest menu marked sold out. */
-  soldOutIds: ReadonlySet<string>;
-};
-
-function Drawer({ activePeriod, soldOutIds }: DrawerProps) {
+function Drawer() {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const closingRef = useRef(false);
   const navigate = useNavigate();
-  const { lines, count, estimate, setOpen } = useCart();
+  const { pathname } = useLocation();
+  const openedOn = useRef(pathname);
+  const { lines, count, estimate, unavailable, repriced, refresh, setOpen } = useCart();
   const deliveryFee = useCharges()?.deliveryFee;
 
   useModal(dialogRef);
+
+  useEffect(() => void refresh(), [refresh]);
+
+  // A link inside the basket, or Back, leads to another page.
+  useEffect(() => {
+    if (pathname !== openedOn.current) setOpen(false);
+  }, [pathname, setOpen]);
 
   useLayoutEffect(() => {
     const ctx = gsap.context(() => {
@@ -161,14 +166,15 @@ function Drawer({ activePeriod, soldOutIds }: DrawerProps) {
     });
   }, [setOpen]);
 
-  const isServed = (line: CartLine) =>
-    !soldOutIds.has(line.itemId) &&
-    (line.mealPeriod === undefined || line.mealPeriod === "all_day" || line.mealPeriod === activePeriod);
-  const unserved = lines.some((line) => !isServed(line));
-
   const checkout = () => {
     setOpen(false);
     navigate("/checkout");
+  };
+
+  const backToMenu = () => {
+    if (pathname === "/menu") return close();
+    setOpen(false);
+    navigate("/menu");
   };
 
   return (
@@ -198,7 +204,7 @@ function Drawer({ activePeriod, soldOutIds }: DrawerProps) {
           <div className="basket__body basket__body--empty">
             <BasketIcon className="basket__empty-icon" />
             <p>Nothing here yet.</p>
-            <button type="button" className="button button--ghost" onClick={close}>
+            <button type="button" className="button button--ghost" onClick={backToMenu}>
               Back to the menu
             </button>
           </div>
@@ -206,7 +212,7 @@ function Drawer({ activePeriod, soldOutIds }: DrawerProps) {
           <div className="basket__body" data-lenis-prevent>
             <ul className="basket__lines" role="list">
               {lines.map((line) => (
-                <Line key={line.key} line={line} served={isServed(line)} />
+                <Line key={line.key} line={line} served={!unavailable.has(line.key)} repriced={repriced.has(line.key)} />
               ))}
             </ul>
             <div className="basket__summary">
@@ -217,7 +223,7 @@ function Drawer({ activePeriod, soldOutIds }: DrawerProps) {
               <p className="basket__note">
                 {deliveryFee ? `Delivery adds ${formatLkr(deliveryFee)}. Collecting it is free.` : "Any delivery charge is shown at checkout."}
               </p>
-              <Checkout blocked={unserved} onCheckout={checkout} />
+              <Checkout blocked={unavailable.size > 0} onCheckout={checkout} />
             </div>
           </div>
         )}
@@ -227,7 +233,7 @@ function Drawer({ activePeriod, soldOutIds }: DrawerProps) {
 }
 
 /** Mounted only while open, so it always enters and leaves with its animation. */
-export function CartDrawer(props: DrawerProps) {
+export function CartDrawer() {
   const { isOpen } = useCart();
-  return isOpen ? <Drawer {...props} /> : null;
+  return isOpen ? <Drawer /> : null;
 }

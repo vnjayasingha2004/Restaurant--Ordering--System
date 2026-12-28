@@ -120,7 +120,7 @@ a {
 }
 
 .numerals {
-  font-variant-numeric: tabular-nums lining-nums;
+  font-variant-numeric: lining-nums;
 }
 
 .skip-link {

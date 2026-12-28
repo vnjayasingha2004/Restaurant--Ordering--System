@@ -11,7 +11,7 @@ import { emitWithReply, getLiveSocket } from "../../services/liveUpdates";
 import { deliverOrder, getRiderLists, handBackOrder, pickUpOrder } from "../../services/orderService";
 import type { LatLng, RiderLists, StaffOrder } from "../../types/order";
 import { previewOrders } from "./preview";
-import { useRiderAlerts } from "./useRiderAlerts";
+import { useOrderAlerts } from "./useOrderAlerts";
 import { WorkGate } from "./WorkLayout";
 
 type Mode = "live" | "preview";
@@ -294,11 +294,16 @@ function WaitingOrder({ order, onPickUp }: { order: StaffOrder; onPickUp: () => 
   );
 }
 
+const readyMessage = (order: StaffOrder) => ({
+  title: "An order is ready to deliver",
+  body: `#${order.orderNumber.slice(-4)} to ${order.deliveryAddress?.city ?? "the customer"}`,
+});
+
 function Deliveries({ mode }: { mode: Mode }) {
   const { lists, loading, error, live, pickUp, deliver, handBack } = useRiderLists(mode);
   const [wantSharing, setWantSharing] = useState(true);
   const { sharing, position } = useLocationSharing(mode, lists.mine, wantSharing);
-  const alerts = useRiderAlerts(lists.waiting, loading);
+  const alerts = useOrderAlerts(lists.waiting, loading, readyMessage);
   const next = lists.mine[0];
 
   return (
@@ -322,7 +327,7 @@ function Deliveries({ mode }: { mode: Mode }) {
         <p className="work-empty">Loading deliveries…</p>
       ) : (
         <>
-          <section className="rider__alerts">
+          <section className="work-alerts">
             <p>
               {alerts.on
                 ? "Alerts are on. Keep this screen open and it will ring when an order is ready."

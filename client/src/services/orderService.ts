@@ -5,6 +5,7 @@
 import { api, type ApiEnvelope } from "./api";
 import type { OrderDraft } from "../providers/cart";
 import type {
+  AccountOrder,
   CheckoutDetails,
   OrderStatus,
   RiderLists,
@@ -43,10 +44,35 @@ function saveOrder(order: SavedOrder) {
   localStorage.setItem(ORDERS_KEY, JSON.stringify([order, ...others].slice(0, 10)));
 }
 
-export async function placeOrder(draft: OrderDraft, details: CheckoutDetails, checkoutKey: string) {
+/** After signing out, the next person on this device shouldn't see them. */
+export function forgetOrders() {
+  localStorage.removeItem(ORDERS_KEY);
+}
+
+/** Orders made while signed in, from any device. */
+export async function getMyOrders(signal?: AbortSignal) {
+  const { data } = await api.get<ApiEnvelope<AccountOrder[]>>("/orders/mine", { signal });
+  return data.data;
+}
+
+export function fromAccount(order: AccountOrder): SavedOrder | undefined {
+  if (!order.trackingToken) return undefined;
+  const { deliveryAddress } = order;
+  return {
+    orderNumber: order.orderNumber,
+    trackingToken: order.trackingToken,
+    orderType: order.orderType,
+    home: deliveryAddress?.location,
+    address: deliveryAddress && `${deliveryAddress.addressLine1}, ${deliveryAddress.city}`,
+    placedAt: order.createdAt,
+  };
+}
+
+/** `expectedTotal` is what the guest saw. The server stops the order if its own total differs. */
+export async function placeOrder(draft: OrderDraft, details: CheckoutDetails, checkoutKey: string, expectedTotal?: number) {
   const { data } = await api.post<ApiEnvelope<{ order: { orderNumber: string }; trackingToken: string }>>(
     "/orders",
-    { ...details, items: draft.items },
+    { ...details, items: draft.items, expectedTotal },
     { headers: { "x-guest-id": getGuestId(), "idempotency-key": checkoutKey } },
   );
 

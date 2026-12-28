@@ -1,5 +1,5 @@
 // Ownership: Member 1 (project owner) — UI/UX.
-import type { OrderStatus, OrderType, TrackingOrder } from "../types/order";
+import type { OrderStatus, OrderType, StaffOrder, TrackingOrder } from "../types/order";
 
 export const STATUS_LABEL: Record<OrderStatus, string> = {
   awaiting_payment: "Not paid yet",
@@ -58,8 +58,14 @@ export function statusDetail(order: Pick<TrackingOrder, "status" | "paymentMetho
   return STATUS_DETAIL[order.status];
 }
 
-export const needsRefund = (order: Pick<TrackingOrder, "status" | "paymentMethod" | "paymentStatus">) =>
-  isStopped(order.status) && order.paymentMethod === "online" && order.paymentStatus === "paid";
+type Refundable = Pick<StaffOrder, "status" | "paymentMethod" | "paymentStatus" | "extraPayments">;
+
+/** Payments PayHere took that have to go back: the order was stopped, or it was paid more than once. */
+export function paymentsToRefund(order: Refundable): number {
+  const stopped = isStopped(order.status) && order.paymentMethod === "online" && order.paymentStatus === "paid" ? 1 : 0;
+  const extra = (order.extraPayments ?? []).filter((payment) => !payment.refundedAt).length;
+  return stopped + extra;
+}
 
 const STEPS: Record<OrderType, OrderStatus[]> = {
   delivery: ["pending", "accepted", "preparing", "ready_for_pickup", "out_for_delivery", "delivered"],
@@ -83,12 +89,17 @@ export const isStopped = (status: OrderStatus) => status === "rejected" || statu
 export function clockTime(value: string | Date): string {
   return new Intl.DateTimeFormat("en-GB", {
     timeZone: "Asia/Colombo",
-    hour: "numeric",
+    hour: "2-digit",
     minute: "2-digit",
-    hour12: true,
   })
     .format(new Date(value))
     .replace(":", ".");
+}
+
+/** "28 Dec, 19.05" */
+export function dayAndTime(value: string | Date): string {
+  const day = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Colombo", day: "numeric", month: "short" }).format(new Date(value));
+  return `${day}, ${clockTime(value)}`;
 }
 
 export function minutesAgo(value: string, now = Date.now()): string {

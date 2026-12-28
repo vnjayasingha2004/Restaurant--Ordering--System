@@ -3,6 +3,7 @@
 // The server sends one-time codes by email. Responses contain only the address.
 import { forgetCheckout } from "../pages/checkout/checkoutMemory";
 import { api, type ApiEnvelope } from "./api";
+import { forgetOrders } from "./orderService";
 import { announceSessionChange, type SessionUser } from "./session";
 
 export interface RegisterInput {
@@ -42,6 +43,7 @@ export async function signIn(identifier: string, password: string, remember: boo
 export async function signOut() {
   await api.post("/auth/logout");
   forgetCheckout();
+  forgetOrders();
   announceSessionChange();
 }
 
