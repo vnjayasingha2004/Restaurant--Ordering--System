@@ -486,14 +486,10 @@ export async function checkInReservation(reservationId: string) {
                 reservation.startTime.getTime() - 15 * 60 * 1000
             );
 
-            const latestCheckIn = new Date(
-                reservation.startTime.getTime() + 30 * 60 * 1000
-            );
-
-            if (now < earliestCheckIn || now > latestCheckIn) {
+            if (now < earliestCheckIn || now >= reservation.endTime) {
                 throw new ApiError(
                     409,
-                    "Check-in is allowed from 15 minutes before until 30 minutes after the reservation time"
+                    "Guests can be seated from 15 minutes before their booking until it ends"
                 );
             }
 

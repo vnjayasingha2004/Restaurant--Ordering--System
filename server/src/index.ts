@@ -1,6 +1,6 @@
 import "dotenv/config";
 import { mailConfig } from "./modules/users/email";
-import { AuthCode } from "./modules/users/authCode.model";
+import { AuthCode, CodeCount } from "./modules/users/authCode.model";
 import { User } from "./modules/users/user.model";
 import app from "./app";
 import { connectDatabase } from "./config/database";
@@ -24,7 +24,7 @@ async function startServer() {
 
     try {
         await connectDatabase();
-        await Promise.all([AuthCode.init(), User.init()]);
+        await Promise.all([AuthCode.init(), CodeCount.init(), User.init()]);
 
         const clearLocks = () => {
             releaseOldBookingLocks().catch(() => {
@@ -35,14 +35,20 @@ async function startServer() {
         clearLocks();
         setInterval(clearLocks, 60 * 60 * 1000).unref();
 
+        const cancelUnpaid = () => {
+            cancelUnpaidOrders().catch(() => {
+                console.error("Could not cancel unpaid orders");
+            });
+        };
+
+        cancelUnpaid();
+
         setInterval(() => {
             checkSocketSessions().catch(() => {
                 console.error("Could not check the live connections");
             });
 
-            cancelUnpaidOrders().catch(() => {
-                console.error("Could not cancel unpaid orders");
-            });
+            cancelUnpaid();
         }, 60 * 1000).unref();
 
         httpServer.listen(PORT, () => {

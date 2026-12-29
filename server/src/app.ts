@@ -8,6 +8,7 @@ import { join } from "node:path";
 import { errorHandler } from "./middleware/errorHandler";
 import { loadUser } from "./middleware/loadUser";
 import { rateLimit } from "./middleware/rateLimit";
+import { getClientUrl } from "./utils/clientUrl";
 import authRoutes from "./modules/users/auth.routes";
 import reservationRoutes from "./modules/reservations/reservation.routes";
 import tableRoutes from "./modules/tables/table.routes";
@@ -51,7 +52,7 @@ app.use((req, res, next) => {
     next();
 });
 
-const clientUrl = process.env.CLIENT_URL || "http://localhost:5173";
+const clientUrl = getClientUrl();
 
 app.use(cors({
     origin: clientUrl,
@@ -76,7 +77,7 @@ app.use("/api", rateLimit(600, 1, "Too many requests. Please slow down."));
 
 app.use(express.json());
 
-app.use(loadUser);
+app.use("/api", loadUser);
 
 app.get("/api/health", (req, res) => {
     const connected = mongoose.connection.readyState === 1;

@@ -116,6 +116,7 @@
 }
 
 .spice--compact .spice__icons {
+  align-items: center;
   height: 1.25rem;
 }
 
@@ -139,6 +140,10 @@
   .spice--compact .spice__levels {
     grid-template-columns: repeat(6, auto);
     justify-content: end;
-    gap: var(--space-l);
+    gap: var(--space-m);
+  }
+
+  .spice--compact .spice__name {
+    white-space: nowrap;
   }
 }

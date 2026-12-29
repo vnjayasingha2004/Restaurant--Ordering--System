@@ -190,6 +190,7 @@ export function FloorPlan({ free, guestCount, selected, onSelect }: FloorPlanPro
                 <button
                   type="button"
                   className="plan__table"
+                  data-table={table.tableNumber}
                   data-shape={table.shape}
                   data-free={isFree ? "true" : undefined}
                   data-taken={!isFree && table.seats >= guestCount ? "true" : undefined}

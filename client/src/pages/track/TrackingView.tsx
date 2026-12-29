@@ -197,7 +197,21 @@ export function TrackingView({ tracking, home, address, isPreview }: TrackingVie
 
         {error && <p className="order-track__error">{error}</p>}
         {isPreview && <p className="order-track__preview">Preview: a pretend order that plays a whole delivery.</p>}
-        {cancel && <CancelOrder onCancel={cancel} />}
+        {cancel && (
+          <div className="order-track__cancel">
+            <CancelOrder onCancel={cancel} />
+            <p className="order-track__bill-note">You can cancel until the kitchen accepts it. After that, call us.</p>
+          </div>
+        )}
+        {!cancel && !closed && !isPreview && (
+          <p className="order-track__bill-note">
+            The kitchen has started, so this order can't be cancelled here. If something is wrong,{" "}
+            <a className="link-draw numerals" href={RESTAURANT_PHONE_LINK}>
+              call us
+            </a>
+            .
+          </p>
+        )}
         {closed && (
           <Link className="button button--ghost order-track__again" to="/menu">
             Order again

@@ -72,10 +72,10 @@
 }
 
 .site-header__logo-kind {
-  font-size: 0.5rem;
+  font-size: 0.625rem;
   font-weight: 500;
-  letter-spacing: 0.42em;
-  margin-right: -0.42em; /* trailing tracking would push it off centre */
+  letter-spacing: 0.2em;
+  margin-right: -0.2em; /* trailing tracking would push it off centre */
   text-transform: uppercase;
 }
 
@@ -130,6 +130,47 @@
   text-decoration: none;
 }
 
+.site-header__basket {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+}
+
+.site-header__basket svg {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+.site-header__basket-count {
+  position: absolute;
+  top: 0.1rem;
+  right: 0;
+  display: grid;
+  place-items: center;
+  min-width: 1.15rem;
+  height: 1.15rem;
+  padding-inline: 0.25rem;
+  border-radius: 999px;
+  background: var(--wicker);
+  color: var(--timber);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0;
+  line-height: 1;
+}
+
+.site-header__phone-only,
+.site-header__basket-item:empty,
+.site-header__basket--compact {
+  display: none;
+}
+
 .site-header__toggle {
   display: none;
   justify-self: end;
@@ -148,23 +189,35 @@
   }
 
   .site-header__inner {
-    grid-template-columns: 1fr auto auto;
-    column-gap: var(--space-m);
+    grid-template-columns: 1fr auto auto auto;
+    column-gap: var(--space-s);
   }
 
   .site-header__account--compact {
+    white-space: nowrap;
     display: inline-flex;
     grid-column: 2;
     grid-row: 1;
   }
 
+  .site-header__basket--compact {
+    display: inline-grid;
+    grid-column: 3;
+    grid-row: 1;
+  }
+
+  .site-header__phone-only {
+    display: block;
+  }
+
+  .site-header__basket-item,
   .site-header__account-item {
     display: none;
   }
 
   .site-header__toggle {
     display: inline-flex;
-    grid-column: 3;
+    grid-column: 4;
     grid-row: 1;
   }
 
@@ -217,6 +270,23 @@
   .site-header__order {
     font-family: var(--font-text);
     margin-top: var(--space-xs);
+  }
+}
+
+/* Small laptops: room for the basket beside the links. */
+@media (min-width: 75rem) and (max-width: 87.99rem) {
+  .site-header__links {
+    gap: var(--space-m);
+  }
+}
+
+@media (max-width: 22rem) {
+  .site-header__inner {
+    column-gap: var(--space-xs);
+  }
+
+  .site-header__toggle {
+    padding-inline: 0.75rem;
   }
 }
 

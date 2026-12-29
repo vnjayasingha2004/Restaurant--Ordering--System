@@ -14,7 +14,7 @@ type MenuLink = { to: string; label: string };
 const LINKS: Record<UserRole, MenuLink[]> = {
   customer: [
     { to: "/bookings", label: "My bookings" },
-    { to: "/track", label: "Track an order" },
+    { to: "/track", label: "My orders" },
   ],
   staff: [
     { to: "/staff", label: "Kitchen orders" },

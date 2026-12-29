@@ -33,13 +33,14 @@ const SECTIONS: { title: string; body: string[] }[] = [
     title: "If you make an account",
     body: [
       "We keep your name, email, phone number and username, and a scrambled version of your password that nobody can read back. We only email you codes: to check your address, or to choose a new password.",
+      "Orders you make while signed in stay with your account, so you can see them again on another device.",
       "While you're signed in, one cookie keeps you signed in. It lasts until you close the browser or 12 hours pass, or 30 days if you tick Remember me.",
     ],
   },
   {
     title: "Kept in your browser",
     body: [
-      "Your basket, a random guest number and your last few orders are saved in this browser, so you can find an order again without an account. After you order, your name, phone and address stay here too, so you don't have to type them next time. Signing out removes those details, and clearing your browser's site data removes everything.",
+      "Your basket, a random guest number and your last few orders are saved in this browser, so you can find an order again without an account. After you order, your name, phone and address stay here too, so you don't have to type them next time. Signing out removes those details and your saved orders, and clearing your browser's site data removes everything.",
       "We don't use advertising or tracking cookies.",
     ],
   },

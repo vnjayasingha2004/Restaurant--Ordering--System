@@ -41,4 +41,31 @@ const authCodeSchema = new Schema({
 
 authCodeSchema.index({ userId: 1, purpose: 1 }, { unique: true });
 
+const codeCountSchema = new Schema({
+    userId: {
+        type: Schema.Types.ObjectId,
+        ref: "User",
+        required: true
+    },
+
+    purpose: {
+        type: String,
+        enum: CODE_PURPOSES,
+        required: true
+    },
+
+    day: { type: String, required: true },
+    count: { type: Number, default: 0 },
+
+    expiresAt: {
+        type: Date,
+        required: true,
+        expires: 0
+    }
+});
+
+codeCountSchema.index({ userId: 1, purpose: 1, day: 1 }, { unique: true });
+
+export const CodeCount = mongoose.model("CodeCount", codeCountSchema);
+
 export const AuthCode = mongoose.model("AuthCode", authCodeSchema);

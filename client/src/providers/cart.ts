@@ -3,7 +3,8 @@
 // Basket state: types, reducer, storage and the useCart() hook. The provider
 // component is in CartProvider.tsx. Each line keeps a unit ESTIMATE for
 // display; what goes to the server at checkout is only ids and quantities
-// (toOrderDraft), and the server prices the order itself.
+// (toOrderDraft), and the server prices the order itself. While the basket has
+// something in it, it is checked against the menu being served (lib/basketCheck.ts).
 import { createContext, use } from "react";
 
 import { estimateUnitPrice } from "../lib/price";
@@ -108,6 +109,14 @@ export interface CartContextValue {
   remove: (key: string) => void;
   clear: () => void;
   toOrderDraft: () => OrderDraft;
+  /** Keys of lines that can't be ordered right now. */
+  unavailable: ReadonlySet<string>;
+  /** Keys of lines whose price moved since they were added. */
+  repriced: ReadonlySet<string>;
+  /** Check prices and sold-out dishes again. */
+  refresh: () => Promise<void>;
+  /** Said by screen readers after something is added. */
+  announcement: string;
   /** The basket drawer. */
   isOpen: boolean;
   setOpen: (open: boolean) => void;

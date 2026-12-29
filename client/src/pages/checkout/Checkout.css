@@ -80,7 +80,6 @@
 .checkout__optional {
   text-transform: none;
   letter-spacing: 0;
-  color: color-mix(in srgb, currentColor 75%, transparent);
 }
 
 .checkout__input {
@@ -283,8 +282,29 @@
   color: var(--color-dark-muted);
 }
 
+.checkout__line .checkout__line-alert {
+  color: var(--amber);
+}
+
+.checkout__pin-differs {
+  margin: 0;
+  font-size: var(--text-s);
+}
+
+.checkout__pin-differs button,
+.checkout__back {
+  padding: 0;
+  border: 0;
+  background-color: transparent;
+  font: inherit;
+  font-weight: 600;
+  color: inherit;
+}
+
 .checkout__back {
   justify-self: start;
+  min-height: 2.75rem;
+  font-weight: 400;
   font-size: var(--text-s);
   color: var(--wicker-soft);
 }

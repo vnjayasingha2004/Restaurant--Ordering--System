@@ -199,7 +199,7 @@ function BookingCard({ booking, now, strict, onMove, onCancel, onMoveTo }: {
   const [moving, setMoving] = useState(false);
   const guest = guestOf(booking);
   const start = new Date(booking.startTime).getTime();
-  const canSeat = !strict || (now >= start - EARLY && now <= start + LATE);
+  const canSeat = !strict || (now >= start - EARLY && now < new Date(booking.endTime).getTime());
   const late = now > start + LATE;
   const canNoShow = !strict || late;
 
@@ -292,6 +292,7 @@ function BookingCard({ booking, now, strict, onMove, onCancel, onMoveTo }: {
               {armed === "cancel" ? "Tap again to cancel" : "Cancel"}
             </button>
             {strict && !canSeat && !late && <p className="order-card__note">Can be seated from 15 minutes before.</p>}
+            {strict && late && canSeat && <p className="order-card__note">Came after all? You can still seat them.</p>}
           </>
         )}
         {booking.status === "seated" && (

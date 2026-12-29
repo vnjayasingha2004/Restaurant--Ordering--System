@@ -133,6 +133,9 @@ export function longDateLabel(date: string): string {
   );
 }
 
+/** Narrow screens, where the booking panel sits under the plan. */
+export const STACKED = "(max-width: 63.99rem)";
+
 /** "19:00" -> "19.00", the house style for times. */
 export const timeLabel = (time: string) => time.replace(":", ".");
 

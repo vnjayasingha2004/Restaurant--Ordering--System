@@ -29,6 +29,7 @@ export function TableList({ free, guestCount, selected, mirrorsScene, onFocusTab
               <button
                 type="button"
                 className="tables__item"
+                data-table={table.tableNumber}
                 data-free={isFree ? "true" : undefined}
                 aria-pressed={selected === table.tableNumber}
                 aria-disabled={!isFree}

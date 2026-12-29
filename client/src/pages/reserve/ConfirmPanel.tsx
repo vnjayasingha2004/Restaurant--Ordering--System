@@ -16,7 +16,7 @@ import { ChevronIcon, CloseIcon } from "../../components/ui/icons";
 import type { ApiFailure } from "../../services/api";
 import type { BookingRequest, Reservation } from "../../types/reservation";
 import { matchesMedia, MEDIA } from "../../lib/media";
-import { durationLabel, keepNote, longDateLabel, readNote, timeLabel } from "./booking";
+import { durationLabel, keepNote, longDateLabel, readNote, STACKED, timeLabel } from "./booking";
 import { placeOf, tableName, type PlanTable } from "./roomLayout";
 
 export type ConfirmStatus =
@@ -26,7 +26,6 @@ export type ConfirmStatus =
   | { kind: "booked"; reservation: Reservation };
 
 const NOTES_MAX = 500;
-const STACKED = "(max-width: 63.99rem)"; // the panel sits under the plan
 
 type ConfirmPanelProps = {
   request: BookingRequest;
@@ -70,7 +69,7 @@ export function ConfirmPanel({
   // Focus follows the panel: its heading when it opens and when the booking lands.
   useEffect(() => {
     headingRef.current?.focus({ preventScroll: true });
-    if (in3D || !window.matchMedia(STACKED).matches) return;
+    if (in3D || !matchesMedia(STACKED)) return;
     panelRef.current?.scrollIntoView({
       block: "start",
       behavior: matchesMedia(MEDIA.reducedMotion) ? "auto" : "smooth",

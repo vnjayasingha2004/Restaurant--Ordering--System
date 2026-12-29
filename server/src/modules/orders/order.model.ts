@@ -256,6 +256,27 @@ const statusHistorySchema = new Schema({
     _id: false
 });
 
+const extraPaymentSchema = new Schema({
+    paymentId: {
+        type: String,
+        required: true,
+        trim: true,
+        maxlength: 60
+    },
+
+    receivedAt: {
+        type: Date,
+        default: Date.now
+    },
+
+    refundedAt: {
+        type: Date,
+        default: null
+    }
+}, {
+    _id: false
+});
+
 const orderSchema = new Schema({
     orderNumber: {
         type: String,
@@ -388,6 +409,11 @@ const orderSchema = new Schema({
         trim: true,
         maxlength: 60,
         default: undefined
+    },
+
+    extraPayments: {
+        type: [extraPaymentSchema],
+        default: []
     },
 
     payBy: {

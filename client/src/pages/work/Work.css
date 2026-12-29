@@ -195,6 +195,12 @@
   box-shadow: 0 1px 0 rgb(29 22 17 / 0.04);
 }
 
+/* Not accepted yet: stands out until someone deals with it. */
+.order-card[data-status="pending"] {
+  border-color: var(--wicker);
+  background: color-mix(in srgb, var(--wicker) 16%, var(--lime));
+}
+
 .order-card[data-fresh] {
   animation: order-arrive 1.4s var(--ease-out) 2;
 }
@@ -370,7 +376,24 @@
   border-bottom: 1px solid var(--color-line);
 }
 
-@media (max-width: 960px) {
+/* Tablets: all three columns fit, a little narrower. */
+@media (min-width: 760px) and (max-width: 960px) {
+  .kitchen-board__columns {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-s);
+  }
+
+  .kitchen-board__column {
+    grid-template-columns: minmax(0, 1fr);
+    padding: var(--space-xs);
+  }
+
+  .order-card .button {
+    padding-inline: var(--space-s);
+  }
+}
+
+@media (max-width: 759px) {
   .kitchen-board__columns {
     grid-auto-flow: column;
     grid-template-columns: none;
@@ -1126,7 +1149,7 @@
   font-size: var(--text-s);
 }
 
-.rider__alerts {
+.work-alerts {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1137,13 +1160,17 @@
   background: var(--linen);
 }
 
-.rider__alerts p {
+.work-alerts p {
   margin: 0;
   font-size: var(--text-s);
 }
 
-.rider__alerts .button {
+.work-alerts .button {
   flex: none;
+}
+
+.kitchen-board__alerts {
+  margin-bottom: var(--space-m);
 }
 
 /* ------------------------------------------------------------ Sales */

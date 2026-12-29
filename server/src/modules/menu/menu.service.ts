@@ -8,7 +8,6 @@ import { getMostOrderedByGuest } from "../orders/orderPersonalization.service";
 import {
     getCurrentMealPeriod,
     getNextMealPeriod,
-    getOrderableMenuPeriods,
     RESTAURANT_TIME_ZONE,
     type MealPeriod
 } from "./mealSchedule";
@@ -348,37 +347,4 @@ export async function getMenuItemById(
         bestSellerRanks,
         personalizedRanks
     );
-}
-
-export async function isMenuItemOrderable(
-    itemId: string,
-    date: Date = new Date()
-): Promise<boolean> {
-    const orderablePeriods = getOrderableMenuPeriods(date);
-
-    if (orderablePeriods.length === 0) {
-        return false;
-    }
-
-    const item = await MenuItemModel.findOne({
-        itemId: itemId.trim(),
-        isActive: true,
-        isAvailable: true,
-        mealPeriod: {
-            $in: orderablePeriods
-        }
-    })
-        .select("categoryId")
-        .lean() as { categoryId: unknown } | null;
-
-    if (!item) {
-        return false;
-    }
-
-    const categoryExists = await Category.exists({
-        _id: item.categoryId,
-        isActive: true
-    });
-
-    return Boolean(categoryExists);
 }

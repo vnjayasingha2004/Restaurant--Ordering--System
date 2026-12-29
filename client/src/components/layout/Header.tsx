@@ -12,6 +12,8 @@ import { SIGN_IN_PATH, signInHref, useSession } from "../../services/session";
 
 import { AccountMenu } from "./AccountMenu";
 import { BRAND } from "../../config/brand";
+import { useCart } from "../../providers/cart";
+import { BasketIcon } from "../ui/icons";
 import { NAV_LINKS } from "../../config/navigation";
 import "./Header.css";
 
@@ -39,7 +41,8 @@ function readUnderneath(header: HTMLElement | null): Underneath {
         fill: opaqueBackground(section),
       };
     }
-    if (element === document.body || element === document.documentElement) break;
+    // The page covers what lies behind it: the footer waits there to be revealed.
+    if (element.tagName === "MAIN" || element === document.body) break;
   }
   return DEFAULT_UNDERNEATH;
 }
@@ -65,9 +68,33 @@ function AccountLink({ className, rolling = false }: { className: string; rollin
   );
 }
 
+/** The menu page has its own bar, and the checkout lists the order. */
+const HAS_OWN_BASKET = ["/menu", "/checkout"];
+
+function BasketButton({ className = "" }: { className?: string }) {
+  const { count, setOpen } = useCart();
+  const { pathname } = useLocation();
+  if (count === 0 || HAS_OWN_BASKET.includes(pathname)) return null;
+  return (
+    <button
+      type="button"
+      className={`site-header__basket ${className}`}
+      aria-haspopup="dialog"
+      aria-label={`Your order, ${count} ${count === 1 ? "dish" : "dishes"}`}
+      onClick={() => setOpen(true)}
+    >
+      <BasketIcon />
+      <span className="site-header__basket-count" aria-hidden="true">
+        {count}
+      </span>
+    </button>
+  );
+}
+
 export function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
   const headerRef = useRef<HTMLElement>(null);
+  const toggleRef = useRef<HTMLButtonElement>(null);
   const [under, setUnder] = useState<Underneath>(DEFAULT_UNDERNEATH);
   const [scrolled, setScrolled] = useState(false);
   const { pathname } = useLocation();
@@ -107,10 +134,20 @@ export function Header() {
   useEffect(() => {
     if (!menuOpen) return;
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setMenuOpen(false);
+      if (event.key !== "Escape") return;
+      setMenuOpen(false);
+      toggleRef.current?.focus();
+    };
+    // Tabbing past the last link closes the menu instead of moving on behind it.
+    const onFocus = (event: FocusEvent) => {
+      if (!headerRef.current?.contains(event.target as Node)) setMenuOpen(false);
     };
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    document.addEventListener("focusin", onFocus);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.removeEventListener("focusin", onFocus);
+    };
   }, [menuOpen]);
 
   const [primary, secondary] = [NAV_LINKS.slice(0, 2), NAV_LINKS.slice(2)];
@@ -141,8 +178,10 @@ export function Header() {
         </Link>
 
         <AccountLink className="site-header__account site-header__account--compact label" />
+        <BasketButton className="site-header__basket--compact" />
 
         <button
+          ref={toggleRef}
           type="button"
           className="site-header__toggle label"
           aria-expanded={menuOpen}
@@ -164,8 +203,14 @@ export function Header() {
           <ul className="site-header__links site-header__links--left">{renderLinks(primary)}</ul>
           <ul className="site-header__links site-header__links--right">
             {renderLinks(secondary)}
+            <li className="site-header__phone-only">
+              <NavLink to="/bookings">My bookings</NavLink>
+            </li>
             <li className="site-header__account-item">
               <AccountLink className="site-header__account link-roll" rolling />
+            </li>
+            <li className="site-header__basket-item">
+              <BasketButton />
             </li>
             <li>
               <Link to="/menu" className="button site-header__order">

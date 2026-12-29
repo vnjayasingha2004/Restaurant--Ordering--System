@@ -67,11 +67,23 @@ export interface TrackingOrder {
 export interface SavedOrder {
   orderNumber: string;
   trackingToken: string;
-  orderType: "delivery" | "takeaway";
+  orderType: OrderType;
   home?: LatLng;
   /** Only ever kept on this device. */
   address?: string;
   placedAt: string;
+}
+
+/** One of the signed-in customer's own orders. */
+export interface AccountOrder {
+  orderNumber: string;
+  /** Missing on orders from before tracking. */
+  trackingToken: string | null;
+  orderType: OrderType;
+  status: OrderStatus;
+  totalAmount: number;
+  deliveryAddress?: DeliveryAddress;
+  createdAt: string;
 }
 
 export interface StaffOrder {
@@ -86,6 +98,8 @@ export interface StaffOrder {
   paymentMethod: PaymentMethod;
   paymentStatus?: PaymentStatus;
   paidAt?: string | null;
+  /** The guest paid more than once, for example from two tabs. */
+  extraPayments?: { paymentId: string; refundedAt: string | null }[];
   deliveryAddress?: DeliveryAddress;
   notes?: string;
   /** Who is delivering it, once a rider has taken it. */

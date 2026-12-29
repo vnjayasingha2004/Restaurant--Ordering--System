@@ -159,6 +159,30 @@ async function markPaid(notice: PayHereNotice) {
     if (lateOrder) {
         console.warn(`Order ${lateOrder.orderNumber} was paid after it was cancelled. It needs a refund.`);
         sendUpdate(lateOrder);
+        return;
+    }
+
+    const paidTwice = await Order.findOneAndUpdate(
+        {
+            orderNumber: notice.order_id,
+            paidAt: { $ne: null },
+            paymentId: { $ne: notice.payment_id },
+            "extraPayments.paymentId": { $ne: notice.payment_id }
+        },
+        {
+            $push: {
+                extraPayments: {
+                    paymentId: notice.payment_id,
+                    receivedAt: now
+                }
+            }
+        },
+        { returnDocument: "after" }
+    );
+
+    if (paidTwice) {
+        console.warn(`Order ${paidTwice.orderNumber} was paid twice. The second payment needs a refund.`);
+        sendUpdate(paidTwice);
     }
 }
 
@@ -209,13 +233,23 @@ export async function recordPayHereNotice(notice: PayHereNotice) {
     }
 
     if (notice.status_code === PAYHERE_CHARGED_BACK) {
-        await Order.updateOne(
+        const extra = await Order.updateOne(
             {
                 orderNumber: notice.order_id,
-                paidAt: { $ne: null }
+                "extraPayments.paymentId": notice.payment_id
             },
-            { $set: { paymentStatus: "refunded" } }
+            { $set: { "extraPayments.$.refundedAt": new Date() } }
         );
+
+        if (extra.matchedCount === 0) {
+            await Order.updateOne(
+                {
+                    orderNumber: notice.order_id,
+                    paidAt: { $ne: null }
+                },
+                { $set: { paymentStatus: "refunded" } }
+            );
+        }
     }
 }
 
@@ -224,16 +258,29 @@ export async function markRefunded(orderId: string) {
         throw new ApiError(400, "Invalid order ID");
     }
 
-    const order = await Order.findOneAndUpdate(
+    const extras = await Order.updateOne(
+        {
+            _id: orderId,
+            extraPayments: { $elemMatch: { refundedAt: null } }
+        },
+        { $set: { "extraPayments.$[open].refundedAt": new Date() } },
+        { arrayFilters: [{ "open.refundedAt": null }] }
+    );
+
+    const stopped = await Order.updateOne(
         {
             _id: orderId,
             paymentMethod: "online",
             paymentStatus: "paid",
             status: { $in: ["rejected", "cancelled"] }
         },
-        { $set: { paymentStatus: "refunded" } },
-        { returnDocument: "after" }
-    ).select("orderNumber orderType status paymentStatus");
+        { $set: { paymentStatus: "refunded" } }
+    );
+
+    const order = extras.modifiedCount + stopped.modifiedCount > 0
+        ? await Order.findById(orderId)
+            .select("orderNumber orderType status paymentStatus")
+        : null;
 
     if (!order) {
         throw new ApiError(409, "This order does not need a refund");
